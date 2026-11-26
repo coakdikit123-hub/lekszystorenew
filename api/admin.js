@@ -287,7 +287,9 @@ export default async function handler(req, res) {
             if (!Number.isSafeInteger(productId)) {
                 return res.status(400).json({ error: 'ID produk tidak valid' });
             }
-            const accounts = await db.collection('digital_accounts').find({ productId })
+            // Normalisasi: akun lama mungkin menyimpan productId sebagai string,
+            // jadi cocokkan angka maupun string agar tidak ada akun yang hilang.
+            const accounts = await db.collection('digital_accounts').find({ $or: [{ productId }, { productId: String(productId) }] })
                 .sort({ createdAt: -1 }).limit(1000).toArray();
             return res.status(200).json(accounts);
         }
@@ -304,8 +306,9 @@ export default async function handler(req, res) {
                 return res.status(400).json({ error: 'Masukkan 1–100 akun, satu akun per baris, maksimal 2000 karakter per baris.' });
             }
             const now = new Date();
+            const normalizedProductId = Number(product.id);
             const documents = lines.map(credentials => ({
-                productId: product.id,
+                productId: normalizedProductId,
                 productName: product.name,
                 credentials,
                 status: 'available',
@@ -345,10 +348,13 @@ export default async function handler(req, res) {
                 return res.status(400).json({ error: 'Terdapat ID akun yang tidak valid atau duplikat.' });
             }
             const accounts = await withTransaction(db, async session => {
+                const normalizedProductId = Number(order.productId);
                 const claimableFilter = {
                     _id: { $in: ids },
-                    productId: order.productId,
-                    $or: [{ status: 'available' }, { transactionId, status: { $ne: 'sent' } }]
+                    $and: [
+                        { $or: [{ productId: normalizedProductId }, { productId: String(normalizedProductId) }] },
+                        { $or: [{ status: 'available' }, { transactionId, status: { $ne: 'sent' } }] }
+                    ]
                 };
                 const claim = await db.collection('digital_accounts').updateMany(
                     claimableFilter,

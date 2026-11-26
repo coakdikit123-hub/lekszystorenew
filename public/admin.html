@@ -2840,7 +2840,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             });
             const result = await response.json();
             document.getElementById('digitalAccountEntries').value = '';
-            showToast(`${result.inserted} akun berhasil disimpan.`, 'success');
+            showToast(`${result.inserted ?? result.insertedCount ?? 0} akun berhasil disimpan.`, 'success');
             await loadDigitalAccounts();
         } catch (error) {
             showToast(error.message, 'error');

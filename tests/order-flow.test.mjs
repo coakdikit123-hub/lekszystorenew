@@ -197,3 +197,12 @@ test('normalisasi WhatsApp menerima format lokal dan internasional', () => {
     assert.equal(normalizeWhatsapp('0812-3456-7890'), '6281234567890');
     assert.equal(normalizeWhatsapp('+62 812 3456 7890'), '6281234567890');
 });
+
+test('akun digital dengan productId lama (string) tetap muncul saat dikirim', async () => {
+    await db.collection('products').insertOne({ id: 999, name: 'Produk Lama Uji', price: 5000, cost: 500, stock: 3 });
+    await db.collection('digital_accounts').insertOne({ productId: '999', productName: 'Produk Lama Uji', credentials: 'lama|pass', status: 'available' });
+    const list = await request(admin, 'GET', {}, { action: 'digitalAccounts', productId: '999' }, true);
+    assert.equal(list.statusCode, 200);
+    assert.equal(list.body.length, 1);
+    assert.equal(list.body[0].credentials, 'lama|pass');
+});
