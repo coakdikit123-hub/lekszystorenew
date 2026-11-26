@@ -2024,13 +2024,14 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             return;
         }
         pageItems.forEach(p => {
+            const productId = p.id ?? p._id;
             const statusClass = p.stock > 10 ? 'badge-aktif' : p.stock > 0 ? 'badge-pending' : 'badge-nonaktif';
             const statusText = p.stock > 10 ? 'Tersedia' : p.stock > 0 ? 'Stok Rendah' : 'Habis';
             const imageUrl = p.image || 'https://via.placeholder.com/40x40?text=No+Image';
             const tr = document.createElement('tr');
             tr.className = 'hover:bg-[#222a3d]/30 transition';
             tr.innerHTML = `
-                    <td class="py-3 px-4"><input type="checkbox" class="product-checkbox rounded border-[#4a4455]/30 bg-[#060e20] text-[#d2bbff] focus:ring-[#d2bbff]" data-id="${p.id}"></td>
+                    <td class="py-3 px-4"><input type="checkbox" class="product-checkbox rounded border-[#4a4455]/30 bg-[#060e20] text-[#d2bbff] focus:ring-[#d2bbff]" data-id="${productId}"></td>
                     <td class="py-3 px-4">
                         <img src="${imageUrl}" alt="${p.name}" class="w-10 h-10 rounded-lg object-cover border border-[#4a4455]/20 product-image-preview" onerror="this.src='https://via.placeholder.com/40x40?text=Error'">
                     </td>
@@ -2047,9 +2048,9 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                     </td>
                     <td class="py-3 px-4 text-right">
                         <div class="flex items-center justify-end gap-1.5">
-                            <button onclick="duplicateProduct(${p.id})" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#d2bbff] transition" data-tooltip="Duplikat"><i class="fas fa-copy"></i></button>
+                            <button onclick="duplicateProduct('${productId}')" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#d2bbff] transition" data-tooltip="Duplikat"><i class="fas fa-copy"></i></button>
                             <button onclick="openProductModal(${JSON.stringify(p).replace(/"/g,'&quot;')})" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#d2bbff] transition" data-tooltip="Edit"><i class="fas fa-edit"></i></button>
-                            <button onclick="deleteProduct(${p.id})" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#ffb4ab] transition" data-tooltip="Hapus"><i class="fas fa-trash"></i></button>
+                            <button onclick="deleteProduct('${productId}')" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#ffb4ab] transition" data-tooltip="Hapus"><i class="fas fa-trash"></i></button>
                         </div>
                     </td>
                 `;
@@ -2098,7 +2099,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         renderProductTable(); });
 
     function duplicateProduct(id) {
-        const product = allProducts.find(p => p.id === id);
+        const product = allProducts.find(p => String(p.id ?? p._id) === String(id));
         if (!product) return showToast('Produk tidak ditemukan', 'error');
         const newProduct = {
             name: product.name + ' (copy)',
@@ -2130,7 +2131,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         document.getElementById('pStock').value = '';
         if (product) {
             document.getElementById('modalProductTitle').innerText = 'Edit Produk';
-            document.getElementById('editProductId').value = product.id;
+            document.getElementById('editProductId').value = product.id ?? product._id;
             document.getElementById('pName').value = product.name || '';
             if (product.category && allCategories.some(c => c.name === product.category)) {
                 document.getElementById('pCategory').value = product.category;
@@ -2161,7 +2162,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
 
         const action = id ? 'edit' : 'add';
         const payload = { action, product };
-        if (id) payload.product.id = Number(id);
+        if (id) payload.product.id = id;
 
         authFetch(API_BASE, { method: 'POST', body: JSON.stringify(payload) })
             .then(() => {
@@ -2175,7 +2176,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
 
     function deleteProduct(id) {
         if (!confirm('Yakin hapus produk ini?')) return;
-        authFetch(API_BASE, { method: 'POST', body: JSON.stringify({ action: 'delete', id: Number(id) }) })
+        authFetch(API_BASE, { method: 'POST', body: JSON.stringify({ action: 'delete', id }) })
             .then(() => { loadProducts();
                 loadDashboard();
                 showToast('Produk berhasil dihapus', 'success'); })

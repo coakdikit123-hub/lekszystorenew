@@ -25,6 +25,26 @@ async function getDb() {
   return cachedDb;
 }
 
+async function ensureProductIds(db) {
+  const collection = db.collection('products');
+  const latestProduct = await collection.find({ id: { $type: 'number' } })
+    .sort({ id: -1 })
+    .limit(1)
+    .next();
+  let nextId = Number.isSafeInteger(latestProduct?.id) ? latestProduct.id + 1 : 1;
+  const productsWithoutId = await collection.find({
+    $or: [{ id: { $exists: false } }, { id: null }]
+  }).sort({ createdAt: 1, _id: 1 }).toArray();
+
+  for (const product of productsWithoutId) {
+    const result = await collection.updateOne(
+      { _id: product._id, $or: [{ id: { $exists: false } }, { id: null }] },
+      { $set: { id: nextId } }
+    );
+    if (result.modifiedCount === 1) nextId += 1;
+  }
+}
+
 // ========== TELEGRAM HELPER ==========
 async function sendMessage(chatId, text, parseMode = 'Markdown', replyMarkup = null) {
   try {
@@ -169,6 +189,7 @@ export default async function handler(req, res) {
       if (text === '/list') {
         try {
           const db = await getDb();
+          await ensureProductIds(db);
           const products = await db.collection('products').find({}).toArray();
           if (!products.length) {
             await sendMessage(chatId, '📭 *Belum ada produk.* Gunakan /add', 'Markdown');
@@ -207,9 +228,17 @@ export default async function handler(req, res) {
       }
 
       if (text === '/delete') {
+        try {
+          const db = await getDb();
+          await ensureProductIds(db);
+        } catch (err) {
+          console.error('/delete preparation error:', err);
+          await sendMessage(chatId, '❌ Gagal menyiapkan daftar produk.', 'Markdown');
+          return res.status(200).json({ ok: true });
+        }
         await deleteSession(chatId);
         await saveSession(chatId, 'delete_wait_id', {});
-        await sendMessage(chatId, '🗑️ *Hapus Produk*\n━━━━━━━━━━━━━━━━━━━━━\n🔢 Kirimkan *ID produk* yang akan dihapus.', 'Markdown');
+        await sendMessage(chatId, '🗑️ *Hapus Produk*\n━━━━━━━━━━━━━━━━━━━━━\n🔢 Kirimkan *ID produk* yang akan dihapus.\n📋 Cek ID dengan /list', 'Markdown');
         return res.status(200).json({ ok: true });
       }
 
@@ -386,8 +415,11 @@ export default async function handler(req, res) {
           temp.image = (text === 'default' || !text) ? '/gambar/placeholder.png' : text;
           try {
             const db = await getDb();
-            const products = await db.collection('products').find({}).toArray();
-            const newId = products.length ? Math.max(...products.map(p => p.id)) + 1 : 1;
+            const latestProduct = await db.collection('products').find({ id: { $type: 'number' } })
+              .sort({ id: -1 })
+              .limit(1)
+              .next();
+            const newId = Number.isSafeInteger(latestProduct?.id) ? latestProduct.id + 1 : 1;
             const newProduct = {
               id: newId,
               name: temp.name,

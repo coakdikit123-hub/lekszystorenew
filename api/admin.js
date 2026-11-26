@@ -57,6 +57,38 @@ function toObjectId(id) {
     }
 }
 
+function getProductFilter(id) {
+    if (typeof id === 'number' && Number.isSafeInteger(id)) {
+        return { id };
+    }
+    if (typeof id === 'string' && /^\d+$/.test(id.trim())) {
+        const numericId = Number(id);
+        if (Number.isSafeInteger(numericId)) return { id: numericId };
+    }
+    const objectId = toObjectId(id);
+    return objectId ? { _id: objectId } : null;
+}
+
+async function ensureProductIds(db) {
+    const collection = db.collection('products');
+    const latestProduct = await collection.find({ id: { $type: 'number' } })
+        .sort({ id: -1 })
+        .limit(1)
+        .next();
+    let nextId = Number.isSafeInteger(latestProduct?.id) ? latestProduct.id + 1 : 1;
+    const productsWithoutId = await collection.find({
+        $or: [{ id: { $exists: false } }, { id: null }]
+    }).sort({ createdAt: 1, _id: 1 }).toArray();
+
+    for (const product of productsWithoutId) {
+        const result = await collection.updateOne(
+            { _id: product._id, $or: [{ id: { $exists: false } }, { id: null }] },
+            { $set: { id: nextId } }
+        );
+        if (result.modifiedCount === 1) nextId += 1;
+    }
+}
+
 // ================================================================
 // HANDLER UTAMA (Vercel Serverless)
 // ================================================================
@@ -90,6 +122,7 @@ export default async function handler(req, res) {
         // 1. PRODUK
         // ================================================================
         if (action === 'list') {
+            await ensureProductIds(db);
             const products = await db.collection('products').find({}).toArray();
             return res.status(200).json(products);
         }
@@ -99,12 +132,19 @@ export default async function handler(req, res) {
             if (!product || !product.name) {
                 return res.status(400).json({ error: 'Nama produk wajib diisi' });
             }
+            const { id: _ignoredId, _id: _ignoredObjectId, ...productData } = product;
+            const latestProduct = await db.collection('products').find({ id: { $type: 'number' } })
+                .sort({ id: -1 })
+                .limit(1)
+                .next();
+            const newId = Number.isSafeInteger(latestProduct?.id) ? latestProduct.id + 1 : 1;
             const result = await db.collection('products').insertOne({
-                ...product,
+                ...productData,
+                id: newId,
                 createdAt: new Date().toISOString(),
                 updatedAt: new Date().toISOString()
             });
-            return res.status(200).json({ success: true, id: result.insertedId });
+            return res.status(200).json({ success: true, id: newId, _id: result.insertedId });
         }
 
         if (action === 'edit') {
@@ -112,11 +152,14 @@ export default async function handler(req, res) {
             if (!product || !product.id) {
                 return res.status(400).json({ error: 'ID produk wajib diisi' });
             }
-            const id = Number(product.id);
-            delete product.id;
+            const filter = getProductFilter(product.id);
+            if (!filter) {
+                return res.status(400).json({ error: 'ID produk tidak valid' });
+            }
+            const { id, _id, ...productData } = product;
             const result = await db.collection('products').updateOne(
-                { id: id },
-                { $set: { ...product, updatedAt: new Date().toISOString() } }
+                filter,
+                { $set: { ...productData, updatedAt: new Date().toISOString() } }
             );
             if (result.matchedCount === 0) {
                 return res.status(404).json({ error: 'Produk tidak ditemukan' });
@@ -126,10 +169,11 @@ export default async function handler(req, res) {
 
         if (action === 'delete') {
             const { id } = req.body;
-            if (!id) {
-                return res.status(400).json({ error: 'ID produk wajib diisi' });
+            const filter = getProductFilter(id);
+            if (!filter) {
+                return res.status(400).json({ error: 'ID produk tidak valid' });
             }
-            const result = await db.collection('products').deleteOne({ id: Number(id) });
+            const result = await db.collection('products').deleteOne(filter);
             if (result.deletedCount === 0) {
                 return res.status(404).json({ error: 'Produk tidak ditemukan' });
             }
