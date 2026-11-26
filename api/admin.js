@@ -4,27 +4,14 @@
 // TEKNOLOGI: Node.js + Express + MongoDB (serverless Vercel)
 // ================================================================
 
-import { MongoClient, ObjectId } from 'mongodb';
-
-// ================================================================
-// KONEKSI DATABASE (Singleton untuk serverless)
-// ================================================================
-let cachedDb = null;
+import { ObjectId } from 'mongodb';
+import clientPromise from '../lib/db.js';
+import { allocateProductId } from '../lib/products.js';
+import { expirePendingOrders, getOrderQuantity, getOrderTotal, releaseOrderReservationInSession, withTransaction } from '../lib/orders.js';
 
 async function connectToDatabase() {
-    if (cachedDb) {
-        return cachedDb;
-    }
-
-    const client = new MongoClient(process.env.MONGODB_URI, {
-        useNewUrlParser: true,
-        useUnifiedTopology: true,
-    });
-
-    await client.connect();
-    const db = client.db(process.env.DB_NAME || 'lekszystore');
-    cachedDb = db;
-    return db;
+    const client = await clientPromise;
+    return client.db(process.env.DB_NAME || 'lekszystore');
 }
 
 // ================================================================
@@ -71,21 +58,16 @@ function getProductFilter(id) {
 
 async function ensureProductIds(db) {
     const collection = db.collection('products');
-    const latestProduct = await collection.find({ id: { $type: 'number' } })
-        .sort({ id: -1 })
-        .limit(1)
-        .next();
-    let nextId = Number.isSafeInteger(latestProduct?.id) ? latestProduct.id + 1 : 1;
     const productsWithoutId = await collection.find({
         $or: [{ id: { $exists: false } }, { id: null }]
     }).sort({ createdAt: 1, _id: 1 }).toArray();
 
     for (const product of productsWithoutId) {
+        const newId = await allocateProductId(db);
         const result = await collection.updateOne(
             { _id: product._id, $or: [{ id: { $exists: false } }, { id: null }] },
-            { $set: { id: nextId } }
+            { $set: { id: newId } }
         );
-        if (result.modifiedCount === 1) nextId += 1;
     }
 }
 
@@ -133,11 +115,7 @@ export default async function handler(req, res) {
                 return res.status(400).json({ error: 'Nama produk wajib diisi' });
             }
             const { id: _ignoredId, _id: _ignoredObjectId, ...productData } = product;
-            const latestProduct = await db.collection('products').find({ id: { $type: 'number' } })
-                .sort({ id: -1 })
-                .limit(1)
-                .next();
-            const newId = Number.isSafeInteger(latestProduct?.id) ? latestProduct.id + 1 : 1;
+            const newId = await allocateProductId(db);
             const result = await db.collection('products').insertOne({
                 ...productData,
                 id: newId,
@@ -184,26 +162,104 @@ export default async function handler(req, res) {
         // 2. TRANSAKSI / PESANAN
         // ================================================================
         if (action === 'transactions') {
+            await expirePendingOrders(db);
             const orders = await db.collection('transactions')
                 .find({})
                 .sort({ createdAt: -1 })
                 .toArray();
-            return res.status(200).json(orders);
+            return res.status(200).json(orders.map(order => {
+                const { paymentProof, accessToken, ...safeOrder } = order;
+                return { ...safeOrder, total: getOrderTotal(order), hasPaymentProof: Boolean(paymentProof?.data) };
+            }));
+        }
+
+        if (action === 'paymentProof') {
+            const { transactionId } = req.query;
+            const order = await db.collection('transactions').findOne(
+                { transactionId: String(transactionId || '') },
+                { projection: { 'paymentProof.data': 1, 'paymentProof.mimeType': 1 } }
+            );
+            if (!order?.paymentProof?.data || !/^image\/(jpeg|png|webp)$/.test(order.paymentProof.mimeType)) {
+                return res.status(404).json({ error: 'Bukti pembayaran tidak ditemukan' });
+            }
+            res.setHeader('Content-Type', order.paymentProof.mimeType);
+            res.setHeader('Cache-Control', 'private, no-store');
+            res.setHeader('X-Content-Type-Options', 'nosniff');
+            return res.status(200).end(Buffer.from(order.paymentProof.data, 'base64'));
         }
 
         if (action === 'updateOrder') {
-            const { transactionId, status } = req.body;
-            if (!transactionId || !status) {
-                return res.status(400).json({ error: 'transactionId dan status wajib diisi' });
+            const { transactionId, status, note = '' } = req.body;
+            const allowedStatuses = ['awaiting_payment', 'pending', 'completed', 'cancelled', 'rejected'];
+            if (!transactionId || !allowedStatuses.includes(status)) {
+                return res.status(400).json({ error: 'ID pesanan atau status tidak valid' });
             }
-            const result = await db.collection('transactions').updateOne(
-                { transactionId: transactionId },
-                { $set: { status: status, updatedAt: new Date().toISOString() } }
-            );
-            if (result.matchedCount === 0) {
-                return res.status(404).json({ error: 'Pesanan tidak ditemukan' });
+            const order = await db.collection('transactions').findOne({ transactionId });
+            if (!order) return res.status(404).json({ error: 'Pesanan tidak ditemukan' });
+            if (order.status === status && String(order.adminNote || '') === String(note).slice(0, 1000)) {
+                return res.status(200).json({ success: true, status });
             }
-            return res.status(200).json({ success: true });
+
+            const wasCompleted = order.status === 'completed' || order.status === 'paid';
+            const willBeCompleted = status === 'completed';
+            if (wasCompleted && !willBeCompleted) {
+                return res.status(409).json({ error: 'Pesanan yang sudah selesai tidak dapat dibatalkan atau ditolak. Hubungi pembeli untuk penanganan manual.' });
+            }
+            if (willBeCompleted && ['cancelled', 'rejected', 'expired'].includes(order.status)) {
+                return res.status(409).json({ error: 'Pesanan yang sudah dibatalkan/kedaluwarsa tidak dapat diselesaikan. Buat pesanan baru.' });
+            }
+            const quantity = getOrderQuantity(order);
+            const salesCounted = order.salesCounted !== false;
+            const salesUpdate = willBeCompleted
+                ? { salesCounted: true }
+                : {};
+            await withTransaction(db, async session => {
+                const result = await db.collection('transactions').updateOne(
+                    {
+                        _id: order._id,
+                        status: order.status,
+                        paymentProofUploadedAt: order.paymentProofUploadedAt || null
+                    },
+                    {
+                        $set: {
+                            status,
+                            adminNote: String(note || '').trim().slice(0, 1000),
+                            updatedAt: new Date(),
+                            ...(willBeCompleted ? { completedAt: new Date() } : {}),
+                            ...salesUpdate
+                        }
+                    },
+                    { session }
+                );
+                if (result.modifiedCount !== 1) {
+                    throw new Error('ORDER_CONCURRENT_UPDATE');
+                }
+
+                if (willBeCompleted && order.digitalDelivery?.accountIds?.length) {
+                    const accounts = await db.collection('digital_accounts').updateMany(
+                        {
+                            _id: { $in: order.digitalDelivery.accountIds },
+                            transactionId,
+                            status: { $in: ['reserved', 'assigned'] }
+                        },
+                        { $set: { status: 'assigned', assignedAt: new Date(), updatedAt: new Date() } },
+                        { session }
+                    );
+                    if (accounts.matchedCount !== quantity) throw new Error('ORDER_ACCOUNTS_CHANGED');
+                }
+
+                if (willBeCompleted && !salesCounted) {
+                    await db.collection('stats').updateOne(
+                        { key: 'total_sold' },
+                        { $inc: { value: quantity } },
+                        { upsert: true, session }
+                    );
+                }
+                if (['cancelled', 'rejected'].includes(status)) {
+                    await releaseOrderReservationInSession(db, order._id, session);
+                }
+            });
+            return res.status(200).json({ success: true, status });
         }
 
         if (action === 'deleteOrder') {
@@ -211,10 +267,152 @@ export default async function handler(req, res) {
             if (!transactionId) {
                 return res.status(400).json({ error: 'transactionId wajib diisi' });
             }
-            const result = await db.collection('transactions').deleteOne({ transactionId: transactionId });
+            const order = await db.collection('transactions').findOne({ transactionId });
+            if (!order) return res.status(404).json({ error: 'Pesanan tidak ditemukan' });
+            if (order.status !== 'completed' && order.status !== 'paid') {
+                return res.status(409).json({ error: 'Hanya pesanan selesai yang dapat dihapus dari arsip. Pesanan lain cukup dibatalkan/ditolak.' });
+            }
+            const result = await db.collection('transactions').deleteOne({ _id: order._id, status: order.status });
             if (result.deletedCount === 0) {
                 return res.status(404).json({ error: 'Pesanan tidak ditemukan' });
             }
+            return res.status(200).json({ success: true });
+        }
+
+        // ================================================================
+        // 2B. INVENTARIS AKUN DIGITAL (KHUSUS ADMIN)
+        // ================================================================
+        if (action === 'digitalAccounts') {
+            const productId = Number(req.query.productId);
+            if (!Number.isSafeInteger(productId)) {
+                return res.status(400).json({ error: 'ID produk tidak valid' });
+            }
+            const accounts = await db.collection('digital_accounts').find({ productId })
+                .sort({ createdAt: -1 }).limit(1000).toArray();
+            return res.status(200).json(accounts);
+        }
+
+        if (action === 'addDigitalAccounts') {
+            const { productId, entries } = req.body;
+            if (!Number.isSafeInteger(Number(productId))) {
+                return res.status(400).json({ error: 'ID produk tidak valid' });
+            }
+            const product = await db.collection('products').findOne({ id: Number(productId) });
+            if (!product) return res.status(404).json({ error: 'Produk tidak ditemukan' });
+            const lines = String(entries || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+            if (!lines.length || lines.length > 100 || lines.some(line => line.length > 2000)) {
+                return res.status(400).json({ error: 'Masukkan 1–100 akun, satu akun per baris, maksimal 2000 karakter per baris.' });
+            }
+            const now = new Date();
+            const documents = lines.map(credentials => ({
+                productId: product.id,
+                productName: product.name,
+                credentials,
+                status: 'available',
+                createdAt: now,
+                updatedAt: now
+            }));
+            const result = await db.collection('digital_accounts').insertMany(documents);
+            return res.status(201).json({ success: true, inserted: result.insertedCount });
+        }
+
+        if (action === 'deleteDigitalAccount') {
+            const objectId = toObjectId(req.body.accountId);
+            if (!objectId) return res.status(400).json({ error: 'ID akun tidak valid' });
+            const result = await db.collection('digital_accounts').deleteOne({ _id: objectId, status: 'available' });
+            if (result.deletedCount !== 1) {
+                return res.status(409).json({ error: 'Akun tidak ditemukan atau sudah terhubung ke pesanan.' });
+            }
+            return res.status(200).json({ success: true });
+        }
+
+        if (action === 'assignDigitalAccounts') {
+            const { transactionId, accountIds = [] } = req.body;
+            const order = await db.collection('transactions').findOne({ transactionId });
+            if (!order) return res.status(404).json({ error: 'Pesanan tidak ditemukan' });
+            if (['cancelled', 'rejected', 'expired'].includes(order.status)) {
+                return res.status(409).json({ error: 'Pesanan tidak aktif. Pilihan akun tidak dapat diubah.' });
+            }
+            if (order.digitalDelivery?.status === 'sent') {
+                return res.status(409).json({ error: 'Akun sudah ditandai terkirim dan tidak dapat diganti melalui panel.' });
+            }
+            const ids = [...new Set(accountIds.map(toObjectId).filter(Boolean))];
+            const quantity = getOrderQuantity(order);
+            if (ids.length !== quantity) {
+                return res.status(400).json({ error: `Pilih tepat ${quantity} akun untuk pesanan ini.` });
+            }
+            if (ids.length !== accountIds.length) {
+                return res.status(400).json({ error: 'Terdapat ID akun yang tidak valid atau duplikat.' });
+            }
+            const accounts = await withTransaction(db, async session => {
+                const claimableFilter = {
+                    _id: { $in: ids },
+                    productId: order.productId,
+                    $or: [{ status: 'available' }, { transactionId, status: { $ne: 'sent' } }]
+                };
+                const claim = await db.collection('digital_accounts').updateMany(
+                    claimableFilter,
+                    {
+                        $set: {
+                            status: order.status === 'completed' || order.status === 'paid' ? 'assigned' : 'reserved',
+                            transactionId,
+                            reservedAt: new Date(),
+                            updatedAt: new Date()
+                        }
+                    },
+                    { session }
+                );
+                if (claim.matchedCount !== quantity) throw new Error('ACCOUNTS_UNAVAILABLE');
+
+                const previousIds = order.digitalDelivery?.accountIds || [];
+                const removedIds = previousIds.filter(id => !ids.some(selectedId => selectedId.equals(id)));
+                if (removedIds.length) {
+                    await db.collection('digital_accounts').updateMany(
+                        { _id: { $in: removedIds }, transactionId, status: { $ne: 'sent' } },
+                        {
+                            $set: { status: 'available', updatedAt: new Date() },
+                            $unset: { transactionId: '', reservedAt: '', assignedAt: '' }
+                        },
+                        { session }
+                    );
+                }
+                const accountStatus = order.status === 'completed' || order.status === 'paid' ? 'assigned' : 'reserved';
+                const saved = await db.collection('transactions').updateOne(
+                    { _id: order._id, status: order.status },
+                    { $set: { digitalDelivery: { accountIds: ids, status: accountStatus, method: 'manual_whatsapp' }, updatedAt: new Date() } },
+                    { session }
+                );
+                if (saved.modifiedCount !== 1) throw new Error('ORDER_CONCURRENT_UPDATE');
+                return db.collection('digital_accounts').find({ _id: { $in: ids }, transactionId }, { session }).toArray();
+            });
+            return res.status(200).json({ success: true, accounts });
+        }
+
+        if (action === 'markDigitalDeliverySent') {
+            const { transactionId } = req.body;
+            const order = await db.collection('transactions').findOne({ transactionId });
+            if (!order) return res.status(404).json({ error: 'Pesanan tidak ditemukan' });
+            if (order.status !== 'completed' && order.status !== 'paid') {
+                return res.status(409).json({ error: 'Setujui pembayaran terlebih dahulu.' });
+            }
+            const ids = order.digitalDelivery?.accountIds || [];
+            if (ids.length !== getOrderQuantity(order)) {
+                return res.status(409).json({ error: 'Pilih akun digital untuk pesanan ini terlebih dahulu.' });
+            }
+            await withTransaction(db, async session => {
+                const accounts = await db.collection('digital_accounts').updateMany(
+                    { _id: { $in: ids }, transactionId, status: { $in: ['assigned', 'sent'] } },
+                    { $set: { status: 'sent', sentAt: new Date(), updatedAt: new Date() } },
+                    { session }
+                );
+                if (accounts.matchedCount !== ids.length) throw new Error('ORDER_ACCOUNTS_CHANGED');
+                const result = await db.collection('transactions').updateOne(
+                    { _id: order._id, status: order.status },
+                    { $set: { 'digitalDelivery.status': 'sent', 'digitalDelivery.sentAt': new Date(), updatedAt: new Date() } },
+                    { session }
+                );
+                if (result.modifiedCount !== 1) throw new Error('ORDER_CONCURRENT_UPDATE');
+            });
             return res.status(200).json({ success: true });
         }
 
@@ -410,6 +608,9 @@ export default async function handler(req, res) {
 
     } catch (error) {
         console.error('Error in admin API:', error);
+        if (['ORDER_CONCURRENT_UPDATE', 'ORDER_ACCOUNTS_CHANGED', 'ACCOUNTS_UNAVAILABLE'].includes(error.message)) {
+            return res.status(409).json({ error: 'Data pesanan atau akun baru saja berubah. Muat ulang lalu coba lagi.' });
+        }
         return res.status(500).json({ error: 'Internal server error', details: error.message });
     }
 }

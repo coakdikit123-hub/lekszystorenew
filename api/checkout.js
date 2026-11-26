@@ -1,127 +1,171 @@
-// api/checkout.js
-import clientPromise from '../lib/db';
+import clientPromise from '../lib/db.js';
+import { checkRateLimit, expirePendingOrders, generateOrderAccessToken, generateTransactionId, getOrderTotal, hashOrderAccessToken, normalizeWhatsapp, orderAccessMatches } from '../lib/orders.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { productId, quantity = 1, transactionId, customer } = req.body;
-  if (!productId) {
-    return res.status(400).json({ error: 'Product ID required' });
-  }
-
   try {
     const client = await clientPromise;
-    const db = client.db('lekszystore');
-
-    // Cari produk
-    const product = await db.collection('products').findOne({ id: parseInt(productId) });
-    if (!product) {
-      return res.status(404).json({ error: 'Produk tidak ditemukan' });
+    const db = client.db(process.env.DB_NAME || 'lekszystore');
+    if (!(await checkRateLimit(db, req, 'checkout', 12))) {
+      return res.status(429).json({ error: 'Terlalu banyak percobaan. Silakan coba lagi dalam 15 menit.' });
     }
-    if (product.stock < quantity) {
-      return res.status(400).json({ error: 'Stok tidak mencukupi' });
+    await expirePendingOrders(db);
+    await db.collection('transactions').createIndex({ transactionId: 1 }, { unique: true }).catch(() => {});
+
+    const productId = Number(req.body?.productId);
+    const quantity = Number(req.body?.quantity ?? 1);
+    const requestedId = String(req.body?.transactionId || '').trim();
+    const requestedAccessToken = String(req.body?.accessToken || '').trim();
+    const customer = req.body?.customer || {};
+    const name = String(customer.name || '').trim();
+    const email = String(customer.email || '').trim().toLowerCase();
+    const phone = normalizeWhatsapp(customer.phone);
+
+    if (!Number.isSafeInteger(productId) || productId <= 0) {
+      return res.status(400).json({ error: 'ID produk tidak valid' });
+    }
+    if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 20) {
+      return res.status(400).json({ error: 'Jumlah pesanan harus antara 1 dan 20' });
+    }
+    if (name.length < 2 || name.length > 100) {
+      return res.status(400).json({ error: 'Nama pembeli wajib diisi dengan benar' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 160) {
+      return res.status(400).json({ error: 'Alamat email tidak valid' });
+    }
+    if (!/^62\d{8,13}$/.test(phone)) {
+      return res.status(400).json({ error: 'Nomor WhatsApp tidak valid' });
+    }
+    if (requestedId && !/^#?LS-[A-Za-z0-9-]{4,60}$/.test(requestedId)) {
+      return res.status(400).json({ error: 'ID transaksi tidak valid' });
     }
 
-    // Kurangi stok (atomic)
-    const updateResult = await db.collection('products').updateOne(
-      { id: parseInt(productId), stock: { $gte: quantity } },
-      { $inc: { stock: -quantity } }
-    );
-    if (updateResult.modifiedCount === 0) {
-      return res.status(409).json({ error: 'Stok habis saat diproses, coba lagi' });
-    }
-
-    // Hitung total dan profit
-    const price = product.price || 0;
-    const cost = product.cost || 0;
-    const total = price * quantity;
-    const profit = (price - cost) * quantity;
-
-    // Buat transaksi
-    const finalTransactionId = transactionId || `TX-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
-    const transaction = {
-      transactionId: finalTransactionId,
-      productId: product.id,
-      productName: product.name,
-      price: price,
-      cost: cost,
-      quantity: quantity,
-      total: total,       // ← Ganti dari totalAmount ke total
-      profit: profit,
-      status: 'pending',  // ← Default pending, nanti diubah admin
-      createdAt: new Date(),
-      customer: customer || null,
-      items: [
-        {
-          name: product.name,
-          price: price,
-          cost: cost,
-          quantity: quantity
-        }
-      ]
-    };
-    await db.collection('transactions').insertOne(transaction);
-
-    // Update statistik total terjual
-    await db.collection('stats').updateOne(
-      { key: 'total_sold' },
-      { $inc: { value: quantity } },
-      { upsert: true }
-    );
-
-    // ========== KIRIM NOTIFIKASI KE TELEGRAM ==========
-    const botToken = process.env.TELEGRAM_BOT_TOKEN;
-    const ownerId = parseInt(process.env.ADMIN_ID) || 0;
-    if (botToken && ownerId) {
-      const now = new Date();
-      const waktu = now.toLocaleString('id-ID', {
-        day: '2-digit', month: '2-digit', year: 'numeric',
-        hour: '2-digit', minute: '2-digit', second: '2-digit'
-      });
-      
-      let message = `🛍️ *Pesanan Baru!*\n━━━━━━━━━━━━━━━━━━━━━\n`;
-      message += `📦 *Produk:* ${product.name}\n`;
-      message += `💰 *Harga:* Rp ${price.toLocaleString()}\n`;
-      message += `📅 *Waktu:* ${waktu}\n`;
-      message += `🆔 *ID Transaksi:* \`${finalTransactionId}\`\n`;
-      message += `📊 *Jumlah:* ${quantity}\n`;
-      message += `💵 *Total:* Rp ${total.toLocaleString()}\n`;
-      message += `📈 *Keuntungan:* Rp ${profit.toLocaleString()}\n`;
-      
-      if (customer) {
-        message += `\n👤 *Nama:* ${customer.name || '-'}\n`;
-        message += `📧 *Email:* ${customer.email || '-'}\n`;
-        message += `📱 *WhatsApp:* ${customer.phone || '-'}\n`;
+    const existing = requestedId ? await db.collection('transactions').findOne({ transactionId: requestedId }) : null;
+    if (existing) {
+      if (existing.customer?.phone !== phone || existing.customer?.email !== email || existing.productId !== productId || existing.quantity !== quantity) {
+        return res.status(409).json({ error: 'ID pesanan sudah digunakan. Muat ulang halaman lalu coba lagi.' });
       }
-      message += `━━━━━━━━━━━━━━━━━━━━━\n`;
-      message += `✅ *Silakan diproses.*`;
-      
+      if (['expired', 'cancelled', 'rejected', 'completed', 'paid'].includes(existing.status)) {
+        return res.status(409).json({ error: 'Pesanan ini sudah tidak aktif. Silakan buat pesanan baru.' });
+      }
+      if (!orderAccessMatches(existing, requestedAccessToken)) {
+        return res.status(409).json({ error: 'Akses pesanan tidak cocok. Gunakan browser yang dipakai saat memesan.' });
+      }
+      return res.status(200).json({
+        success: true,
+        transactionId: existing.transactionId,
+        accessToken: requestedAccessToken || null,
+        total: getOrderTotal(existing),
+        quantity: existing.quantity,
+        status: existing.status,
+        paymentProofUploaded: Boolean(existing.paymentProofUploadedAt),
+        duplicate: true
+      });
+    }
+
+    const product = await db.collection('products').findOne({ id: productId });
+    if (!product) return res.status(404).json({ error: 'Produk tidak ditemukan' });
+    if (product.disabled === true || product.isActive === false) {
+      return res.status(409).json({ error: 'Produk sedang tidak tersedia.' });
+    }
+
+    const price = Number(product.price);
+    const cost = Number(product.cost) || 0;
+    if (!Number.isFinite(price) || price < 0 || !Number.isFinite(cost) || cost < 0) {
+      return res.status(409).json({ error: 'Harga produk belum valid. Silakan hubungi admin.' });
+    }
+
+    const stockUpdate = await db.collection('products').updateOne(
+      { id: productId, stock: { $gte: quantity } },
+      { $inc: { stock: -quantity }, $set: { updatedAt: new Date().toISOString() } }
+    );
+    if (stockUpdate.modifiedCount !== 1) {
+      return res.status(409).json({ error: 'Stok tidak mencukupi. Silakan muat ulang produk.' });
+    }
+
+    const now = new Date();
+    const accessToken = generateOrderAccessToken();
+    const transactionId = requestedId || generateTransactionId();
+    const total = price * quantity;
+    const transaction = {
+      transactionId,
+      accessToken: hashOrderAccessToken(accessToken),
+      productId,
+      productName: String(product.name),
+      price,
+      cost,
+      quantity,
+      total,
+      totalAmount: total,
+      profit: (price - cost) * quantity,
+      status: 'awaiting_payment',
+      createdAt: now,
+      updatedAt: now,
+      expiresAt: new Date(now.getTime() + 24 * 60 * 60 * 1000),
+      customer: { name, email, phone },
+      items: [{ name: String(product.name), price, cost, quantity }],
+      stockReserved: true,
+      reservedQuantity: quantity,
+      stockRestored: false,
+      salesCounted: false,
+      paymentProofUploadedAt: null,
+      deliveryMethod: 'manual_whatsapp'
+    };
+
+    try {
+      await db.collection('transactions').insertOne(transaction);
+    } catch (error) {
+      await db.collection('products').updateOne(
+        { id: productId },
+        { $inc: { stock: quantity }, $set: { updatedAt: new Date().toISOString() } }
+      );
+      if (error.code === 11000) {
+        return res.status(409).json({ error: 'ID pesanan sudah digunakan. Muat ulang halaman lalu coba lagi.' });
+      }
+      throw error;
+    }
+
+    const botToken = process.env.TELEGRAM_BOT_TOKEN;
+    const ownerId = Number.parseInt(process.env.ADMIN_ID, 10) || 0;
+    if (botToken && ownerId) {
+      const message = [
+        '🛍️ *Pesanan Baru — Menunggu Pembayaran*',
+        '━━━━━━━━━━━━━━━━━━━━━',
+        `📦 *Produk:* ${transaction.productName}`,
+        `🆔 *ID Transaksi:* \`${transactionId}\``,
+        `📊 *Jumlah:* ${quantity}`,
+        `💵 *Total:* Rp ${total.toLocaleString('id-ID')}`,
+        `👤 *Nama:* ${name}`,
+        `📧 *Email:* ${email}`,
+        `📱 *WhatsApp:* ${phone}`,
+        '⏳ Stok sudah direservasi. Setujui hanya setelah pembayaran diperiksa.'
+      ].join('\n');
       try {
         await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: ownerId,
-            text: message,
-            parse_mode: 'Markdown'
-          })
+          body: JSON.stringify({ chat_id: ownerId, text: message, parse_mode: 'Markdown' })
         });
-      } catch (notifErr) {
-        console.error('Gagal kirim notifikasi ke owner:', notifErr);
+      } catch (notificationError) {
+        console.error('Gagal kirim notifikasi Telegram:', notificationError);
       }
     }
 
-    res.status(200).json({
+    return res.status(201).json({
       success: true,
-      transactionId: finalTransactionId,
-      newStock: product.stock - quantity,
-      total: total,
-      profit: profit
+      transactionId,
+      accessToken,
+      total,
+      quantity,
+      status: transaction.status,
+      expiresAt: transaction.expiresAt,
+      paymentProofUploaded: false
     });
-  } catch (err) {
-    console.error('Checkout error:', err);
-    res.status(500).json({ error: 'Internal server error' });
+  } catch (error) {
+    console.error('Checkout error:', error);
+    return res.status(500).json({ error: 'Gagal membuat pesanan. Silakan coba lagi.' });
   }
 }

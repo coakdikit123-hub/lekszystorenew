@@ -1,4 +1,4 @@
-import clientPromise from '../lib/db';
+import clientPromise from '../lib/db.js';
 
 function normalizeAnnouncement(doc) {
   if (!doc) return null;

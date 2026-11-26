@@ -906,6 +906,7 @@
         </div>
         <div class="hidden md:flex items-center gap-6">
             <a class="font-title-md text-xs text-primary font-bold relative after:absolute after:bottom-[-4px] after:left-0 after:w-full after:h-0.5 after:bg-primary after:rounded-full" href="#">Beranda</a>
+            <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="order-status.html">Cek Pesanan</a>
             <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="warranty.html">Claim Garansi</a>
             <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="saluran.html">Saluran</a>
             <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="tips.html">Tips &amp; Trik</a>
@@ -934,12 +935,13 @@
                 2. Klik tombol keranjang.<br>
                 3. Isi data pemesanan.<br>
                 4. Scan QRIS.<br>
-                5. Klik Konfirmasi &amp; kirim bukti transfer Whatsapp.<br>
+                5. Unggah bukti atau klik Konfirmasi &amp; kirim bukti transfer Whatsapp.<br>
                 <b>Pesanan akan di proses oleh Admin kami!</b>
             </div>
         </details>
         <nav class="nav-links">
             <a href="#" class="nav-item active"><i class="fas fa-house"></i> Beranda</a>
+            <a href="order-status.html" class="nav-item"><i class="fas fa-receipt"></i> Cek Pesanan</a>
             <a href="https://wa.me/6285810630431?text=Halo%20Admin%20,%20saya%20mengalami%20kendala%20dengan%20pesanan%20saya." class="nav-item" target="_blank"><i class="fas fa-headset"></i> Claim Garansi</a>
             <a href="https://www.instagram.com/stories/highlights/18064938496620531/" class="nav-item" target="_blank"><i class="fas fa-star"></i> Testimoni</a>
             <a href="https://whatsapp.com/channel/0029Vb7nGUN7tkj4BxbudG0o" class="nav-item" target="_blank"><i class="fas fa-bullhorn"></i> Saluran</a>
@@ -1084,7 +1086,7 @@
                     </div>
                     <div class="flex gap-4 items-start group">
                         <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-primary font-bold text-sm group-hover:primary-gradient group-hover:text-white transition-all duration-300">5</div>
-                        <div><h4 class="font-title-md text-base text-white">Konfirmasi WA</h4><p class="text-on-surface-variant text-sm leading-relaxed">Klik "Konfirmasi WhatsApp", kirim bukti transfer dengan data yang sudah otomatis terisi ke admin.</p></div>
+                        <div><h4 class="font-title-md text-base text-white">Unggah Bukti & Konfirmasi WA</h4><p class="text-on-surface-variant text-sm leading-relaxed">Unggah bukti pembayaran di halaman ini atau klik "Konfirmasi WhatsApp" untuk mengirimkannya ke admin.</p></div>
                     </div>
                 </div>
                 <div class="mt-6 p-3 md:p-4 bg-primary/5 border border-primary/10 rounded-xl backdrop-blur-sm max-w-2xl mx-auto text-center">
@@ -1117,6 +1119,7 @@
             <h4 class="font-display-hero text-sm text-white font-bold">Menu Cepat</h4>
             <ul class="space-y-2">
                 <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="#"><span class="w-1 h-1 rounded-full bg-primary/20"></span> Beranda</a></li>
+                <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="order-status.html"><span class="w-1 h-1 rounded-full bg-primary/20"></span> Cek Pesanan</a></li>
                 <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="warranty.html"><span class="w-1 h-1 rounded-full bg-primary/20"></span> Claim Garansi</a></li>
                 <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="saluran.html"><span class="w-1 h-1 rounded-full bg-primary/20"></span> Saluran</a></li>
                 <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="tips.html"><span class="w-1 h-1 rounded-full bg-secondary/20"></span> Tips &amp; Trik</a></li>
@@ -1189,7 +1192,7 @@
             <div class="w-full bg-surface-container-low/80 rounded-xl p-4 flex flex-col gap-2.5 border border-white/5 backdrop-blur-sm">
                 <div class="flex justify-between items-center pb-2 border-b border-white/5">
                     <span class="text-on-surface-variant text-sm">ID Trx:</span>
-                    <span id="mTrxID" class="text-on-surface font-bold text-sm font-mono">#LS-00000</span>
+                    <span id="mTrxID" class="text-on-surface font-bold text-sm font-mono">Membuat pesanan...</span>
                 </div>
                 <div class="flex justify-between items-center">
                     <span class="text-on-surface-variant text-sm">Metode:</span>
@@ -1212,11 +1215,21 @@
                     </div>
                 </div>
             </div>
-            <div class="flex flex-col gap-3 w-full mt-5">
-                <button class="btn-gradient-modal text-white w-full py-3.5 rounded-xl font-bold text-base flex items-center justify-center gap-2" onclick="confirmWA()">
+            <div class="w-full mt-5 space-y-3">
+                <label class="block text-sm text-on-surface font-semibold" for="paymentProofFile">Bukti pembayaran (opsional)</label>
+                <input id="paymentProofFile" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs text-on-surface-variant file:mr-3 file:rounded-lg file:border-0 file:bg-primary/20 file:px-3 file:py-2 file:text-primary">
+                <p class="text-[11px] text-on-surface-variant">JPG, PNG, atau WebP, maksimal 2 MB. Anda juga dapat mengirim bukti melalui WhatsApp.</p>
+                <div id="uploadProofStatus" class="text-xs text-on-surface-variant" aria-live="polite"></div>
+                <button id="uploadProofBtn" class="w-full py-3 rounded-xl border border-primary/30 text-primary font-bold text-sm disabled:opacity-50" onclick="uploadPaymentProof()">
+                    <i class="fas fa-upload mr-2"></i> Unggah Bukti Pembayaran
+                </button>
+                <button id="confirmWAButton" class="btn-gradient-modal text-white w-full py-3.5 rounded-xl font-bold text-base flex items-center justify-center gap-2 disabled:opacity-50" onclick="confirmWA()">
                     <span class="material-symbols-outlined text-xl">chat</span>
                     Konfirmasi WhatsApp
                 </button>
+                <a id="trackOrderLink" href="order-status.html" class="block text-center text-xs text-primary">Cek status pesanan</a>
+            </div>
+            <div class="flex flex-col gap-3 w-full mt-2">
                 <button onclick="closeModal()" class="w-full py-2.5 text-on-surface-variant hover:text-primary transition-colors duration-200 font-medium flex items-center justify-center gap-1 group">
                     <span class="material-symbols-outlined transition-transform group-hover:-translate-x-1">arrow_back</span>
                     Kembali
@@ -1277,6 +1290,8 @@
     let selectedProduct = null;
     let customerData = JSON.parse(localStorage.getItem('customerData')) || {};
     let dontShowPopup = localStorage.getItem('dontShowNewProductPopup') === 'true';
+    let currentOrder = null;
+    let activeCheckoutRequest = 0;
     let isPopupShowing = false;
     let lastSeenAnnouncementId = localStorage.getItem('lastSeenAnnouncementId') || '';
     let lastSeenTimestamp = parseInt(localStorage.getItem('lastSeenTimestamp')) || 0;
@@ -1492,16 +1507,44 @@
     }
 
     // ===== PAYMENT MODAL =====
-    function openPaymentModal(product) {
+    async function openPaymentModal(product) {
         if (product.stock <= 0) {
             showToast('Stok produk ini sudah habis, tidak dapat dipesan.', true);
             return;
         }
+        currentOrder = null;
+        const requestId = ++activeCheckoutRequest;
         document.getElementById('mTitle').innerText = product.name;
-        document.getElementById('mPrice').innerText = `Rp ${product.price.toLocaleString()}`;
-        const trx = '#LS-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
-        document.getElementById('mTrxID').innerText = trx;
+        document.getElementById('mPrice').innerText = `Rp ${product.price.toLocaleString('id-ID')}`;
+        document.getElementById('mTrxID').innerText = 'Membuat pesanan...';
+        document.getElementById('paymentProofFile').value = '';
+        document.getElementById('uploadProofStatus').innerText = '';
+        document.getElementById('uploadProofBtn').disabled = true;
+        document.getElementById('confirmWAButton').disabled = true;
         document.getElementById('payModal').classList.add('active');
+        const customer = JSON.parse(localStorage.getItem('customerData')) || {};
+        const result = await checkout(product.id, null, customer);
+        if (requestId !== activeCheckoutRequest) return;
+        if (!result.success) {
+            document.getElementById('mTrxID').innerText = '-';
+            showToast(result.error || 'Gagal membuat pesanan.', true);
+            closeModal();
+            await loadProducts();
+            return;
+        }
+        currentOrder = result;
+        if (result.accessToken) {
+            localStorage.setItem(`orderAccessToken:${result.transactionId}`, result.accessToken);
+        }
+        selectedProduct.stock = Math.max(0, selectedProduct.stock - (result.duplicate ? 0 : 1));
+        document.getElementById('mTrxID').innerText = result.transactionId;
+        document.getElementById('mPrice').innerText = `Rp ${Number(result.total).toLocaleString('id-ID')}`;
+        document.getElementById('trackOrderLink').href = `order-status.html?id=${encodeURIComponent(result.transactionId)}`;
+        document.getElementById('uploadProofBtn').disabled = false;
+        document.getElementById('confirmWAButton').disabled = false;
+        if (result.paymentProofUploaded) {
+            document.getElementById('uploadProofStatus').innerText = 'Bukti sudah diterima dan menunggu pemeriksaan admin.';
+        }
     }
 
     // ===== API FUNGSI (checkout dengan customer) =====
@@ -1510,25 +1553,112 @@
             const res = await fetch('/api/checkout', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ 
-                    productId, 
-                    quantity: 1, 
-                    transactionId,
-                    customer: customer
-                })
+                body: JSON.stringify({ productId, quantity: 1, transactionId, customer })
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Checkout gagal');
-            return { success: true, newStock: data.newStock, transactionId: data.transactionId };
+            return { success: true, ...data };
         } catch (err) {
             console.error(err);
             return { success: false, error: err.message };
         }
     }
 
+    async function compressPaymentImage(file) {
+        if (file.size <= 2 * 1024 * 1024) return file;
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+        canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+        canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        bitmap.close();
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.82));
+        if (!blob || blob.size > 2 * 1024 * 1024) throw new Error('Gambar masih terlalu besar. Pilih gambar yang lebih kecil.');
+        return new File([blob], 'bukti-pembayaran.jpg', { type: 'image/jpeg' });
+    }
+
+    window.uploadPaymentProof = async function() {
+        if (!currentOrder) return showToast('Pesanan belum siap.', true);
+        const input = document.getElementById('paymentProofFile');
+        const button = document.getElementById('uploadProofBtn');
+        const status = document.getElementById('uploadProofStatus');
+        if (!input.files[0]) return showToast('Pilih gambar bukti pembayaran terlebih dahulu.', true);
+        button.disabled = true;
+        status.innerText = 'Mengunggah bukti...';
+        try {
+            const file = await compressPaymentImage(input.files[0]);
+            const dataUrl = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error('File tidak dapat dibaca.'));
+                reader.readAsDataURL(file);
+            });
+            const response = await fetch('/api/payment-proof', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    transactionId: currentOrder.transactionId,
+                    phone: customerData.phone,
+                    accessToken: currentOrder.accessToken || localStorage.getItem(`orderAccessToken:${currentOrder.transactionId}`) || '',
+                    mimeType: file.type,
+                    data: dataUrl.split(',')[1]
+                })
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Gagal mengunggah bukti.');
+            currentOrder.paymentProofUploaded = true;
+            status.innerText = 'Bukti berhasil diunggah. Admin akan memeriksanya.';
+            showToast('Bukti pembayaran berhasil diunggah.');
+        } catch (error) {
+            status.innerText = error.message + ' Anda tetap dapat mengirim bukti melalui WhatsApp.';
+            showToast(error.message, true);
+        } finally {
+            button.disabled = false;
+        }
+    };
+
+    window.openExistingPayment = async function(transactionId) {
+        const params = new URLSearchParams(location.search);
+        const productId = Number(params.get('productId'));
+        const accessToken = localStorage.getItem(`orderAccessToken:${transactionId}`);
+        if (!accessToken) {
+            showToast('Akses pesanan tidak tersedia di browser ini. Silakan kirim bukti melalui WhatsApp admin.', true);
+            return;
+        }
+        if (!allProducts.length) await loadProducts();
+        const product = allProducts.find(item => item.id === productId);
+        if (!product) {
+            showToast('Produk pesanan tidak ditemukan.', true);
+            return;
+        }
+        selectedProduct = product;
+        const customer = JSON.parse(localStorage.getItem('customerData')) || {};
+        const result = await checkout(productId, transactionId, customer);
+        if (!result.success) {
+            showToast(result.error || 'Pesanan tidak dapat dilanjutkan.', true);
+            return;
+        }
+        currentOrder = { ...result, accessToken };
+        localStorage.setItem(`orderAccessToken:${transactionId}`, accessToken);
+        document.getElementById('mTitle').innerText = selectedProduct.name;
+        document.getElementById('mPrice').innerText = `Rp ${Number(result.total).toLocaleString('id-ID')}`;
+        document.getElementById('mTrxID').innerText = transactionId;
+        document.getElementById('paymentProofFile').value = '';
+        document.getElementById('uploadProofStatus').innerText = result.paymentProofUploaded ? 'Bukti sudah diterima dan menunggu pemeriksaan admin.' : '';
+        document.getElementById('uploadProofBtn').disabled = false;
+        document.getElementById('confirmWAButton').disabled = false;
+        document.getElementById('trackOrderLink').href = `order-status.html?id=${encodeURIComponent(transactionId)}`;
+        document.getElementById('payModal').classList.add('active');
+    };
+
     window.closeModal = function() {
+        activeCheckoutRequest += 1;
         document.getElementById('payModal').classList.remove('active');
+        if (currentOrder) showToast('Pesanan tersimpan. Anda dapat membayar dan cek status melalui menu Cek Pesanan.');
         selectedProduct = null;
+        currentOrder = null;
+        loadProducts();
     };
 
     document.getElementById('payModal').addEventListener('click', function(e) {
@@ -1537,7 +1667,7 @@
 
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
-            closeModal();
+            if (document.getElementById('payModal').classList.contains('active')) closeModal();
             closeOrderForm();
         }
     });
@@ -1548,45 +1678,16 @@
 
     // ===== CONFIRM WA =====
     window.confirmWA = async function() {
-        if (!selectedProduct) return;
-        if (selectedProduct.stock <= 0) {
-            showToast('Stok produk ini sudah habis, pesanan dibatalkan.', true);
-            closeModal();
-            loadProducts();
+        if (!selectedProduct || !currentOrder) {
+            showToast('Pesanan belum siap. Silakan coba lagi.', true);
             return;
         }
-
         const customer = JSON.parse(localStorage.getItem('customerData')) || {};
-        const payBtn = document.querySelector('.btn-gradient-modal');
-        const originalText = payBtn.innerText;
-        payBtn.innerText = '⏳ Memproses...';
-        payBtn.disabled = true;
-
-        const trx = document.getElementById('mTrxID').innerText;
-        const result = await checkout(selectedProduct.id, trx, customer);
-
-        if (!result.success) {
-            showToast(result.error || 'Gagal memproses pesanan.', true);
-            payBtn.innerText = originalText;
-            payBtn.disabled = false;
-            await loadProducts();
-            closeModal();
-            return;
-        }
-
-        selectedProduct.stock = result.newStock;
-        const productIndex = allProducts.findIndex(p => p.id === selectedProduct.id);
-        if (productIndex !== -1) allProducts[productIndex].stock = result.newStock;
-        renderProducts(allProducts);
-
-        const msg = `Halo Admin *LekszyStore*\nSaya ingin konfirmasi pembelian:\n\n*📦 Produk*: ${selectedProduct.name}\n*💰 Harga:* Rp ${selectedProduct.price.toLocaleString()}\n*🆔 ID Transaksi*: ${trx}\n\n*👤 Data Pemesan:*\n- Nama: ${customer.name || '-'}\n- Email: ${customer.email || '-'}\n- WhatsApp: ${customer.phone || '-'}\n\nBerikut bukti pembayaran yang telah saya lakukan:`;
+        const trx = currentOrder.transactionId;
+        const msg = `Halo Admin *LekszyStore*\nSaya ingin konfirmasi pembelian:\n\n*📦 Produk*: ${selectedProduct.name}\n*💰 Total:* Rp ${Number(currentOrder.total).toLocaleString('id-ID')}\n*🆔 ID Transaksi*: ${trx}\n\n*👤 Data Pemesan:*\n- Nama: ${customer.name || '-'}\n- Email: ${customer.email || '-'}\n- WhatsApp: ${customer.phone || '-'}\n\n${currentOrder.paymentProofUploaded ? 'Bukti pembayaran sudah saya unggah di website.' : 'Berikut bukti pembayaran yang telah saya lakukan:'}`;
         window.open(`https://wa.me/6285810630431?text=${encodeURIComponent(msg)}`, '_blank');
-        showToast('Pesanan berhasil! Stok telah dikurangi.');
-
-        payBtn.innerText = originalText;
-        payBtn.disabled = false;
+        showToast('Pesanan tersimpan. Admin akan memeriksa pembayaran Anda.');
         closeModal();
-        await loadProducts();
     };
 
     // ===== FILTER & SEARCH =====
@@ -1767,7 +1868,7 @@
             const products = await res.json();
             const currentIds = products.map(p => p.id).sort();
             const prevIds = allProducts.map(p => p.id).sort();
-            if (JSON.stringify(currentIds) !== JSON.stringify(prevIds)) {
+            if (JSON.stringify(currentIds) !== JSON.stringify(prevIds) || JSON.stringify(products.map(p => p.stock)) !== JSON.stringify(allProducts.map(p => p.stock))) {
                 allProducts = products;
                 renderProducts(allProducts);
                 await checkForUpdates();
@@ -1784,6 +1885,11 @@
             document.getElementById('customerName').value = customerData.name;
             document.getElementById('customerEmail').value = customerData.email;
             document.getElementById('customerPhone').value = customerData.phone;
+        }
+        const params = new URLSearchParams(location.search);
+        const orderId = params.get('orderId');
+        if (orderId && location.hash === '#lanjutkan-pembayaran') {
+            setTimeout(() => openExistingPayment(orderId), 400);
         }
     });
 

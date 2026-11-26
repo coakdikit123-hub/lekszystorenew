@@ -1,0 +1,199 @@
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { MongoClient } from 'mongodb';
+import { MongoMemoryReplSet } from 'mongodb-memory-server';
+
+process.env.MONGODB_URI = 'mongodb://127.0.0.1:27017/test-initialization';
+
+import checkout from '../api/checkout.js';
+import paymentProof from '../api/payment-proof.js';
+import orderStatus from '../api/order-status.js';
+import publicProducts from '../api/products.js';
+import admin from '../api/admin.js';
+import { allocateProductId, publicProduct } from '../lib/products.js';
+import { normalizeWhatsapp, releaseOrderReservation } from '../lib/orders.js';
+
+let server;
+let client;
+let db;
+
+before(async () => {
+    server = await MongoMemoryReplSet.create({ replSet: { count: 1, storageEngine: 'wiredTiger' } });
+    client = new MongoClient(server.getUri());
+    await client.connect();
+    db = client.db('lekszystore_test');
+    process.env.MONGODB_URI = server.getUri();
+    process.env.DB_NAME = 'lekszystore_test';
+    process.env.ADMIN_API_TOKEN = 'test-admin-token';
+    delete process.env.TELEGRAM_BOT_TOKEN;
+    delete process.env.ADMIN_ID;
+    await db.collection('products').insertOne({
+        _id: '507f1f77bcf86cd799439011', id: 1, name: 'Produk Uji', price: 50000,
+        cost: 20000, stock: 2, category: 'uji', image: '/test.png', secret: 'tidak publik'
+    });
+});
+
+after(async () => {
+    await client?.close();
+    await server?.stop();
+});
+
+function response() {
+    return {
+        statusCode: 200,
+        headers: {},
+        setHeader(name, value) { this.headers[name] = value; },
+        status(code) { this.statusCode = code; return this; },
+        json(value) { this.body = value; return this; },
+        end(value) { this.body = value; return this; }
+    };
+}
+
+async function request(handler, method, body = {}, query = {}, adminRequest = false) {
+    const res = response();
+    await handler({
+        method, body, query,
+        headers: adminRequest ? { authorization: 'Bearer test-admin-token' } : {},
+        socket: { remoteAddress: '127.0.0.1' }
+    }, res);
+    return res;
+}
+
+const customer = { name: 'Pembeli Uji', email: 'pembeli@example.com', phone: '081234567890' };
+const orderTokens = new Map();
+let transactionId;
+
+test('produk publik tidak membocorkan modal maupun field privat', async () => {
+    const result = await request(publicProducts, 'GET');
+    assert.equal(result.statusCode, 200);
+    assert.equal(result.body[0].cost, undefined);
+    assert.equal(result.body[0].secret, undefined);
+    assert.equal(result.body[0].price, 50000);
+    assert.equal(publicProduct({ id: 2, price: 1000 }).stock, 0);
+});
+
+test('checkout memakai harga database dan mengembalikan hasil sama saat diulang', async () => {
+    const body = { productId: 1, quantity: 1, transactionId: '#LS-TEST-001', customer, total: 1 };
+    const first = await request(checkout, 'POST', body);
+    assert.equal(first.statusCode, 201);
+    assert.equal(first.body.total, 50000);
+    assert.equal(first.body.status, 'awaiting_payment');
+    transactionId = first.body.transactionId;
+    orderTokens.set(transactionId, first.body.accessToken);
+    assert.ok(first.body.accessToken);
+    const wrongToken = await request(checkout, 'POST', { ...body, accessToken: 'wrong' });
+    assert.equal(wrongToken.statusCode, 409);
+    const second = await request(checkout, 'POST', { ...body, accessToken: first.body.accessToken });
+    assert.equal(second.statusCode, 200);
+    assert.equal(second.body.duplicate, true);
+    assert.equal((await db.collection('products').findOne({ id: 1 })).stock, 1);
+    assert.equal(await db.collection('transactions').countDocuments(), 1);
+    assert.equal((await db.collection('transactions').findOne()).totalAmount, 50000);
+});
+
+test('bukti valid hanya diterima untuk pesanan dan WhatsApp yang cocok', async () => {
+    const wrong = await request(paymentProof, 'POST', {
+        transactionId, phone: '089999999999', mimeType: 'image/png', data: 'invalid'
+    });
+    assert.equal(wrong.statusCode, 400);
+    const image = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), Buffer.from('bukti-uji')]);
+    const uploaded = await request(paymentProof, 'POST', {
+        transactionId, phone: customer.phone, accessToken: orderTokens.get(transactionId), mimeType: 'image/png', data: image.toString('base64')
+    });
+    assert.equal(uploaded.statusCode, 200);
+    const forbidden = await request(orderStatus, 'POST', { transactionId, phone: customer.phone });
+    assert.equal(forbidden.statusCode, 404);
+    const status = await request(orderStatus, 'POST', { transactionId, phone: customer.phone, accessToken: orderTokens.get(transactionId) });
+    assert.equal(status.body.order.status, 'pending');
+    assert.equal(status.body.order.paymentProofUploaded, true);
+    assert.equal(status.body.order.deliveryMethod.includes('manual'), true);
+    assert.equal(JSON.stringify(status.body).includes('bukti-uji'), false);
+});
+
+test('pembatalan mengembalikan stok hanya sekali dan tidak dihitung penjualan', async () => {
+    const first = await request(admin, 'POST', { action: 'updateOrder', transactionId, status: 'cancelled' }, {}, true);
+    assert.equal(first.statusCode, 200);
+    const repeated = await request(admin, 'POST', { action: 'updateOrder', transactionId, status: 'cancelled' }, {}, true);
+    assert.equal(repeated.statusCode, 200);
+    assert.equal((await db.collection('products').findOne({ id: 1 })).stock, 2);
+    assert.equal((await db.collection('stats').findOne({ key: 'total_sold' }))?.value || 0, 0);
+    const order = await db.collection('transactions').findOne({ transactionId });
+    const restoredAgain = await releaseOrderReservation(db, order);
+    assert.equal(restoredAgain, false);
+    assert.equal((await db.collection('products').findOne({ id: 1 })).stock, 2);
+});
+
+test('pesanan disetujui hanya menambah penjualan sekali', async () => {
+    const checkoutResult = await request(checkout, 'POST', {
+        productId: 1, transactionId: '#LS-TEST-002', customer
+    });
+    transactionId = checkoutResult.body.transactionId;
+    orderTokens.set(transactionId, checkoutResult.body.accessToken);
+    for (let count = 0; count < 2; count += 1) {
+        const result = await request(admin, 'POST', { action: 'updateOrder', transactionId, status: 'completed' }, {}, true);
+        assert.equal(result.statusCode, 200);
+    }
+    assert.equal((await db.collection('stats').findOne({ key: 'total_sold' })).value, 1);
+    const cancellation = await request(admin, 'POST', { action: 'updateOrder', transactionId, status: 'cancelled' }, {}, true);
+    assert.equal(cancellation.statusCode, 409);
+});
+
+test('ID produk unik saat beberapa penambahan dilakukan bersamaan', async () => {
+    const ids = await Promise.all(Array.from({ length: 10 }, () => allocateProductId(db)));
+    assert.equal(new Set(ids).size, ids.length);
+    assert.ok(ids.every(id => Number.isSafeInteger(id) && id >= 2));
+});
+
+test('akun yang sama tidak dapat dialokasikan ke dua pesanan', async () => {
+    await db.collection('products').insertOne({ id: 100, name: 'Produk Akun Uji', price: 10000, cost: 1000, stock: 2 });
+    const account = { productId: 100, productName: 'Produk Akun Uji', credentials: 'akun-uji|rahasia', status: 'available' };
+    const inserted = await db.collection('digital_accounts').insertOne(account);
+    const first = await request(checkout, 'POST', { productId: 100, transactionId: '#LS-TEST-003', customer });
+    transactionId = first.body.transactionId;
+    orderTokens.set(transactionId, first.body.accessToken);
+    const secondId = '#LS-TEST-004';
+    const second = await request(checkout, 'POST', { productId: 100, transactionId: secondId, customer });
+    assert.equal(second.statusCode, 201);
+
+    const assignments = await Promise.all([
+        request(admin, 'POST', { action: 'assignDigitalAccounts', transactionId, accountIds: [inserted.insertedId.toString()] }, {}, true),
+        request(admin, 'POST', { action: 'assignDigitalAccounts', transactionId: secondId, accountIds: [inserted.insertedId.toString()] }, {}, true)
+    ]);
+    assert.equal(assignments.filter(result => result.statusCode === 200).length, 1);
+    assert.equal(assignments.filter(result => result.statusCode === 409).length, 1);
+    const accountAfter = await db.collection('digital_accounts').findOne({ _id: inserted.insertedId });
+    const assignedOrder = await db.collection('transactions').findOne({ transactionId: accountAfter.transactionId });
+    assert.deepEqual(assignedOrder.digitalDelivery.accountIds.map(String), [String(inserted.insertedId)]);
+
+    const winner = accountAfter.transactionId;
+    await request(admin, 'POST', { action: 'updateOrder', transactionId: winner, status: 'completed' }, {}, true);
+    const marked = await request(admin, 'POST', { action: 'markDigitalDeliverySent', transactionId: winner }, {}, true);
+    assert.equal(marked.statusCode, 200);
+    assert.equal((await db.collection('digital_accounts').findOne({ _id: inserted.insertedId })).status, 'sent');
+    const reassignment = await request(admin, 'POST', { action: 'assignDigitalAccounts', transactionId: winner, accountIds: [inserted.insertedId.toString()] }, {}, true);
+    assert.equal(reassignment.statusCode, 409);
+});
+
+test('bukti tidak dapat diunggah setelah pesanan dibatalkan', async () => {
+    await db.collection('products').insertOne({ id: 101, name: 'Produk Pembatalan Uji', price: 10000, cost: 1000, stock: 1 });
+    const result = await request(checkout, 'POST', { productId: 101, transactionId: '#LS-TEST-005', customer });
+    assert.equal(result.statusCode, 201);
+    const cancelled = await request(admin, 'POST', { action: 'updateOrder', transactionId: result.body.transactionId, status: 'cancelled' }, {}, true);
+    assert.equal(cancelled.statusCode, 200);
+    const image = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), Buffer.from('bukti-terlambat')]);
+    const proof = await request(paymentProof, 'POST', {
+        transactionId: result.body.transactionId, phone: customer.phone, accessToken: result.body.accessToken,
+        mimeType: 'image/png', data: image.toString('base64')
+    });
+    assert.equal(proof.statusCode, 409);
+    const status = await request(orderStatus, 'POST', {
+        transactionId: result.body.transactionId, phone: customer.phone, accessToken: result.body.accessToken
+    });
+    assert.equal(status.body.order.status, 'cancelled');
+    assert.equal(status.body.order.paymentProofUploaded, false);
+});
+
+test('normalisasi WhatsApp menerima format lokal dan internasional', () => {
+    assert.equal(normalizeWhatsapp('0812-3456-7890'), '6281234567890');
+    assert.equal(normalizeWhatsapp('+62 812 3456 7890'), '6281234567890');
+});

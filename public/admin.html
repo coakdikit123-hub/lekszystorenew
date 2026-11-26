@@ -1302,6 +1302,27 @@ MODAL DETAIL PESANAN
 </div>
 
 <!-- ================================================================
+MODAL INVENTARIS AKUN DIGITAL
+================================================================ -->
+<div id="digitalAccountsModal" class="modal-overlay">
+    <div class="modal-box" style="max-width:760px;">
+        <div class="flex items-center justify-between mb-5">
+            <div><h3 id="digitalAccountsTitle" class="font-['Plus_Jakarta_Sans'] text-xl font-bold text-[#dae2fc]">Akun Digital</h3><p class="text-xs text-[#ccc3d8] mt-1">Dikelola admin, dikirim manual melalui WhatsApp.</p></div>
+            <button onclick="closeDigitalAccountsModal()" class="text-[#ccc3d8] hover:text-[#dae2fc] transition text-2xl">&times;</button>
+        </div>
+        <div class="grid md:grid-cols-2 gap-5">
+            <div class="space-y-3">
+                <label for="digitalAccountEntries" class="text-xs font-semibold text-[#ccc3d8]">TAMBAH AKUN — SATU AKUN PER BARIS</label>
+                <textarea id="digitalAccountEntries" rows="8" placeholder="email@example.com | password | catatan" class="w-full bg-[#060e20] border border-[#4a4455]/30 rounded-xl py-2.5 px-4 text-sm text-[#dae2fc] focus:outline-none focus:border-[#d2bbff]"></textarea>
+                <p class="text-[11px] text-[#ccc3d8]">Maksimal 100 akun sekali simpan. Jangan gunakan data akun pribadi.</p>
+                <button id="addDigitalAccountsButton" onclick="addDigitalAccounts()" class="w-full py-2.5 bg-gradient-to-r from-[#7c3aed] to-[#732ee4] text-white rounded-xl font-semibold text-sm disabled:opacity-50"><i class="fas fa-plus mr-1"></i> Simpan Akun</button>
+            </div>
+            <div><div class="flex justify-between items-center mb-2"><p class="text-xs font-semibold text-[#ccc3d8]">DAFTAR AKUN</p><span id="digitalAccountCount" class="text-xs text-[#d2bbff]"></span></div><div id="digitalAccountsList" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div></div>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================
 MODAL PENGUMUMAN (FITUR BARU)
 ================================================================ -->
 <div id="announcementModal" class="modal-overlay">
@@ -1350,6 +1371,8 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
     let currentToken = localStorage.getItem('adminToken');
     let allOrders = [];
     let allProducts = [];
+    let digitalAccountProductId = null;
+    let allDigitalAccounts = [];
     let allCategories = [];
     let allAnnouncements = []; // <-- STATE UNTUK PENGUMUMAN
     let orderPage = 1,
@@ -1388,6 +1411,20 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
     // ================================================================
     function formatRupiah(amount) {
         return 'Rp ' + Number(amount).toLocaleString('id-ID');
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, character => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[character]);
+    }
+
+    function isCompletedOrder(order) {
+        return order.status === 'completed' || order.status === 'paid';
+    }
+
+    function orderTotal(order) {
+        return Number(order.total ?? order.totalAmount ?? 0);
     }
 
     // ================================================================
@@ -1539,6 +1576,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             document.getElementById('loginScreen').style.display = 'none';
             document.getElementById('dashboard').style.display = 'flex';
             await loadAllData();
+            window.dispatchEvent(new Event('admin-authenticated'));
             showToast('Selamat datang kembali!', 'success');
             updateConnectionStatus(true);
         } catch (err) {
@@ -1588,7 +1626,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
     });
 
     function renderNotifications() {
-        const pending = allOrders.filter(o => o.status === 'pending' || !o.status || o.status === 'waiting');
+        const pending = allOrders.filter(o => o.status === 'awaiting_payment' || o.status === 'pending' || !o.status || o.status === 'waiting');
         const list = document.getElementById('notifList');
         const countEl = document.getElementById('notifPendingCount');
 
@@ -1610,7 +1648,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             const item = document.createElement('div');
             item.className = 'notif-item';
             const customerName = o.customer?.name || 'Pelanggan';
-            const total = formatRupiah(o.total || 0);
+            const total = formatRupiah(orderTotal(o));
             const time = new Date(o.createdAt).toLocaleString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
             item.innerHTML = `
@@ -1777,7 +1815,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
 
     function updateBadges() {
         document.getElementById('productBadge').innerText = allProducts.length;
-        const pending = allOrders.filter(o => o.status === 'pending' || !o.status || o.status === 'waiting');
+        const pending = allOrders.filter(o => o.status === 'awaiting_payment' || o.status === 'pending' || !o.status || o.status === 'waiting');
         document.getElementById('orderBadge').innerText = pending.length;
         document.getElementById('categoryBadge').innerText = allCategories.length;
         const activeAnnouncements = allAnnouncements.filter(a => a.isActive);
@@ -1820,9 +1858,10 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
     // DASHBOARD
     // ================================================================
     function loadDashboard() {
-        const totalRevenue = allOrders.reduce((s, o) => s + (o.total || 0), 0);
-        const totalProfit = allOrders.reduce((s, o) => s + (o.profit || 0), 0);
-        const totalOrders = allOrders.length;
+        const completedOrders = allOrders.filter(isCompletedOrder);
+        const totalRevenue = completedOrders.reduce((s, o) => s + orderTotal(o), 0);
+        const totalProfit = completedOrders.reduce((s, o) => s + (o.profit || 0), 0);
+        const totalOrders = completedOrders.length;
         const avgOrder = totalOrders > 0 ? totalRevenue / totalOrders : 0;
 
         document.getElementById('dashTotalRevenue').innerText = formatRupiah(totalRevenue);
@@ -1841,8 +1880,8 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         if (avgOrderTrendEl) avgOrderTrendEl.innerHTML = `<i class="fas fa-arrow-up text-[10px]"></i> +0%`;
 
         const today = new Date().toDateString();
-        const todayOrders = allOrders.filter(o => new Date(o.createdAt).toDateString() === today);
-        const todayRevenue = todayOrders.reduce((s, o) => s + (o.total || 0), 0);
+        const todayOrders = allOrders.filter(o => isCompletedOrder(o) && new Date(o.createdAt).toDateString() === today);
+        const todayRevenue = todayOrders.reduce((s, o) => s + orderTotal(o), 0);
         const todayProfit = todayOrders.reduce((s, o) => s + (o.profit || 0), 0);
         document.getElementById('quickTodayOrders').innerText = todayOrders.length;
         document.getElementById('quickTodayRevenue').innerText = formatRupiah(todayRevenue);
@@ -1850,7 +1889,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         document.getElementById('quickAvgOrder').innerText = formatRupiah(avgOrder);
 
         const productSales = {};
-        allOrders.forEach(o => {
+        completedOrders.forEach(o => {
             const name = o.productName || o.product?.name || 'Unknown';
             productSales[name] = (productSales[name] || 0) + (o.quantity || 1);
         });
@@ -1873,7 +1912,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         recent.forEach(o => {
             const status = o.status || 'pending';
             const isCompleted = status === 'completed' || status === 'paid';
-            const isCancelled = status === 'cancelled';
+            const isCancelled = ['cancelled', 'rejected', 'expired'].includes(status);
             const isPending = !isCompleted && !isCancelled;
             const icon = isCompleted ? 'fa-shopping-bag' : isCancelled ? 'fa-times-circle' : 'fa-sync-alt';
             const color = isCompleted ? '#06b6d4' : isCancelled ? '#ffb4ab' : '#ffb784';
@@ -1892,7 +1931,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                         </div>
                     </div>
                     <div class="text-right flex-shrink-0 ml-2">
-                        <p class="text-sm font-semibold text-[#dae2fc]">${formatRupiah(o.total || 0)}</p>
+                        <p class="text-sm font-semibold text-[#dae2fc]">${formatRupiah(orderTotal(o))}</p>
                         <span class="inline-block text-[10px] font-medium px-2.5 py-0.5 rounded-full ${isCompleted ? 'badge-selesai' : isCancelled ? 'badge-dibatalkan' : 'badge-pending'}">${label}</span>
                     </div>
                 `;
@@ -1916,8 +1955,8 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             d.setDate(d.getDate() - i);
             const dateStr = d.toISOString().split('T')[0];
             labels.push(d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }));
-            const dayOrders = allOrders.filter(o => new Date(o.createdAt).toISOString().split('T')[0] === dateStr);
-            revenueData.push(dayOrders.reduce((s, o) => s + (o.total || 0), 0));
+            const dayOrders = allOrders.filter(o => isCompletedOrder(o) && new Date(o.createdAt).toISOString().split('T')[0] === dateStr);
+            revenueData.push(dayOrders.reduce((s, o) => s + orderTotal(o), 0));
             profitData.push(dayOrders.reduce((s, o) => s + (o.profit || 0), 0));
         }
         chartInstance = new Chart(ctx, {
@@ -2048,6 +2087,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                     </td>
                     <td class="py-3 px-4 text-right">
                         <div class="flex items-center justify-end gap-1.5">
+                            <button onclick="openDigitalAccountsModal(${Number(p.id)})" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#4ade80] transition" data-tooltip="Akun Digital"><i class="fas fa-key"></i></button>
                             <button onclick="duplicateProduct('${productId}')" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#d2bbff] transition" data-tooltip="Duplikat"><i class="fas fa-copy"></i></button>
                             <button onclick="openProductModal(${JSON.stringify(p).replace(/"/g,'&quot;')})" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#d2bbff] transition" data-tooltip="Edit"><i class="fas fa-edit"></i></button>
                             <button onclick="deleteProduct('${productId}')" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#ffb4ab] transition" data-tooltip="Hapus"><i class="fas fa-trash"></i></button>
@@ -2212,10 +2252,10 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
 
     function updateOrderStats() {
         const today = new Date().toDateString();
-        const todayOrders = allOrders.filter(o => new Date(o.createdAt).toDateString() === today);
-        const todayRevenue = todayOrders.reduce((s, o) => s + (o.total || 0), 0);
+        const todayOrders = allOrders.filter(o => isCompletedOrder(o) && new Date(o.createdAt).toDateString() === today);
+        const todayRevenue = todayOrders.reduce((s, o) => s + orderTotal(o), 0);
         const todayProfit = todayOrders.reduce((s, o) => s + (o.profit || 0), 0);
-        const pending = allOrders.filter(o => o.status === 'pending' || !o.status || o.status === 'waiting');
+        const pending = allOrders.filter(o => o.status === 'awaiting_payment' || o.status === 'pending' || !o.status || o.status === 'waiting');
         const cancelled = allOrders.filter(o => o.status === 'cancelled');
         const rate = allOrders.length > 0 ? ((cancelled.length / allOrders.length) * 100).toFixed(1) : 0;
 
@@ -2237,7 +2277,9 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         let filtered = allOrders.filter(o => {
             const matchStatus = currentFilter === 'all' || o.status === currentFilter;
             const matchSearch = (o.transactionId || '').toLowerCase().includes(search) ||
-                (o.customer?.name || '').toLowerCase().includes(search);
+                (o.customer?.name || '').toLowerCase().includes(search) ||
+                (o.customer?.phone || '').toLowerCase().includes(search) ||
+                (o.productName || '').toLowerCase().includes(search);
             let matchDate = true;
             if (dateFrom) {
                 const oDate = new Date(o.createdAt).toISOString().split('T')[0];
@@ -2294,7 +2336,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         orders.forEach(o => {
             const status = o.status || 'pending';
             const isCompleted = status === 'completed' || status === 'paid';
-            const isCancelled = status === 'cancelled';
+            const isCancelled = ['cancelled', 'rejected', 'expired'].includes(status);
             const isPending = !isCompleted && !isCancelled;
             let cls, label;
             if (isCompleted) { cls = 'badge-selesai';
@@ -2310,7 +2352,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                         <div><p class="text-sm font-medium text-[#dae2fc]">${o.customer?.name || 'Tidak diketahui'}</p><p class="text-[10px] text-[#ccc3d8]">${o.customer?.phone || o.customer?.email || ''}</p></div>
                     </td>
                     <td class="py-3 px-4 hidden sm:table-cell" onclick="openOrderDetailModal('${o.transactionId || o._id}')">
-                        <div><p class="text-sm text-[#dae2fc]">${o.productName || o.product?.name || 'Produk'}</p><p class="text-xs font-semibold text-[#ffb0cd]">${formatRupiah(o.total || 0)}</p></div>
+                        <div><p class="text-sm text-[#dae2fc]">${o.productName || o.product?.name || 'Produk'}</p><p class="text-xs font-semibold text-[#ffb0cd]">${formatRupiah(orderTotal(o))}</p></div>
                     </td>
                     <td class="py-3 px-4 hidden md:table-cell" onclick="openOrderDetailModal('${o.transactionId || o._id}')">
                         <div><p class="text-sm text-[#dae2fc]">${new Date(o.createdAt).toLocaleDateString('id-ID', {day:'numeric',month:'short',year:'numeric'})}</p><p class="text-[10px] text-[#ccc3d8]">${new Date(o.createdAt).toLocaleTimeString('id-ID', {hour:'2-digit',minute:'2-digit'})}</p></div>
@@ -2321,7 +2363,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                             ${isPending ? `<button onclick="event.stopPropagation();updateOrderStatus('${o.transactionId || o._id}','completed')" class="px-3 py-1.5 rounded-lg bg-[#d2bbff]/10 text-[#d2bbff] border border-[#d2bbff]/30 hover:bg-[#d2bbff]/20 transition text-xs font-medium">Proses</button>` : ''}
                             ${!isCancelled ? `<button onclick="event.stopPropagation();updateOrderStatus('${o.transactionId || o._id}','cancelled')" class="px-3 py-1.5 rounded-lg text-[#ffb4ab] border border-[#ffb4ab]/30 hover:bg-[#ffb4ab]/10 transition text-xs font-medium">Batalkan</button>` : ''}
                             <button onclick="event.stopPropagation();openOrderDetailModal('${o.transactionId || o._id}')" class="p-1.5 rounded-lg text-[#ccc3d8] hover:bg-[#222a3d] transition" data-tooltip="Detail"><i class="fas fa-ellipsis-v"></i></button>
-                            <button onclick="event.stopPropagation();deleteOrder('${o.transactionId || o._id}')" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#ffb4ab] transition" data-tooltip="Hapus Pesanan"><i class="fas fa-trash"></i></button>
+                            ${isCompleted ? `<button onclick="event.stopPropagation();deleteOrder('${o.transactionId || o._id}')" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#ffb4ab] transition" data-tooltip="Hapus Pesanan"><i class="fas fa-trash"></i></button>` : ''}
                         </div>
                     </td>
                 `;
@@ -2384,15 +2426,23 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
     document.getElementById('orderDateTo').addEventListener('change', function() { orderPage = 1;
         applyOrderFilters(); });
 
-    function updateOrderStatus(transactionId, status) {
-        if (!confirm(`Ubah status pesanan ${transactionId} menjadi ${status === 'completed' ? 'Selesai' : 'Dibatalkan'}?`))
+    async function updateOrderStatus(transactionId, status, note = '') {
+        if (status === 'rejected' && !String(note).trim()) {
+            showToast('Isi alasan penolakan di detail pesanan.', 'warning');
             return;
-        authFetch(API_BASE, { method: 'POST', body: JSON.stringify({ action: 'updateOrder', transactionId,
-                status }) })
-            .then(() => { loadOrders();
-                loadDashboard();
-                showToast(`Status pesanan ${transactionId} diubah`, 'success'); })
-            .catch(err => showToast('Gagal update: ' + err.message, 'error'));
+        }
+        const labels = { completed: 'Selesai / pembayaran disetujui', cancelled: 'Dibatalkan', rejected: 'Ditolak' };
+        if (!confirm(`Ubah status pesanan ${transactionId} menjadi ${labels[status] || status}?`)) return;
+        try {
+            await authFetch(API_BASE, { method: 'POST', body: JSON.stringify({ action: 'updateOrder', transactionId,
+                status, note }) });
+            closeOrderDetailModal();
+            await Promise.all([loadOrders(), loadProducts()]);
+            loadDashboard();
+            showToast(`Status pesanan ${transactionId} diubah`, 'success');
+        } catch (err) {
+            showToast('Gagal update: ' + err.message, 'error');
+        }
     }
 
     function deleteOrder(transactionId) {
@@ -2407,7 +2457,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
     function bulkDeleteOrders() {
         const checked = document.querySelectorAll('.order-checkbox:checked');
         if (checked.length === 0) return showToast('Pilih minimal satu pesanan', 'warning');
-        if (!confirm(`Hapus ${checked.length} pesanan?`)) return;
+        if (!confirm(`Hapus ${checked.length} pesanan? Hanya pesanan selesai yang akan dihapus; pesanan lain tetap tersimpan.`)) return;
         const promises = [];
         checked.forEach(cb => {
             promises.push(authFetch(API_BASE, { method: 'POST', body: JSON.stringify({ action: 'deleteOrder',
@@ -2451,34 +2501,55 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
     // ================================================================
     // DETAIL ORDER
     // ================================================================
-    function openOrderDetailModal(transactionId) {
+    async function openOrderDetailModal(transactionId) {
         const order = allOrders.find(o => o.transactionId === transactionId || o._id === transactionId);
         if (!order) return showToast('Data tidak ditemukan', 'error');
 
+        if (sessionStorage.getItem(`pendingDigitalDelivery:${transactionId}`) && order.digitalDelivery?.status !== 'sent') {
+            order.digitalDelivery = { ...order.digitalDelivery, pendingSent: true };
+        }
         const status = order.status || 'pending';
         const isCompleted = status === 'completed' || status === 'paid';
-        const isCancelled = status === 'cancelled';
+        const isCancelled = ['cancelled', 'rejected', 'expired'].includes(status);
         const isPending = !isCompleted && !isCancelled;
         let cls, label;
         if (isCompleted) { cls = 'badge-selesai';
-            label = 'Selesai'; } else if (isCancelled) { cls = 'badge-dibatalkan';
+            label = 'Selesai'; } else if (status === 'rejected') { cls = 'badge-dibatalkan';
+            label = 'Ditolak'; } else if (status === 'expired') { cls = 'badge-dibatalkan';
+            label = 'Kedaluwarsa'; } else if (isCancelled) { cls = 'badge-dibatalkan';
             label = 'Dibatalkan'; } else { cls = 'badge-pending';
-            label = 'Menunggu'; }
+            label = status === 'awaiting_payment' ? 'Menunggu Bayar' : 'Menunggu Verifikasi'; }
 
         const totalCost = (order.items || []).reduce((s, i) => s + (i.cost || 0) * (i.quantity || 1), 0);
-        const profit = (order.total || 0) - totalCost;
+        const profit = orderTotal(order) - totalCost;
+        allDigitalAccounts = [];
+        let deliveryAccounts = [];
+        if (Number.isSafeInteger(Number(order.productId))) {
+            try {
+                const response = await authFetch(`${API_BASE}?action=digitalAccounts&productId=${order.productId}`);
+                const accounts = await response.json();
+                allDigitalAccounts = accounts;
+                const assignedIds = new Set((order.digitalDelivery?.accountIds || []).map(String));
+                const deliveryLocked = order.digitalDelivery?.status === 'sent';
+                const available = deliveryLocked ? [] : accounts.filter(account => account.status === 'available');
+                const assigned = accounts.filter(account => assignedIds.has(String(account._id)));
+                deliveryAccounts = [...assigned, ...available];
+            } catch (error) {
+                showToast('Gagal memuat akun digital: ' + error.message, 'error');
+            }
+        }
 
-        const customerName = order.customer?.name || 'Tidak diketahui';
-        const customerPhone = order.customer?.phone || '';
-        const customerEmail = order.customer?.email || '';
-        const customerUid = order.customer?.uid || 'N/A';
+        const customerName = escapeHtml(order.customer?.name || 'Tidak diketahui');
+        const customerPhone = escapeHtml(order.customer?.phone || '');
+        const customerEmail = escapeHtml(order.customer?.email || '');
+        const customerUid = escapeHtml(order.customer?.uid || 'N/A');
 
         const container = document.getElementById('orderDetailContent');
         container.innerHTML = `
                 <div class="flex justify-between items-start border-b border-[#4a4455]/20 pb-3">
                     <div>
                         <p class="text-[10px] uppercase tracking-[0.12em] text-[#ccc3d8]">ID Pesanan</p>
-                        <p class="font-medium text-[#d2bbff] text-lg">${order.transactionId || order._id}</p>
+                        <p class="font-medium text-[#d2bbff] text-lg">${escapeHtml(order.transactionId || order._id)}</p>
                     </div>
                     <span class="inline-block text-xs font-medium px-3 py-1 rounded-full ${cls}">${label}</span>
                 </div>
@@ -2503,7 +2574,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                     ${(order.items || []).map(i => `
                         <div class="flex justify-between py-2 border-b border-[#4a4455]/10 last:border-0">
                             <div>
-                                <span class="text-sm font-medium">${i.name || 'Produk'}</span>
+                                <span class="text-sm font-medium">${escapeHtml(i.name || 'Produk')}</span>
                                 <span class="text-xs text-[#ccc3d8] ml-2">×${i.quantity || 1}</span>
                             </div>
                             <span class="text-sm font-medium">${formatRupiah((i.price || 0) * (i.quantity || 1))}</span>
@@ -2511,8 +2582,8 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                     `).join('')}
                     ${(!order.items || order.items.length === 0) ? `
                         <div class="flex justify-between py-2">
-                            <span class="text-sm">${order.productName || 'Produk'}</span>
-                            <span class="text-sm font-medium">${formatRupiah(order.total || 0)}</span>
+                            <span class="text-sm">${escapeHtml(order.productName || 'Produk')}</span>
+                            <span class="text-sm font-medium">${formatRupiah(orderTotal(order))}</span>
                         </div>
                     ` : ''}
                 </div>
@@ -2520,7 +2591,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                 <div class="border-t border-[#4a4455]/20 pt-3 space-y-1.5 bg-[#060e20] rounded-xl p-4">
                     <div class="flex justify-between">
                         <span class="text-[#ccc3d8]">Subtotal</span>
-                        <span class="font-medium">${formatRupiah(order.total || 0)}</span>
+                        <span class="font-medium">${formatRupiah(orderTotal(order))}</span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-[#ccc3d8]">Total Biaya</span>
@@ -2532,11 +2603,30 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                     </div>
                 </div>
 
-                ${order.notes ? `<div class="border-t border-[#4a4455]/20 pt-3"><p class="text-[10px] uppercase tracking-[0.12em] text-[#ccc3d8]">Catatan</p><p class="text-sm bg-[#060e20] p-3 rounded-xl border border-[#4a4455]/20">${order.notes}</p></div>` : ''}
+                ${order.hasPaymentProof ? `<div class="border-t border-[#4a4455]/20 pt-3"><p class="text-[10px] uppercase tracking-[0.12em] text-[#ccc3d8] mb-2">Bukti Pembayaran</p><button onclick="viewPaymentProof('${escapeHtml(order.transactionId)}', this)" class="text-sm text-[#d2bbff] border border-[#d2bbff]/30 rounded-lg px-3 py-2"><i class="fas fa-image mr-1"></i> Lihat bukti pembayaran</button><div id="paymentProofPreview" class="mt-3"></div></div>` : '<p class="text-xs text-[#ffb784]">Bukti belum diunggah melalui website. Periksa WhatsApp pembeli.</p>'}
+
+                <div class="border-t border-[#4a4455]/20 pt-3 space-y-2">
+                    <label class="text-[10px] uppercase tracking-[0.12em] text-[#ccc3d8]" for="orderAdminNote">Catatan untuk pembeli (wajib saat ditolak)</label>
+                    <textarea id="orderAdminNote" rows="2" class="w-full bg-[#060e20] border border-[#4a4455]/30 rounded-xl p-3 text-sm text-[#dae2fc]" placeholder="Contoh: nominal transfer tidak sesuai">${escapeHtml(order.adminNote || '')}</textarea>
+                </div>
+
+                <div class="border-t border-[#4a4455]/20 pt-3 space-y-3">
+                    <div><p class="text-[10px] uppercase tracking-[0.12em] text-[#ccc3d8]">Pengiriman Akun via WhatsApp Admin</p><p class="text-xs text-[#ccc3d8] mt-1">Pilih ${order.quantity || 1} akun. Akun tidak otomatis dikirim ke pembeli.</p></div>
+                    <select id="deliveryAccountSelect" multiple size="5" class="w-full bg-[#060e20] border border-[#4a4455]/30 rounded-xl p-2 text-xs text-[#dae2fc]">
+                        ${deliveryAccounts.map(account => `<option value="${escapeHtml(account._id)}" ${(order.digitalDelivery?.accountIds || []).map(String).includes(String(account._id)) ? 'selected' : ''}>${escapeHtml(account.credentials)}</option>`).join('')}
+                    </select>
+                    ${deliveryAccounts.length && order.digitalDelivery?.status !== 'sent' ? `<button onclick="saveDeliveryAccounts('${escapeHtml(order.transactionId)}')" class="w-full py-2 rounded-lg border border-[#d2bbff]/30 text-[#d2bbff] text-xs">Simpan Pilihan Akun</button>` : ''}
+                    ${!deliveryAccounts.length ? '<p class="text-xs text-[#ffb784]">Belum ada akun tersedia. Tambahkan melalui tombol kunci di menu Produk, atau lanjutkan cara manual seperti biasa.</p>' : ''}
+                    <button onclick="sendDigitalAccountsWhatsApp('${escapeHtml(order.transactionId)}')" class="w-full py-2.5 rounded-xl bg-[#25d366]/10 border border-[#25d366]/30 text-[#4ade80] text-sm font-semibold"><i class="fab fa-whatsapp mr-1"></i> Salin Akun & Buka WhatsApp Pembeli</button>
+                    ${order.digitalDelivery?.pendingSent ? `<button onclick="confirmDigitalDeliverySent('${escapeHtml(order.transactionId)}')" class="w-full py-2 rounded-lg text-[#4ade80] border border-[#4ade80]/30 text-xs">Saya Sudah Mengirim Pesan</button>` : ''}
+                </div>
+
+                ${order.notes ? `<div class="border-t border-[#4a4455]/20 pt-3"><p class="text-[10px] uppercase tracking-[0.12em] text-[#ccc3d8]">Catatan</p><p class="text-sm bg-[#060e20] p-3 rounded-xl border border-[#4a4455]/20">${escapeHtml(order.notes)}</p></div>` : ''}
 
                 <div class="flex gap-2 mt-3 pt-3 border-t border-[#4a4455]/20">
-                    ${isPending ? `<button onclick="updateOrderStatus('${order.transactionId || order._id}','completed');closeOrderDetailModal();" class="flex-1 py-2.5 rounded-xl bg-[#d2bbff]/10 text-[#d2bbff] border border-[#d2bbff]/30 hover:bg-[#d2bbff]/20 transition text-sm font-medium"><i class="fas fa-check mr-1"></i> Proses</button>` : ''}
-                    ${!isCancelled ? `<button onclick="updateOrderStatus('${order.transactionId || order._id}','cancelled');closeOrderDetailModal();" class="flex-1 py-2.5 rounded-xl text-[#ffb4ab] border border-[#ffb4ab]/30 hover:bg-[#ffb4ab]/10 transition text-sm font-medium"><i class="fas fa-times mr-1"></i> Batalkan</button>` : ''}
+                    ${isPending ? `<button onclick="updateOrderStatus('${order.transactionId || order._id}','completed', document.getElementById('orderAdminNote').value);" class="flex-1 py-2.5 rounded-xl bg-[#d2bbff]/10 text-[#d2bbff] border border-[#d2bbff]/30 hover:bg-[#d2bbff]/20 transition text-sm font-medium"><i class="fas fa-check mr-1"></i> Setujui</button>
+                    <button onclick="updateOrderStatus('${order.transactionId || order._id}','rejected', document.getElementById('orderAdminNote').value);" class="flex-1 py-2.5 rounded-xl text-[#ffb784] border border-[#ffb784]/30 hover:bg-[#ffb784]/10 transition text-sm font-medium">Tolak</button>` : ''}
+                    ${!isCancelled && !isCompleted ? `<button onclick="updateOrderStatus('${order.transactionId || order._id}','cancelled', document.getElementById('orderAdminNote').value);" class="flex-1 py-2.5 rounded-xl text-[#ffb4ab] border border-[#ffb4ab]/30 hover:bg-[#ffb4ab]/10 transition text-sm font-medium"><i class="fas fa-times mr-1"></i> Batalkan</button>` : ''}
                     <button onclick="closeOrderDetailModal()" class="flex-1 py-2.5 rounded-xl bg-[#222a3d] text-[#ccc3d8] hover:bg-[#2d3449] transition text-sm font-medium">Tutup</button>
                 </div>
             `;
@@ -2550,6 +2640,167 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
     document.getElementById('orderDetailModal').addEventListener('click', function(e) {
         if (e.target === this) closeOrderDetailModal();
     });
+
+    // ================================================================
+    // BUKTI PEMBAYARAN & PENGIRIMAN MANUAL AKUN
+    // ================================================================
+    async function viewPaymentProof(transactionId, button) {
+        const preview = document.getElementById('paymentProofPreview');
+        button.disabled = true;
+        preview.innerHTML = '<p class="text-xs text-[#ccc3d8]">Memuat bukti...</p>';
+        try {
+            const response = await authFetch(`${API_BASE}?action=paymentProof&transactionId=${encodeURIComponent(transactionId)}`);
+            const blob = await response.blob();
+            const image = document.createElement('img');
+            image.src = URL.createObjectURL(blob);
+            image.alt = 'Bukti pembayaran';
+            image.className = 'max-h-[500px] w-auto max-w-full rounded-xl border border-[#4a4455]/20';
+            image.onload = () => URL.revokeObjectURL(image.src);
+            preview.replaceChildren(image);
+        } catch (error) {
+            preview.textContent = 'Gagal memuat bukti: ' + error.message;
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    async function saveDeliveryAccounts(transactionId, silent = false) {
+        const order = allOrders.find(item => item.transactionId === transactionId);
+        if (order?.digitalDelivery?.status === 'sent') {
+            const ids = new Set((order.digitalDelivery.accountIds || []).map(String));
+            return allDigitalAccounts.filter(account => ids.has(String(account._id)));
+        }
+        const selected = [...document.getElementById('deliveryAccountSelect').selectedOptions].map(option => option.value);
+        const response = await authFetch(API_BASE, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'assignDigitalAccounts', transactionId, accountIds: selected })
+        });
+        const result = await response.json();
+        if (order) order.digitalDelivery = { ...order.digitalDelivery, accountIds: selected };
+        if (!silent) showToast('Pilihan akun disimpan.', 'success');
+        return result.accounts;
+    }
+
+    async function copyText(value) {
+        if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(value);
+        const textarea = document.createElement('textarea');
+        textarea.value = value;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        textarea.remove();
+    }
+
+    async function sendDigitalAccountsWhatsApp(transactionId) {
+        const order = allOrders.find(item => item.transactionId === transactionId);
+        if (!order || !isCompletedOrder(order)) {
+            return showToast('Setujui pembayaran terlebih dahulu.', 'warning');
+        }
+        let phone = String(order.customer?.phone || '').replace(/\D/g, '');
+        if (phone.startsWith('0')) phone = `62${phone.slice(1)}`;
+        const whatsappWindow = window.open(`https://wa.me/${phone}`, '_blank');
+        try {
+            const accounts = await saveDeliveryAccounts(transactionId, true);
+            const details = accounts.map((account, index) => `*Akun ${index + 1}:*\n${account.credentials}`).join('\n\n');
+            const message = `Halo ${order.customer?.name || ''}, pesanan Anda di *LekszyStore* telah diproses.\n\n*ID Transaksi:* ${transactionId}\n*Produk:* ${order.productName}\n\n${details}\n\nMohon simpan data ini dan ikuti instruksi penggunaan yang diberikan admin. Terima kasih.`;
+            await copyText(message);
+            if (whatsappWindow) whatsappWindow.location.href = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+            showToast('Detail akun disalin dan WhatsApp dibuka. Periksa lalu tekan kirim.', 'success');
+            if (order.digitalDelivery?.status !== 'sent') {
+                order.digitalDelivery = { ...order.digitalDelivery, pendingSent: persistPendingDelivery(transactionId) };
+                showToast('Setelah pesan benar-benar terkirim, klik tombol konfirmasi pengiriman.', 'warning');
+                openOrderDetailModal(transactionId);
+            }
+        } catch (error) {
+            if (whatsappWindow) whatsappWindow.close();
+            showToast('Gagal menyiapkan pengiriman: ' + error.message, 'error');
+        }
+    }
+
+    function persistPendingDelivery(transactionId) {
+        const key = `pendingDigitalDelivery:${transactionId}`;
+        if (sessionStorage.getItem(key)) return true;
+        try {
+            sessionStorage.setItem(key, 'true');
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    async function confirmDigitalDeliverySent(transactionId) {
+        if (!confirm('Apakah pesan berisi akun sudah benar-benar Anda kirim melalui WhatsApp?')) return;
+        try {
+            await authFetch(API_BASE, { method: 'POST', body: JSON.stringify({ action: 'markDigitalDeliverySent', transactionId }) });
+            sessionStorage.removeItem(`pendingDigitalDelivery:${transactionId}`);
+            await loadOrders();
+            closeOrderDetailModal();
+            showToast('Pengiriman akun ditandai selesai.', 'success');
+        } catch (error) {
+            showToast('Gagal menandai pengiriman: ' + error.message, 'error');
+        }
+    }
+
+    async function openDigitalAccountsModal(productId) {
+        digitalAccountProductId = productId;
+        const product = allProducts.find(item => item.id === productId);
+        document.getElementById('digitalAccountsTitle').innerText = `Akun Digital — ${product?.name || productId}`;
+        document.getElementById('digitalAccountEntries').value = '';
+        document.getElementById('digitalAccountsModal').classList.add('show');
+        await loadDigitalAccounts();
+    }
+
+    function closeDigitalAccountsModal() {
+        document.getElementById('digitalAccountsModal').classList.remove('show');
+        digitalAccountProductId = null;
+    }
+
+    async function loadDigitalAccounts() {
+        if (!digitalAccountProductId) return;
+        const list = document.getElementById('digitalAccountsList');
+        list.innerHTML = '<p class="text-xs text-[#ccc3d8]">Memuat...</p>';
+        try {
+            const response = await authFetch(`${API_BASE}?action=digitalAccounts&productId=${digitalAccountProductId}`);
+            allDigitalAccounts = await response.json();
+            document.getElementById('digitalAccountCount').innerText = `${allDigitalAccounts.filter(account => account.status === 'available').length} tersedia / ${allDigitalAccounts.length} total`;
+            list.innerHTML = allDigitalAccounts.length ? allDigitalAccounts.map(account => {
+                const labels = { available: 'Tersedia', reserved: 'Direservasi', assigned: 'Untuk pesanan', sent: 'Terkirim' };
+                return `<div class="p-3 rounded-xl bg-[#060e20] border border-[#4a4455]/20"><div class="flex justify-between gap-2"><span class="text-[10px] text-[#d2bbff]">${labels[account.status] || escapeHtml(account.status)}</span>${account.status === 'available' ? `<button onclick="deleteDigitalAccount('${escapeHtml(account._id)}')" class="text-[#ffb4ab] text-xs">Hapus</button>` : ''}</div><p class="text-xs whitespace-pre-wrap break-words mt-2">${escapeHtml(account.credentials)}</p>${account.transactionId ? `<p class="text-[10px] text-[#ccc3d8] mt-2">${escapeHtml(account.transactionId)}</p>` : ''}</div>`;
+            }).join('') : '<p class="text-xs text-[#ccc3d8]">Belum ada akun untuk produk ini.</p>';
+        } catch (error) {
+            list.textContent = 'Gagal memuat: ' + error.message;
+        }
+    }
+
+    async function addDigitalAccounts() {
+        const button = document.getElementById('addDigitalAccountsButton');
+        button.disabled = true;
+        try {
+            const response = await authFetch(API_BASE, {
+                method: 'POST',
+                body: JSON.stringify({ action: 'addDigitalAccounts', productId: digitalAccountProductId, entries: document.getElementById('digitalAccountEntries').value })
+            });
+            const result = await response.json();
+            document.getElementById('digitalAccountEntries').value = '';
+            showToast(`${result.inserted} akun berhasil disimpan.`, 'success');
+            await loadDigitalAccounts();
+        } catch (error) {
+            showToast(error.message, 'error');
+        } finally {
+            button.disabled = false;
+        }
+    }
+
+    async function deleteDigitalAccount(accountId) {
+        if (!confirm('Hapus akun yang masih tersedia ini?')) return;
+        try {
+            await authFetch(API_BASE, { method: 'POST', body: JSON.stringify({ action: 'deleteDigitalAccount', accountId }) });
+            await loadDigitalAccounts();
+            showToast('Akun dihapus.', 'success');
+        } catch (error) {
+            showToast(error.message, 'error');
+        }
+    }
 
     // ================================================================
     // KATEGORI
@@ -2932,6 +3183,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         const year = document.getElementById('reportYear').value || new Date().getFullYear();
 
         const yearOrders = allOrders.filter(o => {
+            if (!isCompletedOrder(o)) return false;
             const d = new Date(o.createdAt);
             return d.getFullYear() === parseInt(year);
         });
@@ -2947,7 +3199,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             const d = new Date(o.createdAt);
             const month = d.getMonth();
             monthlyData[month].orders += 1;
-            monthlyData[month].revenue += (o.total || 0);
+            monthlyData[month].revenue += orderTotal(o);
             monthlyData[month].profit += (o.profit || 0);
             monthlyData[month].count += 1;
         });
@@ -2989,10 +3241,11 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
 
         const prevYear = parseInt(year) - 1;
         const prevYearOrders = allOrders.filter(o => {
+            if (!isCompletedOrder(o)) return false;
             const d = new Date(o.createdAt);
             return d.getFullYear() === prevYear;
         });
-        const prevRevenue = prevYearOrders.reduce((s, o) => s + (o.total || 0), 0);
+        const prevRevenue = prevYearOrders.reduce((s, o) => s + orderTotal(o), 0);
         const prevProfit = prevYearOrders.reduce((s, o) => s + (o.profit || 0), 0);
         const prevOrders = prevYearOrders.length;
         const prevAvgOrder = prevOrders > 0 ? prevRevenue / prevOrders : 0;
@@ -3002,22 +3255,17 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         const ordGrowth = prevOrders > 0 ? ((totalOrders - prevOrders) / prevOrders * 100).toFixed(1) : 0;
         const avgGrowth = prevAvgOrder > 0 ? ((avgOrder - prevAvgOrder) / prevAvgOrder * 100).toFixed(1) : 0;
 
-        document.getElementById('reportRevenueGrowth').innerText =
-            `${revGrowth > 0 ? '+' : ''}${revGrowth}`;
-        document.getElementById('reportRevenueGrowth').className =
-            `text-xs font-medium ${revGrowth > 0 ? 'growth-positive' : revGrowth < 0 ? 'growth-negative' : 'growth-neutral'}`;
-        document.getElementById('reportProfitGrowth').innerText =
-            `${profGrowth > 0 ? '+' : ''}${profGrowth}`;
-        document.getElementById('reportProfitGrowth').className =
-            `text-xs font-medium ${profGrowth > 0 ? 'growth-positive' : profGrowth < 0 ? 'growth-negative' : 'growth-neutral'}`;
-        document.getElementById('reportOrdersGrowth').innerText =
-            `${ordGrowth > 0 ? '+' : ''}${ordGrowth}`;
-        document.getElementById('reportOrdersGrowth').className =
-            `text-xs font-medium ${ordGrowth > 0 ? 'growth-positive' : ordGrowth < 0 ? 'growth-negative' : 'growth-neutral'}`;
-        document.getElementById('reportAvgGrowth').innerText =
-            `${avgGrowth > 0 ? '+' : ''}${avgGrowth}`;
-        document.getElementById('reportAvgGrowth').className =
-            `text-xs font-medium ${avgGrowth > 0 ? 'growth-positive' : avgGrowth < 0 ? 'growth-negative' : 'growth-neutral'}`;
+        [
+            ['reportRevenueGrowth', revGrowth],
+            ['reportProfitGrowth', profGrowth],
+            ['reportOrdersGrowth', ordGrowth],
+            ['reportAvgGrowth', avgGrowth]
+        ].forEach(([id, growth]) => {
+            const element = document.getElementById(id);
+            if (!element) return;
+            element.innerText = `${growth > 0 ? '+' : ''}${growth}%`;
+            element.className = `text-xs font-medium ${growth > 0 ? 'growth-positive' : growth < 0 ? 'growth-negative' : 'growth-neutral'}`;
+        });
 
         const bestMonth = monthlyReportData.reduce((a, b) => a.revenue > b.revenue ? a : b);
         const highestRevenue = Math.max(...monthlyReportData.map(d => d.revenue));
@@ -3652,6 +3900,16 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
     // INISIALISASI
     // ================================================================
     setupSorting();
+    if (location.hash.startsWith('#order=')) {
+        const transactionId = decodeURIComponent(location.hash.slice(7));
+        const openLinkedOrder = async () => {
+            if (!localStorage.getItem('adminToken')) return;
+            await loadOrders();
+            if (allOrders.some(order => order.transactionId === transactionId)) openOrderDetailModal(transactionId);
+        };
+        window.addEventListener('admin-authenticated', openLinkedOrder, { once: true });
+        if (document.getElementById('adminPanel')?.classList.contains('hidden') === false) openLinkedOrder();
+    }
     console.log('🚀 LekszyStore Admin Panel Pro loaded with Announcements feature.');
 </script>
 

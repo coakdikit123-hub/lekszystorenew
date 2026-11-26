@@ -1,4 +1,6 @@
 import { MongoClient } from 'mongodb';
+import { allocateProductId } from '../lib/products.js';
+import { getOrderTotal } from '../lib/orders.js';
 
 // ========== KONEKSI DATABASE ==========
 let cachedClient = null;
@@ -6,12 +8,12 @@ let cachedDb = null;
 
 async function getDb() {
   if (cachedDb) return cachedDb;
-  
+
   const uri = process.env.MONGODB_URI;
   if (!uri) {
     throw new Error('MONGODB_URI is not defined');
   }
-  
+
   if (!cachedClient) {
     cachedClient = new MongoClient(uri, {
       maxPoolSize: 10,
@@ -20,8 +22,8 @@ async function getDb() {
     });
     await cachedClient.connect();
   }
-  
-  cachedDb = cachedClient.db('lekszystore');
+
+  cachedDb = cachedClient.db(process.env.DB_NAME || 'lekszystore');
   return cachedDb;
 }
 
@@ -53,7 +55,7 @@ async function sendMessage(chatId, text, parseMode = 'Markdown', replyMarkup = n
     const payload = { chat_id: chatId, text };
     if (parseMode) payload.parse_mode = parseMode;
     if (replyMarkup) payload.reply_markup = replyMarkup;
-    
+
     await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -71,7 +73,7 @@ async function sendPhoto(chatId, photoUrl, caption = null, parseMode = 'Markdown
     const payload = { chat_id: chatId, photo: photoUrl };
     if (caption) payload.caption = caption;
     if (parseMode) payload.parse_mode = parseMode;
-    
+
     await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -250,11 +252,11 @@ export default async function handler(req, res) {
           const end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
 
           const transactions = await db.collection('transactions')
-            .find({ createdAt: { $gte: start, $lt: end } })
+            .find({ createdAt: { $gte: start, $lt: end }, status: { $in: ['completed', 'paid'] } })
             .toArray();
 
           const totalTrans = transactions.length;
-          const totalRevenue = transactions.reduce((sum, t) => sum + t.totalAmount, 0);
+          const totalRevenue = transactions.reduce((sum, t) => sum + getOrderTotal(t), 0);
           const totalProfit = transactions.reduce((sum, t) => sum + (t.profit || 0), 0);
 
           let msg = `📊 *Laporan Bulanan* ${start.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}\n━━━━━━━━━━━━━━━━━━━━━\n`;
@@ -289,7 +291,8 @@ export default async function handler(req, res) {
             const date = new Date(t.createdAt);
             msg += `${i+1}. *${t.productName}*\n`;
             msg += `   🆔 \`${t.transactionId}\`\n`;
-            msg += `   💰 ${formatRupiah(t.totalAmount)}\n`;
+            msg += `   💰 ${formatRupiah(getOrderTotal(t))}\n`;
+            msg += `   📌 ${t.status || 'pending'}\n`;
             msg += `   📦 ${t.quantity}x\n`;
             msg += `   🕒 ${date.toLocaleString('id-ID')}\n\n`;
           });
@@ -415,11 +418,7 @@ export default async function handler(req, res) {
           temp.image = (text === 'default' || !text) ? '/gambar/placeholder.png' : text;
           try {
             const db = await getDb();
-            const latestProduct = await db.collection('products').find({ id: { $type: 'number' } })
-              .sort({ id: -1 })
-              .limit(1)
-              .next();
-            const newId = Number.isSafeInteger(latestProduct?.id) ? latestProduct.id + 1 : 1;
+            const newId = await allocateProductId(db);
             const newProduct = {
               id: newId,
               name: temp.name,
@@ -483,7 +482,7 @@ export default async function handler(req, res) {
           temp.field = text;
           temp.oldValue = oldValue;
           await saveSession(chatId, 'edit_value', temp);
-          
+
           let prompt = '';
           if (text === 'hot') prompt = '🔥 Kirim 1 untuk ya, 0 untuk tidak';
           else if (['price','cost','stock'].includes(text)) prompt = '🔢 Kirimkan angka';
@@ -495,7 +494,7 @@ export default async function handler(req, res) {
           const editId = temp.editId;
           const oldValue = temp.oldValue;
           let newValue = text;
-          
+
           // Konversi untuk field numerik
           if (['price','cost','stock'].includes(field)) {
             const num = parseInt(newValue);
@@ -512,14 +511,14 @@ export default async function handler(req, res) {
             }
             newValue = (newValue === '1');
           }
-          
+
           try {
             const db = await getDb();
             await db.collection('products').updateOne({ id: editId }, { $set: { [field]: newValue } });
-            
+
             // Ambil produk terbaru untuk ditampilkan
             const updatedProduct = await db.collection('products').findOne({ id: editId });
-            
+
             // Format nilai lama dan baru untuk tampilan
             let oldDisplay = oldValue;
             let newDisplay = newValue;
@@ -531,7 +530,7 @@ export default async function handler(req, res) {
               oldDisplay = oldValue ? 'Ya' : 'Tidak';
               newDisplay = newValue ? 'Ya' : 'Tidak';
             }
-            
+
             const msg = `✅ *Update berhasil!*\n━━━━━━━━━━━━━━━━━━━━━
 📋 *Field:* ${field}
 🔄 *Nilai lama:* ${oldDisplay}
@@ -606,11 +605,14 @@ export default async function handler(req, res) {
               transactionIdToDelete = param;
             }
             if (transactionIdToDelete) {
-              const result = await db.collection('transactions').deleteOne({ transactionId: transactionIdToDelete });
+              const result = await db.collection('transactions').deleteOne({
+                transactionId: transactionIdToDelete,
+                status: { $in: ['completed', 'paid'] }
+              });
               if (result.deletedCount) {
                 await sendMessage(chatId, `✅ *Transaksi berhasil dihapus.*`, 'Markdown');
               } else {
-                await sendMessage(chatId, '❌ Transaksi tidak ditemukan.', 'Markdown');
+                await sendMessage(chatId, '❌ Transaksi tidak ditemukan atau belum selesai. Hanya arsip pesanan selesai yang dapat dihapus.', 'Markdown');
               }
             } else {
               await sendMessage(chatId, '❌ Tidak ditemukan.', 'Markdown');
