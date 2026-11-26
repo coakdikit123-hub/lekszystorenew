@@ -392,6 +392,33 @@
         }
         .sortable-header.active .sort-icon { opacity: 1; }
 
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* ===== MOBILE SIDEBAR DRAWER ===== */
+        #mobileSidebarOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 45;
+        }
+        #mobileSidebarOverlay.open { display: block; }
+        #sidebar {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @media (max-width: 768px) {
+            #sidebar {
+                display: flex;
+                transform: translateX(-100%);
+                width: 78%;
+                max-width: 300px;
+                z-index: 50;
+            }
+            #sidebar.open { transform: translateX(0); }
+        }
+
         /* Responsive */
         @media (max-width: 768px) {
             .stat-grid { grid-template-columns: 1fr 1fr; }
@@ -399,7 +426,14 @@
             .logo-img { width: 32px; height: 32px; }
             .logo-img-lg { width: 48px; height: 48px; }
             .report-stat { padding: 0.75rem; }
-            .notif-dropdown { min-width: 280px; right: -60px; max-width: 320px; }
+            .notif-dropdown {
+                min-width: 0;
+                width: calc(100vw - 32px);
+                right: -8px;
+                max-width: 340px;
+            }
+            .toast-container { left: 16px; right: 16px; }
+            .toast { min-width: 0; max-width: none; width: 100%; }
         }
         @media (max-width: 480px) {
             .stat-grid { grid-template-columns: 1fr; }
@@ -477,7 +511,11 @@ DASHBOARD UTAMA
 <div id="dashboard" style="display:none;" class="flex w-full min-h-screen">
 
     <!-- SIDEBAR -->
-    <aside class="hidden md:flex w-64 h-screen fixed left-0 top-0 bg-[#131b2e]/80 backdrop-blur-xl border-r border-[#4a4455]/20 flex-col py-6 z-40">
+    <div id="mobileSidebarOverlay" onclick="closeMobileSidebar()"></div>
+    <aside id="sidebar" class="hidden md:flex w-64 h-screen fixed left-0 top-0 bg-[#131b2e]/80 backdrop-blur-xl border-r border-[#4a4455]/20 flex-col py-6 z-40">
+        <button onclick="closeMobileSidebar()" class="md:hidden absolute top-4 right-4 text-[#ccc3d8] hover:text-[#dae2fc] text-2xl leading-none" aria-label="Tutup menu">
+            <i class="fas fa-times"></i>
+        </button>
         <div class="px-6 mb-8 flex items-center gap-3">
             <img src="/gambar/logo.png" alt="LekszyStore" class="logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
             <div class="w-10 h-10 rounded-full bg-[#7c3aed]/20 flex items-center justify-center border border-[#d2bbff]/30 hidden" style="display:none;">
@@ -539,6 +577,9 @@ DASHBOARD UTAMA
     <!-- TOPBAR -->
     <header class="fixed top-0 right-0 left-0 md:left-64 h-16 bg-[#0b1326]/80 backdrop-blur-xl border-b border-[#4a4455]/20 flex items-center justify-between px-4 md:px-6 z-30">
         <div class="flex items-center gap-3">
+            <button onclick="openMobileSidebar()" class="md:hidden text-[#dae2fc] hover:text-[#d2bbff] transition text-xl leading-none" aria-label="Buka menu">
+                <i class="fas fa-bars"></i>
+            </button>
             <img src="/gambar/logo.png" alt="LekszyStore" class="logo-img-sm md:hidden" onerror="this.style.display='none'">
             <h2 id="pageTitle" class="font-['Plus_Jakarta_Sans'] text-xl font-bold text-[#dae2fc] hidden md:block">Dashboard</h2>
             <span id="connectionStatus" class="flex items-center gap-1.5 text-[10px] font-medium px-2 py-1 rounded-full bg-[#4ade80]/10 text-[#4ade80] border border-[#4ade80]/20 ml-2">
@@ -730,7 +771,7 @@ DASHBOARD UTAMA
                     </div>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left">
+                    <table class="w-full text-left min-w-[640px]">
                         <thead class="text-[10px] uppercase tracking-[0.08em] text-[#ccc3d8] border-b border-[#4a4455]/20 bg-[#131b2e]/30">
                             <tr>
                                 <th class="py-3 px-4 font-semibold w-10"><input type="checkbox" id="selectAllProducts" class="rounded border-[#4a4455]/30 bg-[#060e20] text-[#d2bbff] focus:ring-[#d2bbff]"></th>
@@ -817,6 +858,12 @@ DASHBOARD UTAMA
                             <button class="filter-btn px-3 py-1 rounded-lg text-xs font-medium text-[#ccc3d8] hover:text-[#dae2fc] transition" data-filter="cancelled">Dibatalkan</button>
                         </div>
                     </div>
+                    <div class="flex sm:hidden gap-1 overflow-x-auto w-full scrollbar-hide bg-[#060e20] rounded-xl border border-[#4a4455]/20 p-0.5">
+                        <button class="filter-btn flex-shrink-0 px-3 py-1 rounded-lg text-xs font-medium bg-[#d2bbff]/10 text-[#d2bbff]" data-filter="all">Semua</button>
+                        <button class="filter-btn flex-shrink-0 px-3 py-1 rounded-lg text-xs font-medium text-[#ccc3d8] hover:text-[#dae2fc] transition" data-filter="pending">Menunggu</button>
+                        <button class="filter-btn flex-shrink-0 px-3 py-1 rounded-lg text-xs font-medium text-[#ccc3d8] hover:text-[#dae2fc] transition" data-filter="completed">Selesai</button>
+                        <button class="filter-btn flex-shrink-0 px-3 py-1 rounded-lg text-xs font-medium text-[#ccc3d8] hover:text-[#dae2fc] transition" data-filter="cancelled">Dibatalkan</button>
+                    </div>
                     <div class="flex gap-2 ml-auto">
                         <input type="date" id="orderDateFrom" class="bg-[#060e20] border border-[#4a4455]/30 rounded-xl py-1.5 px-3 text-sm text-[#dae2fc] focus:outline-none focus:border-[#d2bbff] transition">
                         <input type="date" id="orderDateTo" class="bg-[#060e20] border border-[#4a4455]/30 rounded-xl py-1.5 px-3 text-sm text-[#dae2fc] focus:outline-none focus:border-[#d2bbff] transition">
@@ -828,7 +875,7 @@ DASHBOARD UTAMA
                     </div>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left">
+                    <table class="w-full text-left min-w-[720px]">
                         <thead class="text-[10px] uppercase tracking-[0.08em] text-[#ccc3d8] border-b border-[#4a4455]/20 bg-[#131b2e]/30">
                             <tr>
                                 <th class="py-3 px-4 font-semibold w-10"><input type="checkbox" id="selectAllOrders" class="rounded border-[#4a4455]/30 bg-[#060e20] text-[#d2bbff] focus:ring-[#d2bbff]"></th>
@@ -877,7 +924,7 @@ DASHBOARD UTAMA
                     </div>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left">
+                    <table class="w-full text-left min-w-[480px]">
                         <thead class="text-[10px] uppercase tracking-[0.08em] text-[#ccc3d8] border-b border-[#4a4455]/20 bg-[#131b2e]/30">
                             <tr>
                                 <th class="py-3 px-4 font-semibold">Icon</th>
@@ -930,7 +977,7 @@ DASHBOARD UTAMA
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left">
+                    <table class="w-full text-left min-w-[480px]">
                         <thead class="text-[10px] uppercase tracking-[0.08em] text-[#ccc3d8] border-b border-[#4a4455]/20 bg-[#131b2e]/30">
                             <tr>
                                 <th class="py-3 px-4 font-semibold">Judul</th>
@@ -1052,7 +1099,7 @@ DASHBOARD UTAMA
                     </div>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left">
+                    <table class="w-full text-left min-w-[560px]">
                         <thead class="text-[10px] uppercase tracking-[0.08em] text-[#ccc3d8] border-b border-[#4a4455]/20 bg-[#131b2e]/30">
                             <tr>
                                 <th class="py-3 px-4 font-semibold sortable-header" data-sort="month" data-table="reports">Bulan <span class="sort-icon">↕</span></th>
@@ -1684,6 +1731,14 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
     // ================================================================
     // NAVIGASI (DITAMBAH ANNOUNCEMENTS)
     // ================================================================
+    function openMobileSidebar() {
+        document.getElementById('sidebar').classList.add('open');
+        document.getElementById('mobileSidebarOverlay').classList.add('open');
+    }
+    function closeMobileSidebar() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('mobileSidebarOverlay').classList.remove('open');
+    }
     function navigateTo(view) {
         document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
         const activeLink = document.querySelector(`.nav-link[data-view="${view}"]`);
@@ -1711,6 +1766,9 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         if (view === 'announcements') loadAnnouncements();
         if (view === 'reports') loadMonthlyReport();
         if (view === 'settings') loadSettings();
+
+        closeMobileSidebar();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     document.querySelectorAll('.nav-link').forEach(el => {
