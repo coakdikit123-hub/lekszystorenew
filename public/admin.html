@@ -1387,15 +1387,33 @@ MODAL PENGUMUMAN (FITUR BARU)
             </div>
             <div>
                 <label class="text-[10px] uppercase tracking-[0.12em] text-[#ccc3d8] font-semibold">Konten</label>
-                <textarea id="aContent" rows="4" placeholder="Tulis isi pengumuman..." oninput="updateAnnouncementPreview()"
-                class="w-full bg-[#060e20] border border-[#4a4455]/30 rounded-xl py-2.5 px-4 text-[#dae2fc] placeholder-[#ccc3d8]/40 focus:outline-none focus:border-[#d2bbff] transition mt-1"></textarea>
+                <div class="mt-1 flex flex-wrap items-center gap-1 p-1.5 bg-[#060e20] border border-[#4a4455]/30 rounded-t-xl border-b-0">
+                    <button type="button" onclick="formatContent('bold')" class="w-8 h-8 rounded-lg text-sm text-[#ccc3d8] hover:bg-[#222a3d] hover:text-[#dae2fc] transition font-bold" title="Tebal"><i class="fas fa-bold"></i></button>
+                    <button type="button" onclick="formatContent('italic')" class="w-8 h-8 rounded-lg text-sm text-[#ccc3d8] hover:bg-[#222a3d] hover:text-[#dae2fc] transition italic" title="Miring"><i class="fas fa-italic"></i></button>
+                    <button type="button" onclick="formatContent('underline')" class="w-8 h-8 rounded-lg text-sm text-[#ccc3d8] hover:bg-[#222a3d] hover:text-[#dae2fc] transition underline" title="Garis bawah"><i class="fas fa-underline"></i></button>
+                    <span class="w-px h-5 bg-[#4a4455]/30 mx-1"></span>
+                    <button type="button" onclick="formatContent('h2')" class="w-8 h-8 rounded-lg text-sm text-[#ccc3d8] hover:bg-[#222a3d] hover:text-[#dae2fc] transition" title="Subjudul">H2</button>
+                    <button type="button" onclick="formatContent('list')" class="w-8 h-8 rounded-lg text-sm text-[#ccc3d8] hover:bg-[#222a3d] hover:text-[#dae2fc] transition" title="Daftar"><i class="fas fa-list-ul"></i></button>
+                    <button type="button" onclick="formatContent('link')" class="w-8 h-8 rounded-lg text-sm text-[#ccc3d8] hover:bg-[#222a3d] hover:text-[#dae2fc] transition" title="Tautan"><i class="fas fa-link"></i></button>
+                    <span class="w-px h-5 bg-[#4a4455]/30 mx-1"></span>
+                    <button type="button" onclick="formatContent('center')" class="w-8 h-8 rounded-lg text-sm text-[#ccc3d8] hover:bg-[#222a3d] hover:text-[#dae2fc] transition" title="Tengah"><i class="fas fa-align-center"></i></button>
+                    <button type="button" onclick="formatContent('quote')" class="w-8 h-8 rounded-lg text-sm text-[#ccc3d8] hover:bg-[#222a3d] hover:text-[#dae2fc] transition" title="Kutipan"><i class="fas fa-quote-right"></i></button>
+                </div>
+                <textarea id="aContent" rows="5" placeholder="Tulis isi pengumuman..." oninput="updateAnnouncementPreview()"
+                class="w-full bg-[#060e20] border border-[#4a4455]/30 rounded-b-xl py-2.5 px-4 text-[#dae2fc] placeholder-[#ccc3d8]/40 focus:outline-none focus:border-[#d2bbff] transition"></textarea>
             </div>
             <div>
-                <label class="text-[10px] uppercase tracking-[0.12em] text-[#ccc3d8] font-semibold">Gambar (URL, opsional)</label>
-                <input id="aImage" type="text" placeholder="https://contoh.com/gambar.jpg" oninput="previewAnnouncementImage()"
-                class="w-full bg-[#060e20] border border-[#4a4455]/30 rounded-xl py-2.5 px-4 text-[#dae2fc] placeholder-[#ccc3d8]/40 focus:outline-none focus:border-[#d2bbff] transition mt-1" />
-                <div id="aImagePreview" class="mt-2 hidden">
-                    <img id="aImagePreviewImg" src="" alt="Preview" class="w-full max-h-40 object-cover rounded-xl border border-[#4a4455]/30" onerror="this.style.display='none'; document.getElementById('aImagePreview').classList.add('hidden')">
+                <label class="text-[10px] uppercase tracking-[0.12em] text-[#ccc3d8] font-semibold">Gambar (opsional)</label>
+                <div class="mt-1">
+                    <label for="aImageFile" class="flex items-center justify-center gap-2 w-full py-3 px-4 bg-[#060e20] border border-dashed border-[#4a4455]/40 rounded-xl text-sm text-[#ccc3d8] hover:border-[#d2bbff] hover:text-[#dae2fc] cursor-pointer transition">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span id="aImageFileLabel">Pilih gambar (JPG/PNG/WebP, maks 2MB)</span>
+                    </label>
+                    <input id="aImageFile" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleAnnouncementImage(this)" />
+                </div>
+                <div id="aImagePreview" class="mt-2 hidden relative">
+                    <img id="aImagePreviewImg" src="" alt="Preview" class="w-full max-h-40 object-cover rounded-xl border border-[#4a4455]/30">
+                    <button type="button" onclick="removeAnnouncementImage()" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-red-600 transition text-xs"><i class="fas fa-times"></i></button>
                 </div>
             </div>
             <div class="flex items-center justify-between p-4 bg-[#060e20] rounded-xl border border-[#4a4455]/20">
@@ -3265,9 +3283,14 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         document.getElementById('modalAnnouncementTitle').innerText = 'Tambah Pengumuman';
         document.getElementById('aTitle').value = '';
         document.getElementById('aContent').value = '';
-        document.getElementById('aImage').value = '';
+        document.getElementById('aImageFile').value = '';
+        document.getElementById('aImageFileLabel').innerText = 'Pilih gambar (JPG/PNG/WebP, maks 2MB)';
         document.getElementById('aImagePreview').classList.add('hidden');
+        document.getElementById('aImagePreviewImg').src = '';
+        document.getElementById('previewImage').classList.add('hidden');
+        document.getElementById('previewImage').src = '';
         document.getElementById('aActive').checked = true;
+        updateAnnouncementPreview();
 
         if (id) {
             const ann = allAnnouncements.find(a => normalizeAnnouncementId(a._id) === id);
@@ -3276,33 +3299,130 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                 document.getElementById('editAnnouncementId').value = id;
                 document.getElementById('aTitle').value = ann.title || '';
                 document.getElementById('aContent').value = ann.content || ann.message || '';
-                document.getElementById('aImage').value = ann.image || '';
                 document.getElementById('aActive').checked = ann.isActive !== false;
-                previewAnnouncementImage();
+                if (ann.image) {
+                    const img = document.getElementById('aImagePreviewImg');
+                    img.src = ann.image;
+                    document.getElementById('aImagePreview').classList.remove('hidden');
+                    document.getElementById('previewImage').src = ann.image;
+                    document.getElementById('previewImage').classList.remove('hidden');
+                }
                 updateAnnouncementPreview();
             }
         }
     }
 
-    function previewAnnouncementImage() {
-        const url = document.getElementById('aImage').value.trim();
-        const wrap = document.getElementById('aImagePreview');
-        const img = document.getElementById('aImagePreviewImg');
-        const previewImg = document.getElementById('previewImage');
-        if (url) {
-            img.src = url;
-            wrap.classList.remove('hidden');
-            previewImg.src = url;
-            previewImg.classList.remove('hidden');
-        } else {
-            wrap.classList.add('hidden');
-            previewImg.classList.add('hidden');
+    let announcementImageData = '';
+
+    function handleAnnouncementImage(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (file.size > 2 * 1024 * 1024) {
+            showToast('Ukuran gambar maksimal 2MB', 'error');
+            input.value = '';
+            return;
         }
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            showToast('Format harus JPG, PNG, atau WebP', 'error');
+            input.value = '';
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            announcementImageData = e.target.result;
+            const img = document.getElementById('aImagePreviewImg');
+            img.src = announcementImageData;
+            document.getElementById('aImagePreview').classList.remove('hidden');
+            document.getElementById('aImageFileLabel').innerText = file.name;
+            document.getElementById('previewImage').src = announcementImageData;
+            document.getElementById('previewImage').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function removeAnnouncementImage() {
+        announcementImageData = '';
+        document.getElementById('aImageFile').value = '';
+        document.getElementById('aImageFileLabel').innerText = 'Pilih gambar (JPG/PNG/WebP, maks 2MB)';
+        document.getElementById('aImagePreview').classList.add('hidden');
+        document.getElementById('aImagePreviewImg').src = '';
+        document.getElementById('previewImage').classList.add('hidden');
+        document.getElementById('previewImage').src = '';
     }
 
     function updateAnnouncementPreview() {
         document.getElementById('previewTitle').innerText = document.getElementById('aTitle').value.trim() || 'Judul Pengumuman';
-        document.getElementById('previewContent').innerText = document.getElementById('aContent').value.trim() || 'Isi pengumuman tampil di sini.';
+        const raw = document.getElementById('aContent').value;
+        document.getElementById('previewContent').innerHTML = renderAnnouncementHtml(raw);
+    }
+
+    function renderAnnouncementHtml(text) {
+        if (!text) return 'Isi pengumuman tampil di sini.';
+        let html = (text || '')
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.+?)\*/g, '<em>$1</em>')
+            .replace(/__(.+?)__/g, '<u>$1</u>');
+        return html.replace(/\n/g, '<br>');
+    }
+
+    function formatContent(type) {
+        const ta = document.getElementById('aContent');
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        const selected = ta.value.substring(start, end);
+        const before = ta.value.substring(0, start);
+        const after = ta.value.substring(end);
+        let replacement = '';
+
+        const wrap = (prefix, suffix) => {
+            if (selected) {
+                replacement = before + prefix + selected + suffix + after;
+                return { selStart: start + prefix.length, selEnd: end + prefix.length };
+            }
+            const ph = 'teks';
+            replacement = before + prefix + ph + suffix + after;
+            return { selStart: start + prefix.length, selEnd: start + prefix.length + ph.length };
+        };
+
+        let range;
+        switch (type) {
+            case 'bold': range = wrap('**', '**'); break;
+            case 'italic': range = wrap('*', '*'); break;
+            case 'underline': range = wrap('__', '__'); break;
+            case 'h2': {
+                if (selected) { replacement = before + '## ' + selected + after; range = { selStart: start + 3, selEnd: end + 3 }; }
+                else { replacement = before + '## ' + after; range = { selStart: start + 3, selEnd: start + 3 }; }
+                break;
+            }
+            case 'list': {
+                const lines = (selected || 'Item 1\nItem 2').split('\n').map(l => '- ' + l).join('\n');
+                replacement = before + lines + after;
+                range = { selStart: start, selEnd: start + lines.length };
+                break;
+            }
+            case 'link': {
+                if (selected) { replacement = before + '[' + selected + '](https://)' + after; range = { selStart: start, selEnd: start + selected.length }; }
+                else { replacement = before + '[teks](https://)' + after; range = { selStart: start + 1, selEnd: start + 5 }; }
+                break;
+            }
+            case 'center': {
+                const lines = (selected || 'teks').split('\n').map(l => '==' + l + '==').join('\n');
+                replacement = before + lines + after;
+                range = { selStart: start, selEnd: start + lines.length };
+                break;
+            }
+            case 'quote': {
+                const lines = (selected || 'teks').split('\n').map(l => '> ' + l).join('\n');
+                replacement = before + lines + after;
+                range = { selStart: start, selEnd: start + lines.length };
+                break;
+            }
+        }
+        ta.value = replacement;
+        ta.focus();
+        ta.setSelectionRange(range.selStart, range.selEnd);
+        updateAnnouncementPreview();
     }
 
     function closeAnnouncementModal() {
@@ -3313,11 +3433,12 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         const id = document.getElementById('editAnnouncementId').value;
         const title = document.getElementById('aTitle').value.trim();
         const content = document.getElementById('aContent').value.trim();
-        const image = document.getElementById('aImage').value.trim();
         const isActive = document.getElementById('aActive').checked;
 
         if (!title) return showToast('Judul wajib diisi!', 'error');
         if (!content) return showToast('Konten wajib diisi!', 'error');
+
+        const image = announcementImageData || (document.getElementById('aImagePreviewImg').src && document.getElementById('aImagePreviewImg').src.startsWith('data:') ? document.getElementById('aImagePreviewImg').src : '');
 
         const action = id ? 'editAnnouncement' : 'addAnnouncement';
         const payload = { action, title, content, image, isActive };
@@ -3327,6 +3448,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             .then(res => res.json())
             .then(data => {
                 if (data.success) {
+                    announcementImageData = '';
                     closeAnnouncementModal();
                     loadAnnouncements();
                     showToast(id ? 'Pengumuman berhasil diupdate' : 'Pengumuman berhasil ditambahkan', 'success');

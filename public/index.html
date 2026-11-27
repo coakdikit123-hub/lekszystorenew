@@ -1381,6 +1381,21 @@
         }
     }
 
+    function renderAnnouncementMarkdown(text) {
+        if (!text) return '';
+        let html = escapeHtml(text)
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.+?)\*/g, '<em>$1</em>')
+            .replace(/__(.+?)__/g, '<u>$1</u>');
+        // List
+        html = html.replace(/(^|\n)((?:- [^\n]+\n?)+)/g, (m, nl, block) => {
+            const items = block.trim().split('\n').map(l => l.replace(/^- /, '')).filter(Boolean);
+            return nl + '<ul class="list-disc list-inside space-y-1">' + items.map(i => `<li>${i}</li>`).join('') + '</ul>';
+        });
+        html = html.replace(/\n/g, '<br>');
+        return html;
+    }
+
     function renderAnnouncements(announcements) {
         const area = document.getElementById('announcementArea');
         if (!announcements || announcements.length === 0) {
@@ -1403,10 +1418,12 @@
         `;
 
         announcements.forEach((a, index) => {
+            const img = a.image ? `<img src="${a.image}" alt="" class="announcement-img" onerror="this.style.display='none'">` : '';
             html += `
                 <div class="announcement-item">
                     <h4>${escapeHtml(a.title) || 'Pengumuman'}</h4>
-                    <p>${formatMultilineText(a.content || a.message || '')}</p>
+                    <div>${renderAnnouncementMarkdown(a.content || a.message || '')}</div>
+                    ${img}
                 </div>
             `;
         });
