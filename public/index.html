@@ -912,6 +912,9 @@
             <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="tips.html">Tips &amp; Trik</a>
         </div>
         <div class="flex items-center gap-2">
+            <button onclick="openProfileModal()" class="w-9 h-9 rounded-lg glass-card flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" aria-label="Data pemesanan" title="Data pemesanan">
+                <span class="material-symbols-outlined text-xl">person</span>
+            </button>
             <a class="primary-gradient text-white px-4 py-1.5 rounded-full font-title-md text-[11px] font-bold flex items-center gap-1.5 hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-primary/20" href="https://wa.me/6285810630431">
                 <span class="material-symbols-outlined text-sm">chat</span>
                 <span class="hidden sm:inline">Hubungi</span>
@@ -1171,6 +1174,27 @@
             </button>
         </form>
         <button class="btn-close-form" onclick="closeOrderForm()">Kembali</button>
+    </div>
+</div>
+
+<!-- ===== MODAL DATA PEMESANAN ===== -->
+<div class="order-form-modal" id="profileModal">
+    <div class="order-form-container">
+        <h2>👤 Data Pemesanan</h2>
+        <p class="subtitle">Simpan data Anda sekali, dipakai otomatis saat memesan berikutnya.</p>
+        <form id="profileForm" onsubmit="submitProfileForm(event)">
+            <label for="profileName">Nama Lengkap</label>
+            <input type="text" id="profileName" placeholder="Masukkan nama lengkap Anda" required>
+            <label for="profileEmail">Alamat Email</label>
+            <input type="email" id="profileEmail" placeholder="Masukkan alamat email Anda" required>
+            <label for="profilePhone">Nomor WhatsApp</label>
+            <input type="tel" id="profilePhone" placeholder="Contoh: 081234567890" required>
+            <button type="submit" class="btn-submit">
+                <span class="material-symbols-outlined" style="vertical-align: middle;">save</span>
+                Simpan Data
+            </button>
+        </form>
+        <button class="btn-close-form" onclick="closeProfileModal()">Kembali</button>
     </div>
 </div>
 
@@ -1487,6 +1511,34 @@
         document.getElementById('orderFormModal').classList.remove('active');
     }
 
+    // ===== MODAL DATA PEMESANAN =====
+    function openProfileModal() {
+        const data = JSON.parse(localStorage.getItem('customerData')) || {};
+        document.getElementById('profileName').value = data.name || '';
+        document.getElementById('profileEmail').value = data.email || '';
+        document.getElementById('profilePhone').value = data.phone || '';
+        document.getElementById('profileModal').classList.add('active');
+    }
+
+    function closeProfileModal() {
+        document.getElementById('profileModal').classList.remove('active');
+    }
+
+    function submitProfileForm(e) {
+        e.preventDefault();
+        const name = document.getElementById('profileName').value.trim();
+        const email = document.getElementById('profileEmail').value.trim();
+        const phone = document.getElementById('profilePhone').value.trim();
+        if (!name || !email || !phone) {
+            showToast('Semua field harus diisi!', true);
+            return;
+        }
+        customerData = { name, email, phone };
+        localStorage.setItem('customerData', JSON.stringify(customerData));
+        closeProfileModal();
+        showToast('Data pemesanan tersimpan.');
+    }
+
     function submitOrderForm(e) {
         e.preventDefault();
         const name = document.getElementById('customerName').value.trim();
@@ -1672,7 +1724,12 @@
         if (e.key === 'Escape') {
             if (document.getElementById('payModal').classList.contains('active')) closeModal();
             closeOrderForm();
+            closeProfileModal();
         }
+    });
+
+    document.getElementById('profileModal').addEventListener('click', function(e) {
+        if (e.target === this) closeProfileModal();
     });
 
     window.copyQRIS = function() {
