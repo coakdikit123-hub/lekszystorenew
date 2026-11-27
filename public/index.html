@@ -1750,7 +1750,7 @@
         const now = new Date();
         const tanggal = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
         const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' });
-        const msg = `KONFIRMASI PEMBAYARAN\n\nLekszyStore\nPremium Digital Store\n\nProduk: ${selectedProduct.name}\nTotal: Rp ${total}\nID Transaksi: ${trx}\n\nTanggal: ${tanggal}\nJam: ${jam} WIB\n\nBukti pembayaran telah diunggah melalui website.\nMohon dicek dan diproses. Terima kasih.`;
+        const msg = `*KONFIRMASI PEMBAYARAN*\n------------------------\n\n*LekszyStore*\nPremium Digital Store\n\n📦 *Produk*: ${selectedProduct.name}\n💰 *Total*: Rp ${total}\n🧾 *ID Transaksi*: \`${trx}\`\n\n📅 *Tanggal*: ${tanggal}\n🕐 *Jam*: ${jam} WIB\n\n✅ *Bukti pembayaran telah diunggah melalui website.*\nMohon dicek dan diproses. Terima kasih.`;
         window.open(`https://wa.me/6285810630431?text=${encodeURIComponent(msg)}`, '_blank');
         showToast('Pesanan tersimpan. Admin akan memeriksa pembayaran Anda.');
         closeModal();
