@@ -1390,6 +1390,14 @@ MODAL PENGUMUMAN (FITUR BARU)
                 <textarea id="aContent" rows="4" placeholder="Tulis isi pengumuman..."
                 class="w-full bg-[#060e20] border border-[#4a4455]/30 rounded-xl py-2.5 px-4 text-[#dae2fc] placeholder-[#ccc3d8]/40 focus:outline-none focus:border-[#d2bbff] transition mt-1"></textarea>
             </div>
+            <div>
+                <label class="text-[10px] uppercase tracking-[0.12em] text-[#ccc3d8] font-semibold">Gambar (URL, opsional)</label>
+                <input id="aImage" type="text" placeholder="https://contoh.com/gambar.jpg" oninput="previewAnnouncementImage()"
+                class="w-full bg-[#060e20] border border-[#4a4455]/30 rounded-xl py-2.5 px-4 text-[#dae2fc] placeholder-[#ccc3d8]/40 focus:outline-none focus:border-[#d2bbff] transition mt-1" />
+                <div id="aImagePreview" class="mt-2 hidden">
+                    <img id="aImagePreviewImg" src="" alt="Preview" class="w-full max-h-40 object-cover rounded-xl border border-[#4a4455]/30" onerror="this.style.display='none'; document.getElementById('aImagePreview').classList.add('hidden')">
+                </div>
+            </div>
             <div class="flex items-center justify-between p-4 bg-[#060e20] rounded-xl border border-[#4a4455]/20">
                 <div>
                     <h5 class="font-semibold text-sm text-[#dae2fc]">Aktif</h5>
@@ -3170,8 +3178,17 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             tr.className = 'hover:bg-[#222a3d]/30 transition';
             const statusClass = a.isActive ? 'badge-aktif' : 'badge-nonaktif';
             const statusText = a.isActive ? 'Aktif' : 'Nonaktif';
+            const image = a.image ? `<img src="${a.image}" alt="" class="w-12 h-12 rounded-lg object-cover border border-[#4a4455]/30" onerror="this.style.display='none'">` : '<div class="w-12 h-12 rounded-lg bg-[#222a3d] flex items-center justify-center text-[#ccc3d8]"><i class="fas fa-bullhorn"></i></div>';
             tr.innerHTML = `
-                    <td class="py-3 px-4 font-medium text-[#dae2fc]">${a.title}</td>
+                    <td class="py-3 px-4">
+                        <div class="flex items-center gap-3">
+                            ${image}
+                            <div class="min-w-0">
+                                <div class="font-semibold text-[#dae2fc] truncate max-w-[180px]">${a.title}</div>
+                                <div class="text-[10px] text-[#ccc3d8]/60 truncate max-w-[180px]">${new Date(a.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+                            </div>
+                        </div>
+                    </td>
                     <td class="py-3 px-4 hidden sm:table-cell text-sm text-[#ccc3d8] truncate max-w-xs">${a.content}</td>
                     <td class="py-3 px-4 text-center"><span class="text-xs font-medium px-3 py-1 rounded-full ${statusClass}">${statusText}</span></td>
                     <td class="py-3 px-4 text-right">
@@ -3233,6 +3250,8 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         document.getElementById('modalAnnouncementTitle').innerText = 'Tambah Pengumuman';
         document.getElementById('aTitle').value = '';
         document.getElementById('aContent').value = '';
+        document.getElementById('aImage').value = '';
+        document.getElementById('aImagePreview').classList.add('hidden');
         document.getElementById('aActive').checked = true;
 
         if (id) {
@@ -3241,9 +3260,23 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                 document.getElementById('modalAnnouncementTitle').innerText = 'Edit Pengumuman';
                 document.getElementById('editAnnouncementId').value = id;
                 document.getElementById('aTitle').value = ann.title || '';
-                document.getElementById('aContent').value = ann.content || '';
+                document.getElementById('aContent').value = ann.content || ann.message || '';
+                document.getElementById('aImage').value = ann.image || '';
                 document.getElementById('aActive').checked = ann.isActive !== false;
+                previewAnnouncementImage();
             }
+        }
+    }
+
+    function previewAnnouncementImage() {
+        const url = document.getElementById('aImage').value.trim();
+        const wrap = document.getElementById('aImagePreview');
+        const img = document.getElementById('aImagePreviewImg');
+        if (url) {
+            img.src = url;
+            wrap.classList.remove('hidden');
+        } else {
+            wrap.classList.add('hidden');
         }
     }
 
@@ -3255,13 +3288,14 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         const id = document.getElementById('editAnnouncementId').value;
         const title = document.getElementById('aTitle').value.trim();
         const content = document.getElementById('aContent').value.trim();
+        const image = document.getElementById('aImage').value.trim();
         const isActive = document.getElementById('aActive').checked;
 
         if (!title) return showToast('Judul wajib diisi!', 'error');
         if (!content) return showToast('Konten wajib diisi!', 'error');
 
         const action = id ? 'editAnnouncement' : 'addAnnouncement';
-        const payload = { action, title, content, isActive };
+        const payload = { action, title, content, image, isActive };
         if (id) payload.id = id;
 
         authFetch(API_BASE, { method: 'POST', body: JSON.stringify(payload) })

@@ -555,7 +555,7 @@ export default async function handler(req, res) {
         }
 
         if (action === 'addAnnouncement') {
-            const { title, content, isActive } = req.body;
+            const { title, content, isActive, image } = req.body;
             if (!title || !content) {
                 return res.status(400).json({ error: 'Judul dan konten wajib diisi' });
             }
@@ -565,6 +565,7 @@ export default async function handler(req, res) {
                 content: content.trim(),
                 isActive: activeValue,
                 active: activeValue,
+                image: image ? String(image).trim() : '',
                 createdAt: new Date().toISOString(),
                 updatedAt: new Date().toISOString()
             });
@@ -573,7 +574,7 @@ export default async function handler(req, res) {
         }
 
         if (action === 'editAnnouncement') {
-            const { id, title, content, isActive } = req.body;
+            const { id, title, content, isActive, image } = req.body;
             if (!id) {
                 return res.status(400).json({ error: 'ID pengumuman wajib diisi' });
             }
@@ -587,6 +588,7 @@ export default async function handler(req, res) {
             };
             if (title !== undefined) updateData.title = title.trim();
             if (content !== undefined) updateData.content = content.trim();
+            if (image !== undefined) updateData.image = String(image).trim();
             if (isActive !== undefined) {
                 const activeValue = isActive === true;
                 updateData.isActive = activeValue;
