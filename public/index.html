@@ -1747,7 +1747,10 @@
         }
         const trx = currentOrder.transactionId;
         const total = Number(currentOrder.total).toLocaleString('id-ID');
-        const msg = `───────────────\n─ *KONFIRMASI PEMBAYARAN* ─\n───────────────\n           *🌟 LEKSZYSTORE 🌟*\n\n📦 *Produk*: ${selectedProduct.name}\n💰 *Total Pembayaran*: Rp ${total}\n🧾 *ID Transaksi*: \`${trx}\`\n\n✅ *Bukti pembayaran telah diunggah melalui website.*\nMohon dicek dan diproses. Terima kasih.`;
+        const now = new Date();
+        const tanggal = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        const msg = `╔══════════════════════╗\n║  *KONFIRMASI PEMBAYARAN*  ║\n╚══════════════════════╝\n\n✨ *LekszyStore*\nPremium Digital Store\n\n📦 *Produk*: ${selectedProduct.name}\n💰 *Total*: Rp ${total}\n🧾 *ID Transaksi*: \`${trx}\`\n\n📅 *Tanggal*: ${tanggal}\n🕐 *Jam*: ${jam} WIB\n\n✅ *Bukti pembayaran telah diunggah melalui website.*\nMohon dicek dan diproses. Terima kasih.`;
         window.open(`https://wa.me/6285810630431?text=${encodeURIComponent(msg)}`, '_blank');
         showToast('Pesanan tersimpan. Admin akan memeriksa pembayaran Anda.');
         closeModal();
