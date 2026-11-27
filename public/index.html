@@ -1501,9 +1501,15 @@
         }
         selectedProduct = product;
         document.getElementById('orderProductName').innerText = product.name;
-        document.getElementById('customerName').value = customerData.name || '';
-        document.getElementById('customerEmail').value = customerData.email || '';
-        document.getElementById('customerPhone').value = customerData.phone || '';
+        const data = JSON.parse(localStorage.getItem('customerData')) || {};
+        if (data.name && data.email && data.phone) {
+            customerData = data;
+            openPaymentModal(product);
+            return;
+        }
+        document.getElementById('customerName').value = data.name || '';
+        document.getElementById('customerEmail').value = data.email || '';
+        document.getElementById('customerPhone').value = data.phone || '';
         document.getElementById('orderFormModal').classList.add('active');
     }
 
