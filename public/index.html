@@ -967,10 +967,7 @@
 <!-- ===== MAIN ===== -->
 <main class="pt-20 space-y-8">
 
-    <!-- ===== AREA PENGUMUMAN (BARU - SINKRON DENGAN ADMIN) ===== -->
-    <div id="announcementArea" class="px-4 max-w-container-max mx-auto">
-        <!-- Akan diisi oleh JavaScript jika ada pengumuman aktif -->
-    </div>
+    <!-- ===== AREA PENGUMUMAN (POPUP) ===== -->
 
     <!-- ===== HERO ===== -->
     <section class="relative px-4 max-w-container-max mx-auto pt-4">
@@ -1366,7 +1363,7 @@
         return 100;
     }
 
-    // ===== RENDER PENGUMUMAN (BARU) =====
+    // ===== RENDER PENGUMUMAN (POPUP) =====
     async function fetchAnnouncements() {
         try {
             const res = await fetch('/api/announcements?_=' + Date.now());
@@ -1374,10 +1371,21 @@
             const data = await res.json();
             const announcements = Array.isArray(data) ? data : (data ? [data] : []);
             const active = announcements.filter(a => a && (a.isActive !== false) && (a.active === true || a.isActive === true));
-            renderAnnouncements(active);
+            if (active.length) {
+                showAnnouncementPopup(active[0]);
+            }
         } catch (err) {
             console.error('Error fetching announcements:', err);
-            // Tidak tampilkan toast agar tidak mengganggu user
+        }
+    }
+
+    function showAnnouncementPopup(announcement) {
+        if (isPopupShowing || dontShowPopup) return;
+        if (announcement._id && announcement._id === localStorage.getItem('lastSeenAnnouncementId')) return;
+        showModernPopup(announcement, null);
+        if (announcement._id) {
+            lastSeenAnnouncementId = announcement._id;
+            localStorage.setItem('lastSeenAnnouncementId', lastSeenAnnouncementId);
         }
     }
 
@@ -1387,53 +1395,12 @@
             .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
             .replace(/\*(.+?)\*/g, '<em>$1</em>')
             .replace(/__(.+?)__/g, '<u>$1</u>');
-        // List
         html = html.replace(/(^|\n)((?:- [^\n]+\n?)+)/g, (m, nl, block) => {
             const items = block.trim().split('\n').map(l => l.replace(/^- /, '')).filter(Boolean);
             return nl + '<ul class="list-disc list-inside space-y-1">' + items.map(i => `<li>${i}</li>`).join('') + '</ul>';
         });
         html = html.replace(/\n/g, '<br>');
         return html;
-    }
-
-    function renderAnnouncements(announcements) {
-        const area = document.getElementById('announcementArea');
-        if (!announcements || announcements.length === 0) {
-            area.innerHTML = '';
-            return;
-        }
-
-        let html = `
-            <div class="announcement-banner">
-                <div class="header">
-                    <div class="icon-wrap">
-                        <i class="fas fa-bullhorn"></i>
-                    </div>
-                    <div class="header-text">
-                        <h4>Pengumuman</h4>
-                        <p>Informasi terbaru dari toko ditampilkan di bawah.</p>
-                    </div>
-                </div>
-                <div class="content">
-        `;
-
-        announcements.forEach((a, index) => {
-            const img = a.image ? `<img src="${a.image}" alt="" class="announcement-img" onerror="this.style.display='none'">` : '';
-            html += `
-                <div class="announcement-item">
-                    <h4>${escapeHtml(a.title) || 'Pengumuman'}</h4>
-                    <div>${renderAnnouncementMarkdown(a.content || a.message || '')}</div>
-                    ${img}
-                </div>
-            `;
-        });
-
-        html += `
-                </div>
-            </div>
-        `;
-
-        area.innerHTML = html;
     }
 
     function renderProducts(products) {
@@ -1902,7 +1869,7 @@
             }
             announcementDiv.innerHTML = `
                 <div class="announcement-title"><i class="fas fa-megaphone"></i> ${escapeHtml(announcement.title || 'Pengumuman')}</div>
-                <div class="announcement-message">${formatMultilineText(announcement.content || announcement.message || '')}</div>
+                <div class="announcement-message">${renderAnnouncementMarkdown(announcement.content || announcement.message || '')}</div>
                 ${imgHtml}
             `;
             announcementDiv.style.display = 'block';
@@ -2025,9 +1992,6 @@
             document.getElementById('productGrid').innerHTML = `<div class="empty-state"><i class="fas fa-box-open"></i><h3>Gagal memuat produk</h3><p>Terjadi kesalahan saat mengambil data. Silakan refresh halaman.</p><button onclick="loadProducts()"><i class="fas fa-sync-alt"></i> Refresh</button></div>`;
         }
     }
-
-    // Refresh pengumuman setiap 60 detik
-    setInterval(fetchAnnouncements, 60000);
 </script>
 </body>
 </html>
