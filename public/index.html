@@ -1745,9 +1745,9 @@
             showToast('Unggah bukti pembayaran terlebih dahulu.', true);
             return;
         }
-        const customer = JSON.parse(localStorage.getItem('customerData')) || {};
         const trx = currentOrder.transactionId;
-        const msg = `Halo Admin *LekszyStore*\nSaya ingin konfirmasi pembelian:\n\n*📦 Produk*: ${selectedProduct.name}\n*💰 Total:* Rp ${Number(currentOrder.total).toLocaleString('id-ID')}\n*🆔 ID Transaksi*: ${trx}\n\n*👤 Data Pemesan:*\n- Nama: ${customer.name || '-'}\n- Email: ${customer.email || '-'}\n- WhatsApp: ${customer.phone || '-'}\n\nBukti pembayaran sudah saya unggah di website.`;
+        const total = Number(currentOrder.total).toLocaleString('id-ID');
+        const msg = `*KONFIRMASI PEMBAYARAN — LEKSZYSTORE*\n━━━━━━━━━━━━━━━━━━━━━\n\n📦 *Produk*: ${selectedProduct.name}\n💵 *Total Pembayaran*: Rp ${total}\n🆔 *ID Transaksi*: \`${trx}\`\n\n✅ *Bukti pembayaran telah diunggah melalui website.*\nMohon dicek dan diproses. Terima kasih.`;
         window.open(`https://wa.me/6285810630431?text=${encodeURIComponent(msg)}`, '_blank');
         showToast('Pesanan tersimpan. Admin akan memeriksa pembayaran Anda.');
         closeModal();
