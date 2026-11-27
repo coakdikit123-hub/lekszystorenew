@@ -2515,7 +2515,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
     function bulkDeleteOrders() {
         const checked = document.querySelectorAll('.order-checkbox:checked');
         if (checked.length === 0) return showToast('Pilih minimal satu pesanan', 'warning');
-        if (!confirm(`Hapus ${checked.length} pesanan? Hanya pesanan selesai yang akan dihapus; pesanan lain tetap tersimpan.`)) return;
+        if (!confirm(`Hapus ${checked.length} pesanan? Semua status akan dihapus permanen.`)) return;
         const promises = [];
         checked.forEach(cb => {
             promises.push(authFetch(API_BASE, { method: 'POST', body: JSON.stringify({ action: 'deleteOrder',

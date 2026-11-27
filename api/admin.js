@@ -7,7 +7,7 @@
 import { ObjectId } from 'mongodb';
 import clientPromise from '../lib/db.js';
 import { allocateProductId } from '../lib/products.js';
-import { expirePendingOrders, getOrderQuantity, getOrderTotal, releaseOrderReservationInSession, withTransaction } from '../lib/orders.js';
+import { expirePendingOrders, getOrderQuantity, getOrderTotal, releaseOrderReservation, releaseOrderReservationInSession, withTransaction } from '../lib/orders.js';
 
 async function connectToDatabase() {
     const client = await clientPromise;
@@ -269,10 +269,8 @@ export default async function handler(req, res) {
             }
             const order = await db.collection('transactions').findOne({ transactionId });
             if (!order) return res.status(404).json({ error: 'Pesanan tidak ditemukan' });
-            if (order.status !== 'completed' && order.status !== 'paid') {
-                return res.status(409).json({ error: 'Hanya pesanan selesai yang dapat dihapus dari arsip. Pesanan lain cukup dibatalkan/ditolak.' });
-            }
-            const result = await db.collection('transactions').deleteOne({ _id: order._id, status: order.status });
+            await releaseOrderReservation(db, order);
+            const result = await db.collection('transactions').deleteOne({ _id: order._id });
             if (result.deletedCount === 0) {
                 return res.status(404).json({ error: 'Pesanan tidak ditemukan' });
             }

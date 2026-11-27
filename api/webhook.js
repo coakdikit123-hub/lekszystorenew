@@ -606,13 +606,12 @@ export default async function handler(req, res) {
             }
             if (transactionIdToDelete) {
               const result = await db.collection('transactions').deleteOne({
-                transactionId: transactionIdToDelete,
-                status: { $in: ['completed', 'paid'] }
+                transactionId: transactionIdToDelete
               });
               if (result.deletedCount) {
                 await sendMessage(chatId, `✅ *Transaksi berhasil dihapus.*`, 'Markdown');
               } else {
-                await sendMessage(chatId, '❌ Transaksi tidak ditemukan atau belum selesai. Hanya arsip pesanan selesai yang dapat dihapus.', 'Markdown');
+                await sendMessage(chatId, '❌ Transaksi tidak ditemukan.', 'Markdown');
               }
             } else {
               await sendMessage(chatId, '❌ Tidak ditemukan.', 'Markdown');
