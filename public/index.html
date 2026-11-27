@@ -1243,14 +1243,11 @@
                 </div>
             </div>
             <div class="w-full mt-5 space-y-3">
-                <label class="block text-sm text-on-surface font-semibold" for="paymentProofFile">Bukti pembayaran (opsional)</label>
-                <input id="paymentProofFile" type="file" accept="image/jpeg,image/png,image/webp" class="w-full text-xs text-on-surface-variant file:mr-3 file:rounded-lg file:border-0 file:bg-primary/20 file:px-3 file:py-2 file:text-primary">
-                <p class="text-[11px] text-on-surface-variant">JPG, PNG, atau WebP, maksimal 2 MB. Anda juga dapat mengirim bukti melalui WhatsApp.</p>
+                <label class="block text-sm text-on-surface font-semibold" for="paymentProofFile">Bukti pembayaran</label>
+                <input id="paymentProofFile" type="file" accept="image/jpeg,image/png,image/webp" onchange="uploadPaymentProof()" class="w-full text-xs text-on-surface-variant file:mr-3 file:rounded-lg file:border-0 file:bg-primary/20 file:px-3 file:py-2 file:text-primary">
+                <p class="text-[11px] text-on-surface-variant">JPG, PNG, atau WebP, maksimal 2 MB. Bukti terunggah otomatis setelah dipilih.</p>
                 <div id="uploadProofStatus" class="text-xs text-on-surface-variant" aria-live="polite"></div>
-                <button id="uploadProofBtn" class="w-full py-3 rounded-xl border border-primary/30 text-primary font-bold text-sm disabled:opacity-50" onclick="uploadPaymentProof()">
-                    <i class="fas fa-upload mr-2"></i> Unggah Bukti Pembayaran
-                </button>
-                <button id="confirmWAButton" class="btn-gradient-modal text-white w-full py-3.5 rounded-xl font-bold text-base flex items-center justify-center gap-2 disabled:opacity-50" onclick="confirmWA()">
+                <button id="confirmWAButton" class="btn-gradient-modal text-white w-full py-3.5 rounded-xl font-bold text-base flex items-center justify-center gap-2 disabled:opacity-50" onclick="confirmWA()" disabled>
                     <span class="material-symbols-outlined text-xl">chat</span>
                     Konfirmasi WhatsApp
                 </button>
@@ -1580,7 +1577,6 @@
         document.getElementById('mTrxID').innerText = 'Membuat pesanan...';
         document.getElementById('paymentProofFile').value = '';
         document.getElementById('uploadProofStatus').innerText = '';
-        document.getElementById('uploadProofBtn').disabled = true;
         document.getElementById('confirmWAButton').disabled = true;
         document.getElementById('payModal').classList.add('active');
         const customer = JSON.parse(localStorage.getItem('customerData')) || {};
@@ -1601,8 +1597,7 @@
         document.getElementById('mTrxID').innerText = result.transactionId;
         document.getElementById('mPrice').innerText = `Rp ${Number(result.total).toLocaleString('id-ID')}`;
         document.getElementById('trackOrderLink').href = `order-status.html?id=${encodeURIComponent(result.transactionId)}`;
-        document.getElementById('uploadProofBtn').disabled = false;
-        document.getElementById('confirmWAButton').disabled = false;
+        document.getElementById('confirmWAButton').disabled = !result.paymentProofUploaded;
         if (result.paymentProofUploaded) {
             document.getElementById('uploadProofStatus').innerText = 'Bukti sudah diterima dan menunggu pemeriksaan admin.';
         }
@@ -1642,10 +1637,10 @@
     window.uploadPaymentProof = async function() {
         if (!currentOrder) return showToast('Pesanan belum siap.', true);
         const input = document.getElementById('paymentProofFile');
-        const button = document.getElementById('uploadProofBtn');
+        const confirmBtn = document.getElementById('confirmWAButton');
         const status = document.getElementById('uploadProofStatus');
         if (!input.files[0]) return showToast('Pilih gambar bukti pembayaran terlebih dahulu.', true);
-        button.disabled = true;
+        confirmBtn.disabled = true;
         status.innerText = 'Mengunggah bukti...';
         try {
             const file = await compressPaymentImage(input.files[0]);
@@ -1670,12 +1665,11 @@
             if (!response.ok) throw new Error(result.error || 'Gagal mengunggah bukti.');
             currentOrder.paymentProofUploaded = true;
             status.innerText = 'Bukti berhasil diunggah. Admin akan memeriksanya.';
+            confirmBtn.disabled = false;
             showToast('Bukti pembayaran berhasil diunggah.');
         } catch (error) {
             status.innerText = error.message + ' Anda tetap dapat mengirim bukti melalui WhatsApp.';
             showToast(error.message, true);
-        } finally {
-            button.disabled = false;
         }
     };
 
@@ -1707,8 +1701,7 @@
         document.getElementById('mTrxID').innerText = transactionId;
         document.getElementById('paymentProofFile').value = '';
         document.getElementById('uploadProofStatus').innerText = result.paymentProofUploaded ? 'Bukti sudah diterima dan menunggu pemeriksaan admin.' : '';
-        document.getElementById('uploadProofBtn').disabled = false;
-        document.getElementById('confirmWAButton').disabled = false;
+        document.getElementById('confirmWAButton').disabled = !result.paymentProofUploaded;
         document.getElementById('trackOrderLink').href = `order-status.html?id=${encodeURIComponent(transactionId)}`;
         document.getElementById('payModal').classList.add('active');
     };
@@ -1748,9 +1741,13 @@
             showToast('Pesanan belum siap. Silakan coba lagi.', true);
             return;
         }
+        if (!currentOrder.paymentProofUploaded) {
+            showToast('Unggah bukti pembayaran terlebih dahulu.', true);
+            return;
+        }
         const customer = JSON.parse(localStorage.getItem('customerData')) || {};
         const trx = currentOrder.transactionId;
-        const msg = `Halo Admin *LekszyStore*\nSaya ingin konfirmasi pembelian:\n\n*📦 Produk*: ${selectedProduct.name}\n*💰 Total:* Rp ${Number(currentOrder.total).toLocaleString('id-ID')}\n*🆔 ID Transaksi*: ${trx}\n\n*👤 Data Pemesan:*\n- Nama: ${customer.name || '-'}\n- Email: ${customer.email || '-'}\n- WhatsApp: ${customer.phone || '-'}\n\n${currentOrder.paymentProofUploaded ? 'Bukti pembayaran sudah saya unggah di website.' : 'Berikut bukti pembayaran yang telah saya lakukan:'}`;
+        const msg = `Halo Admin *LekszyStore*\nSaya ingin konfirmasi pembelian:\n\n*📦 Produk*: ${selectedProduct.name}\n*💰 Total:* Rp ${Number(currentOrder.total).toLocaleString('id-ID')}\n*🆔 ID Transaksi*: ${trx}\n\n*👤 Data Pemesan:*\n- Nama: ${customer.name || '-'}\n- Email: ${customer.email || '-'}\n- WhatsApp: ${customer.phone || '-'}\n\nBukti pembayaran sudah saya unggah di website.`;
         window.open(`https://wa.me/6285810630431?text=${encodeURIComponent(msg)}`, '_blank');
         showToast('Pesanan tersimpan. Admin akan memeriksa pembayaran Anda.');
         closeModal();
