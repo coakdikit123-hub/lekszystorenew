@@ -280,6 +280,75 @@
             </div>
         </div>
 
+        <!-- Form Klaim Garansi Terstruktur -->
+        <section class="mb-12">
+            <div class="glass-card p-6 md:p-8 rounded-2xl">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl primary-gradient flex items-center justify-center text-white shadow-lg">
+                        <span class="material-symbols-outlined text-xl">assignment_add</span>
+                    </div>
+                    <div>
+                        <h2 class="font-headline-lg text-xl text-on-surface">Form Klaim Garansi</h2>
+                        <p class="text-on-surface-variant text-sm">Isi data pesanan Anda untuk mengajukan klaim.</p>
+                    </div>
+                </div>
+
+                <form id="warrantyForm" class="space-y-5">
+                    <div>
+                        <label for="wTransactionId" class="block text-sm font-semibold text-on-surface mb-1.5">ID Transaksi</label>
+                        <input type="text" id="wTransactionId" placeholder="Contoh: #LS-1795811715781-aa86e1ea9b09d5eb" class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary" required>
+                    </div>
+                    <div>
+                        <label for="wPhone" class="block text-sm font-semibold text-on-surface mb-1.5">Nomor WhatsApp</label>
+                        <input type="tel" id="wPhone" placeholder="Contoh: 081234567890" class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary" required>
+                    </div>
+                    <div>
+                        <label for="wIssueType" class="block text-sm font-semibold text-on-surface mb-1.5">Jenis Kendala</label>
+                        <select id="wIssueType" class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:border-primary" required>
+                            <option value="" disabled selected>Pilih jenis kendala</option>
+                            <option value="expired">Subscription Expired (masa aktif berhenti)</option>
+                            <option value="login_error">Error Login / Gagal Verifikasi</option>
+                            <option value="downgrade">Fitur premium jadi free</option>
+                            <option value="other">Lainnya</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="wDescription" class="block text-sm font-semibold text-on-surface mb-1.5">Deskripsi Kendala</label>
+                        <textarea id="wDescription" rows="3" placeholder="Jelaskan kendala yang Anda alami (5–500 karakter)" class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary resize-none" required></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-xl primary-gradient text-white font-title-md text-sm glow-hover transition-all flex items-center justify-center gap-2 active:scale-95">
+                        <span class="material-symbols-outlined text-lg">send</span>
+                        Ajukan Klaim
+                    </button>
+                </form>
+                <div id="warrantyFormStatus" class="text-sm mt-4" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- Status Klaim -->
+        <section class="mb-12">
+            <div class="glass-card p-6 md:p-8 rounded-2xl">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-accent-cyan/10 flex items-center justify-center text-accent-cyan">
+                        <span class="material-symbols-outlined text-xl">history</span>
+                    </div>
+                    <div>
+                        <h2 class="font-headline-lg text-xl text-on-surface">Cek Status Klaim</h2>
+                        <p class="text-on-surface-variant text-sm">Pantau progres klaim garansi Anda.</p>
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-3 gap-3 mb-5">
+                    <input type="text" id="sTransactionId" placeholder="ID Transaksi" class="px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary">
+                    <input type="tel" id="sPhone" placeholder="Nomor WhatsApp" class="px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary">
+                    <button onclick="checkWarrantyStatus()" class="py-3 rounded-xl border border-primary/30 text-primary font-title-md text-sm hover:bg-primary/10 transition-all flex items-center justify-center gap-2">
+                        <span class="material-symbols-outlined text-lg">search</span>
+                        Cek Status
+                    </button>
+                </div>
+                <div id="warrantyStatusResult" class="space-y-4"></div>
+            </div>
+        </section>
+
         <!-- Trust Badge -->
         <section class="mt-10 flex flex-wrap justify-center items-center gap-8 opacity-60">
             <div class="flex items-center gap-3 grayscale hover:grayscale-0 transition-all cursor-default">
@@ -383,6 +452,74 @@
             nav.classList.remove('bg-surface-glass/95');
         }
     });
+
+    // ===== KLAIM GARANSI =====
+    const WA_ADMIN = '6285810630431';
+
+    function normalizePhone(v) {
+        let d = String(v || '').replace(/\D/g, '');
+        if (d.startsWith('0')) d = '62' + d.slice(1);
+        return d;
+    }
+
+    document.getElementById('warrantyForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const status = document.getElementById('warrantyFormStatus');
+        const transactionId = document.getElementById('wTransactionId').value.trim();
+        const phone = normalizePhone(document.getElementById('wPhone').value);
+        const issueType = document.getElementById('wIssueType').value;
+        const description = document.getElementById('wDescription').value.trim();
+
+        status.innerHTML = '<span class="text-amber-400">Mengirim klaim...</span>';
+        try {
+            const res = await fetch('/api/warranty', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ transactionId, phone, issueType, description })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Gagal mengirim klaim.');
+            status.innerHTML = '<span class="text-success-green">✅ Klaim berhasil diajukan. Admin akan segera memproses. Cek status di bawah.</span>';
+            document.getElementById('warrantyForm').reset();
+        } catch (err) {
+            status.innerHTML = `<span class="text-error">❌ ${err.message}</span>`;
+        }
+    });
+
+    window.checkWarrantyStatus = async function() {
+        const transactionId = document.getElementById('sTransactionId').value.trim();
+        const phone = normalizePhone(document.getElementById('sPhone').value);
+        const result = document.getElementById('warrantyStatusResult');
+        if (!transactionId || !phone) {
+            result.innerHTML = '<p class="text-error text-sm">Isi ID transaksi dan nomor WhatsApp.</p>';
+            return;
+        }
+        result.innerHTML = '<p class="text-on-surface-variant text-sm">Memuat...</p>';
+        try {
+            const res = await fetch(`/api/warranty?transactionId=${encodeURIComponent(transactionId)}&phone=${encodeURIComponent(phone)}`);
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Gagal memuat status.');
+            if (!data.claims || data.claims.length === 0) {
+                result.innerHTML = '<p class="text-on-surface-variant text-sm">Belum ada klaim untuk pesanan ini. Ajukan klaim melalui form di atas.</p>';
+                return;
+            }
+            const statusLabel = { open: 'Menunggu Diproses', processing: 'Sedang Diproses', resolved: 'Selesai', rejected: 'Ditolak' };
+            const statusColor = { open: 'text-amber-400', processing: 'text-accent-cyan', resolved: 'text-success-green', rejected: 'text-error' };
+            result.innerHTML = data.claims.map(c => `
+                <div class="glass-card p-4 rounded-xl">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-title-md text-sm text-on-surface">${c.issueType}</span>
+                        <span class="text-xs font-bold ${statusColor[c.status] || 'text-on-surface-variant'}">${statusLabel[c.status] || c.status}</span>
+                    </div>
+                    <p class="text-sm text-on-surface-variant mb-2">${c.description}</p>
+                    ${c.adminNote ? `<p class="text-xs text-on-surface-variant border-t border-white/5 pt-2"><span class="text-primary">Catatan admin:</span> ${c.adminNote}</p>` : ''}
+                    <p class="text-[10px] text-on-surface-variant mt-2">Diajukan: ${new Date(c.createdAt).toLocaleString('id-ID')}</p>
+                </div>
+            `).join('');
+        } catch (err) {
+            result.innerHTML = `<p class="text-error text-sm">${err.message}</p>`;
+        }
+    };
 </script>
 
 </body>

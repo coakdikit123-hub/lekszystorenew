@@ -8,6 +8,7 @@ import { ObjectId } from 'mongodb';
 import clientPromise from '../lib/db.js';
 import { allocateProductId } from '../lib/products.js';
 import { expirePendingOrders, getOrderQuantity, getOrderTotal, releaseOrderReservation, releaseOrderReservationInSession, withTransaction } from '../lib/orders.js';
+import { auditAction } from '../lib/audit.js';
 
 async function connectToDatabase() {
     const client = await clientPromise;
@@ -122,6 +123,7 @@ export default async function handler(req, res) {
                 createdAt: new Date().toISOString(),
                 updatedAt: new Date().toISOString()
             });
+            await auditAction(db, req, 'add_product', { target: `id:${newId}`, detail: { name: product.name } });
             return res.status(200).json({ success: true, id: newId, _id: result.insertedId });
         }
 
@@ -142,6 +144,7 @@ export default async function handler(req, res) {
             if (result.matchedCount === 0) {
                 return res.status(404).json({ error: 'Produk tidak ditemukan' });
             }
+            await auditAction(db, req, 'edit_product', { target: `id:${product.id}`, detail: productData });
             return res.status(200).json({ success: true });
         }
 
@@ -155,6 +158,7 @@ export default async function handler(req, res) {
             if (result.deletedCount === 0) {
                 return res.status(404).json({ error: 'Produk tidak ditemukan' });
             }
+            await auditAction(db, req, 'delete_product', { target: `id:${id}` });
             return res.status(200).json({ success: true });
         }
 
@@ -259,6 +263,7 @@ export default async function handler(req, res) {
                     await releaseOrderReservationInSession(db, order._id, session);
                 }
             });
+            await auditAction(db, req, 'update_order', { target: transactionId, detail: { from: order.status, to: status, note } });
             return res.status(200).json({ success: true, status });
         }
 
@@ -274,6 +279,7 @@ export default async function handler(req, res) {
             if (result.deletedCount === 0) {
                 return res.status(404).json({ error: 'Pesanan tidak ditemukan' });
             }
+            await auditAction(db, req, 'delete_order', { target: transactionId });
             return res.status(200).json({ success: true });
         }
 
@@ -314,6 +320,7 @@ export default async function handler(req, res) {
                 updatedAt: now
             }));
             const result = await db.collection('digital_accounts').insertMany(documents);
+            await auditAction(db, req, 'add_digital_accounts', { target: `product:${product.id}`, detail: { count: result.insertedCount } });
             return res.status(201).json({ success: true, inserted: result.insertedCount });
         }
 
@@ -324,6 +331,7 @@ export default async function handler(req, res) {
             if (result.deletedCount !== 1) {
                 return res.status(409).json({ error: 'Akun tidak ditemukan atau sudah terhubung ke pesanan.' });
             }
+            await auditAction(db, req, 'delete_digital_account', { target: req.body.accountId });
             return res.status(200).json({ success: true });
         }
 
@@ -389,6 +397,7 @@ export default async function handler(req, res) {
                 if (saved.modifiedCount !== 1) throw new Error('ORDER_CONCURRENT_UPDATE');
                 return db.collection('digital_accounts').find({ _id: { $in: ids }, transactionId }, { session }).toArray();
             });
+            await auditAction(db, req, 'assign_digital_accounts', { target: transactionId, detail: { accountIds: accountIds.map(String) } });
             return res.status(200).json({ success: true, accounts });
         }
 
@@ -417,6 +426,7 @@ export default async function handler(req, res) {
                 );
                 if (result.modifiedCount !== 1) throw new Error('ORDER_CONCURRENT_UPDATE');
             });
+            await auditAction(db, req, 'mark_digital_delivery_sent', { target: transactionId });
             return res.status(200).json({ success: true });
         }
 
@@ -442,6 +452,7 @@ export default async function handler(req, res) {
                 ...category,
                 createdAt: new Date().toISOString()
             });
+            await auditAction(db, req, 'add_category', { target: category.name });
             return res.status(200).json({ success: true, id: result.insertedId });
         }
 
@@ -458,6 +469,7 @@ export default async function handler(req, res) {
             if (result.matchedCount === 0) {
                 return res.status(404).json({ error: 'Kategori tidak ditemukan' });
             }
+            await auditAction(db, req, 'edit_category', { target: oldName, detail: updateData });
             return res.status(200).json({ success: true });
         }
 
@@ -470,6 +482,7 @@ export default async function handler(req, res) {
             if (result.deletedCount === 0) {
                 return res.status(404).json({ error: 'Kategori tidak ditemukan' });
             }
+            await auditAction(db, req, 'delete_category', { target: category.name });
             return res.status(200).json({ success: true });
         }
 
@@ -508,6 +521,7 @@ export default async function handler(req, res) {
                 },
                 { upsert: true }
             );
+            await auditAction(db, req, 'save_settings', { detail: { siteName, supportEmail, maintenanceMode } });
             return res.status(200).json({ success: true });
         }
 
@@ -525,6 +539,7 @@ export default async function handler(req, res) {
                 },
                 { upsert: true }
             );
+            await auditAction(db, req, 'save_bot_settings', { detail: { adminId, notifEnabled } });
             return res.status(200).json({ success: true });
         }
 
@@ -553,6 +568,7 @@ export default async function handler(req, res) {
                 createdAt: new Date().toISOString(),
                 updatedAt: new Date().toISOString()
             });
+            await auditAction(db, req, 'add_announcement', { target: title });
             return res.status(200).json({ success: true, id: result.insertedId });
         }
 
@@ -585,6 +601,7 @@ export default async function handler(req, res) {
             if (result.matchedCount === 0) {
                 return res.status(404).json({ error: 'Pengumuman tidak ditemukan' });
             }
+            await auditAction(db, req, 'edit_announcement', { target: id, detail: updateData });
             return res.status(200).json({ success: true });
         }
 
@@ -602,6 +619,56 @@ export default async function handler(req, res) {
             if (result.deletedCount === 0) {
                 return res.status(404).json({ error: 'Pengumuman tidak ditemukan' });
             }
+            await auditAction(db, req, 'delete_announcement', { target: id });
+            return res.status(200).json({ success: true });
+        }
+
+        // ================================================================
+        // 5B. KLAIM GARANSI (WARRANTY CLAIMS)
+        // ================================================================
+        if (action === 'warrantyClaims') {
+            const claims = await db.collection('warranty_claims')
+                .find({})
+                .sort({ createdAt: -1 })
+                .limit(500)
+                .toArray();
+            return res.status(200).json(claims);
+        }
+
+        if (action === 'updateWarranty') {
+            const { claimId, status, note = '' } = req.body;
+            const allowedStatuses = ['open', 'processing', 'resolved', 'rejected'];
+            if (!claimId || !allowedStatuses.includes(status)) {
+                return res.status(400).json({ error: 'ID klaim atau status tidak valid' });
+            }
+            const objectId = toObjectId(claimId);
+            if (!objectId) return res.status(400).json({ error: 'ID klaim tidak valid' });
+            const result = await db.collection('warranty_claims').updateOne(
+                { _id: objectId },
+                {
+                    $set: {
+                        status,
+                        adminNote: String(note || '').trim().slice(0, 500),
+                        updatedAt: new Date()
+                    }
+                }
+            );
+            if (result.matchedCount === 0) {
+                return res.status(404).json({ error: 'Klaim tidak ditemukan' });
+            }
+            await auditAction(db, req, 'update_warranty', { target: claimId, detail: { status, note } });
+            return res.status(200).json({ success: true, status });
+        }
+
+        if (action === 'deleteWarranty') {
+            const { claimId } = req.body;
+            const objectId = toObjectId(claimId);
+            if (!objectId) return res.status(400).json({ error: 'ID klaim tidak valid' });
+            const result = await db.collection('warranty_claims').deleteOne({ _id: objectId });
+            if (result.deletedCount === 0) {
+                return res.status(404).json({ error: 'Klaim tidak ditemukan' });
+            }
+            await auditAction(db, req, 'delete_warranty', { target: claimId });
             return res.status(200).json({ success: true });
         }
 
