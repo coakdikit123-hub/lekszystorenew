@@ -2544,15 +2544,91 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             .catch(err => showToast('Gagal bulk update: ' + err.message, 'error'));
     }
 
-    function exportOrders() {
+    async function exportOrders() {
         if (allOrders.length === 0) return showToast('Tidak ada pesanan', 'warning');
-        const csv = ['ID Transaksi,Pelanggan,Produk,Total,Status,Tanggal'];
-        allOrders.forEach(o => {
-            csv.push(
-                `${o.transactionId||o._id},"${o.customer?.name||'Unknown'}","${o.productName||'Produk'}",${o.total||0},${o.status||'pending'},${new Date(o.createdAt).toISOString()}`
-                );
+
+        const formatRupiah = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+        const statusLabel = s => ({
+            awaiting_payment: 'Menunggu Pembayaran',
+            pending: 'Bukti Diperiksa',
+            completed: 'Selesai',
+            paid: 'Selesai',
+            cancelled: 'Dibatalkan',
+            rejected: 'Ditolak',
+            expired: 'Kedaluwarsa'
+        }[s] || s || 'Pending');
+
+        const workbook = new ExcelJS.Workbook();
+        workbook.creator = 'LekszyStore';
+        workbook.created = new Date();
+        const ws = workbook.addWorksheet('Pesanan', {
+            properties: { tabColor: { argb: '7C3AED' } },
+            pageSetup: { orientation: 'landscape', fitToPage: true }
         });
-        downloadFile(csv.join('\n'), 'pesanan_export.csv', 'text/csv');
+
+        ws.columns = [
+            { header: 'ID Transaksi', key: 'id', width: 28 },
+            { header: 'Tanggal', key: 'date', width: 18 },
+            { header: 'Pelanggan', key: 'customer', width: 22 },
+            { header: 'WhatsApp', key: 'phone', width: 18 },
+            { header: 'Produk', key: 'product', width: 26 },
+            { header: 'Qty', key: 'qty', width: 8 },
+            { header: 'Total', key: 'total', width: 16 },
+            { header: 'Status', key: 'status', width: 20 }
+        ];
+
+        // Header
+        const headerRow = ws.getRow(1);
+        ['ID Transaksi', 'Tanggal', 'Pelanggan', 'WhatsApp', 'Produk', 'Qty', 'Total', 'Status'].forEach((h, i) => {
+            const cell = headerRow.getCell(i + 1);
+            cell.font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: '7C3AED' } };
+            cell.alignment = { horizontal: i === 0 || i === 3 ? 'left' : 'center', vertical: 'middle' };
+            cell.border = { top: { style: 'thin', color: { argb: '5B21B6' } }, bottom: { style: 'thin', color: { argb: '5B21B6' } } };
+        });
+        headerRow.height = 24;
+
+        const statusColor = s => ({
+            completed: '22C55E', paid: '22C55E',
+            cancelled: 'EF4444', rejected: 'EF4444', expired: 'F59E0B',
+            pending: '3B82F6', awaiting_payment: 'F59E0B'
+        }[s] || '94A3B8');
+
+        let row = 2;
+        allOrders.forEach(o => {
+            const date = new Date(o.createdAt);
+            const tanggal = isNaN(date.getTime()) ? '-' : date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+            const r = ws.getRow(row);
+            r.getCell(1).value = o.transactionId || o._id;
+            r.getCell(2).value = tanggal;
+            r.getCell(3).value = o.customer?.name || 'Unknown';
+            r.getCell(4).value = o.customer?.phone || '-';
+            r.getCell(5).value = o.productName || 'Produk';
+            r.getCell(6).value = o.quantity || 1;
+            r.getCell(7).value = Number(o.total || 0);
+            r.getCell(7).numFmt = '#,##0';
+            r.getCell(8).value = statusLabel(o.status);
+
+            r.getCell(1).font = { name: 'Consolas', size: 10, bold: true, color: { argb: '6D28D9' } };
+            r.getCell(3).font = { name: 'Arial', size: 11, bold: true, color: { argb: '1A1A2E' } };
+            r.getCell(7).font = { name: 'Arial', size: 11, bold: true, color: { argb: '7C3AED' } };
+            r.getCell(8).font = { name: 'Arial', size: 10, bold: true, color: { argb: statusColor(o.status) } };
+
+            [1, 2, 3, 4, 5, 6, 7, 8].forEach(col => {
+                const c = r.getCell(col);
+                c.alignment = { horizontal: col === 1 || col === 3 || col === 4 ? 'left' : 'center', vertical: 'middle' };
+                c.border = { bottom: { style: 'thin', color: { argb: 'E2E8F0' } } };
+            });
+
+            if ((row - 2) % 2 === 1) {
+                [1, 2, 3, 4, 5, 6, 7, 8].forEach(col => r.getCell(col).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'F8FAFC' } });
+            }
+            row++;
+        });
+
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        saveAs(blob, `Pesanan_${new Date().toISOString().split('T')[0]}.xlsx`);
         showToast('Export pesanan berhasil', 'success');
     }
 
@@ -3555,7 +3631,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         if (logoImageId) {
             worksheet.addImage(logoImageId, {
                 tl: { col: 0, row: 0 },
-                ext: { width: 80, height: 80 }
+                ext: { width: 60, height: 60 }
             });
         }
 
@@ -3565,7 +3641,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         titleCell.value = 'LAPORAN KEUANGAN BULANAN';
         titleCell.font = { name: 'Arial', size: 18, bold: true, color: { argb: 'FFFFFFFF' } };
         titleCell.alignment = { horizontal: 'center', vertical: 'middle' };
-        titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: '1A1A2E' } };
+        titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: '7C3AED' } };
         titleRow.height = 40;
 
         const subRow = worksheet.getRow(2);
@@ -3574,7 +3650,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         subCell.value = `LekszyStore — Periode Tahun ${year}`;
         subCell.font = { name: 'Arial', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
         subCell.alignment = { horizontal: 'center', vertical: 'middle' };
-        subCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: '2D3449' } };
+        subCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: '4C1D95' } };
         subRow.height = 30;
 
         const infoStartRow = 4;
