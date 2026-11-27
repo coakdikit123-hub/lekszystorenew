@@ -1381,12 +1381,7 @@
 
     function showAnnouncementPopup(announcement) {
         if (isPopupShowing || dontShowPopup) return;
-        if (announcement._id && announcement._id === localStorage.getItem('lastSeenAnnouncementId')) return;
         showModernPopup(announcement, null);
-        if (announcement._id) {
-            lastSeenAnnouncementId = announcement._id;
-            localStorage.setItem('lastSeenAnnouncementId', lastSeenAnnouncementId);
-        }
     }
 
     function renderAnnouncementMarkdown(text) {
