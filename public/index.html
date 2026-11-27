@@ -1053,10 +1053,21 @@
 
     <!-- ===== PRODUCT GRID ===== -->
     <section class="px-4 max-w-container-max mx-auto">
-        <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center justify-between mb-4 gap-3">
             <div>
                 <h2 class="font-display-hero text-xl text-white">Explore Products</h2>
                 <p class="text-on-surface-variant text-[10px]">Pilih langganan premium terbaik</p>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+                <button id="sortHot" onclick="toggleHotOnly()" class="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border border-white/5 hover:bg-white/5 text-muted-foreground transition-all">
+                    <i class="fas fa-fire"></i> Hot
+                </button>
+                <select id="sortSelect" onchange="sortProducts()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-surface-container/50 border border-white/10 text-white focus:outline-none focus:border-primary">
+                    <option value="default">Urutkan: Default</option>
+                    <option value="price-asc">Harga Terendah</option>
+                    <option value="price-desc">Harga Tertinggi</option>
+                    <option value="newest">Terbaru</option>
+                </select>
             </div>
         </div>
         <div id="productGrid" class="product-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
@@ -1757,22 +1768,46 @@
     };
 
     // ===== FILTER & SEARCH =====
-    window.filterProduct = function(category, btn) {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        let filtered = category === 'all' ? [...allProducts] : allProducts.filter(p => p.category === category);
-        const search = document.getElementById('searchInput').value.trim().toLowerCase();
-        if (search) filtered = filtered.filter(p => p.name.toLowerCase().includes(search));
-        renderProducts(filtered);
-    };
+    let hotOnly = false;
 
-    window.searchProduct = function() {
+    function getFilteredProducts() {
         const activeBtn = document.querySelector('.filter-btn.active');
         const category = activeBtn ? activeBtn.dataset.category : 'all';
         let filtered = category === 'all' ? [...allProducts] : allProducts.filter(p => p.category === category);
         const search = document.getElementById('searchInput').value.trim().toLowerCase();
         if (search) filtered = filtered.filter(p => p.name.toLowerCase().includes(search));
-        renderProducts(filtered);
+        if (hotOnly) filtered = filtered.filter(p => p.hot === true);
+        const sort = document.getElementById('sortSelect').value;
+        if (sort === 'price-asc') filtered.sort((a, b) => (a.price || 0) - (b.price || 0));
+        else if (sort === 'price-desc') filtered.sort((a, b) => (b.price || 0) - (a.price || 0));
+        else if (sort === 'newest') filtered.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        else filtered.sort((a, b) => a.id - b.id);
+        return filtered;
+    }
+
+    window.filterProduct = function(category, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderProducts(getFilteredProducts());
+    };
+
+    window.searchProduct = function() {
+        renderProducts(getFilteredProducts());
+    };
+
+    window.toggleHotOnly = function() {
+        hotOnly = !hotOnly;
+        const btn = document.getElementById('sortHot');
+        if (hotOnly) {
+            btn.classList.add('bg-primary/20', 'text-primary', 'border-primary/30');
+        } else {
+            btn.classList.remove('bg-primary/20', 'text-primary', 'border-primary/30');
+        }
+        renderProducts(getFilteredProducts());
+    };
+
+    window.sortProducts = function() {
+        renderProducts(getFilteredProducts());
     };
 
     window.toggleSidebar = function() {
