@@ -1,5 +1,5 @@
 // Navbar menu mobile untuk halaman selain beranda.
-// Menambahkan tombol hamburger + drawer berisi tautan Menu Cepat.
+// Tampilan drawer mengikuti sidebar "Menu Utama" di halaman beranda.
 (function () {
     'use strict';
 
@@ -21,30 +21,56 @@
         var style = document.createElement('style');
         style.id = 'lz-mnav-style';
         style.textContent = [
-            '#lzMnavToggle{display:none;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;',
-            'background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#dae2fd;',
-            'cursor:pointer;margin-left:8px;flex:none;transition:color .2s ease,background .2s ease;}',
-            '#lzMnavToggle:hover{color:#d2bbff;background:rgba(255,255,255,.1);}',
+            '#lzMnavToggle{display:none;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;',
+            'background:rgba(30,41,59,.4);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);',
+            'border:1px solid rgba(255,255,255,.08);box-shadow:0 4px 20px rgba(0,0,0,.1);color:#ccc3d8;',
+            'cursor:pointer;margin-left:8px;flex:none;font-size:14px;transition:color .2s ease;}',
+            '#lzMnavToggle:hover{color:#d2bbff;}',
             '@media (max-width:767px){#lzMnavToggle{display:inline-flex;}}',
-            '.lz-mnav-overlay{position:fixed;inset:0;background:rgba(2,6,23,.72);backdrop-filter:blur(4px);',
-            'z-index:99;opacity:0;pointer-events:none;transition:opacity .25s ease;}',
-            '.lz-mnav-overlay.open{opacity:1;pointer-events:auto;}',
-            '.lz-mnav-drawer{position:fixed;top:0;bottom:0;left:0;width:280px;max-width:85vw;background:#0b1326;',
-            'border-right:1px solid rgba(255,255,255,.08);z-index:100;transform:translateX(-100%);',
-            'transition:transform .28s ease;display:flex;flex-direction:column;padding:16px;box-sizing:border-box;}',
-            '.lz-mnav-drawer.open{transform:translateX(0);}',
-            '.lz-mnav-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;',
-            'border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:14px;}',
-            '.lz-mnav-brand{display:flex;align-items:center;gap:10px;color:#dae2fd;font-weight:700;font-size:15px;}',
-            '.lz-mnav-brand img{width:30px;height:30px;border-radius:8px;}',
-            '.lz-mnav-close{width:32px;height:32px;border-radius:8px;border:1px solid rgba(255,255,255,.08);',
-            'background:rgba(255,255,255,.06);color:#dae2fd;cursor:pointer;display:flex;align-items:center;justify-content:center;}',
-            '.lz-mnav-links{display:flex;flex-direction:column;gap:6px;overflow-y:auto;}',
-            '.lz-mnav-link{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;',
-            'color:#ccc3d8;text-decoration:none;font-size:13px;font-weight:600;transition:background .2s ease,color .2s ease;}',
-            '.lz-mnav-link i{width:18px;text-align:center;font-size:14px;}',
-            '.lz-mnav-link:hover{background:rgba(255,255,255,.06);color:#d2bbff;}',
-            '.lz-mnav-link.active{background:rgba(124,58,237,.18);color:#d2bbff;}',
+            '.lz-mnav-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1001;opacity:0;',
+            'pointer-events:none;transition:opacity .3s;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);}',
+            '.lz-mnav-overlay.open{opacity:1;pointer-events:all;}',
+            '.lz-mnav-drawer{width:280px;position:fixed;left:-300px;top:0;bottom:0;',
+            'background:linear-gradient(165deg,#0f111a,#1a1d30);z-index:1002;padding:25px;',
+            'display:flex;flex-direction:column;transition:transform .3s;box-sizing:border-box;',
+            'border-right:1px solid rgba(88,166,255,.15);transform:translateX(-100%);}',
+            '.lz-mnav-drawer.open{transform:translateX(0);left:0;}',
+            '.lz-mnav-head{display:flex;justify-content:space-between;align-items:center;',
+            'margin-bottom:20px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:15px;}',
+            '.lz-mnav-brand{display:flex;align-items:center;gap:10px;color:#f3f4f6;font-size:1.2rem;}',
+            '.lz-mnav-brand i{font-size:1.1rem;}',
+            '.lz-mnav-close{width:35px;height:35px;background:rgba(255,255,255,.05);border:none;',
+            'border-radius:10px;color:#94a3b8;cursor:pointer;font-size:15px;}',
+            '.lz-mnav-menu{flex-grow:1;overflow-y:auto;padding-right:5px;}',
+            '.lz-mnav-menu::-webkit-scrollbar{width:4px;}',
+            '.lz-mnav-menu::-webkit-scrollbar-track{background:#1a1d2e;border-radius:10px;}',
+            '.lz-mnav-menu::-webkit-scrollbar-thumb{background:linear-gradient(135deg,#58a6ff,#bc66ff);border-radius:10px;}',
+            '.lz-mnav-guide{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);',
+            'border-radius:12px;margin-bottom:20px;}',
+            '.lz-mnav-guide summary{padding:12px 15px;font-weight:700;font-size:.85rem;cursor:pointer;',
+            'display:flex;justify-content:space-between;color:#dae2fd;list-style:none;}',
+            '.lz-mnav-guide summary::-webkit-details-marker{display:none;}',
+            '.lz-mnav-guide summary::after{content:"\\f0d7";font-family:"Font Awesome 6 Free";font-weight:900;',
+            'background:linear-gradient(135deg,#58a6ff,#bc66ff,#ff85e0);-webkit-background-clip:text;',
+            '-webkit-text-fill-color:transparent;}',
+            '.lz-mnav-guide .lz-mnav-guide-body{padding:0 15px 15px;font-size:.8rem;color:#94a3b8;line-height:1.6;}',
+            '.lz-mnav-links{display:flex;flex-direction:column;gap:8px;}',
+            '.lz-mnav-link{padding:14px 18px;border-radius:12px;text-decoration:none;color:#94a3b8;',
+            'font-weight:600;display:flex;align-items:center;gap:15px;background:rgba(255,255,255,.02);',
+            'border:1px solid transparent;transition:all .2s;font-size:14px;}',
+            '.lz-mnav-link i{width:20px;text-align:center;background:linear-gradient(135deg,#58a6ff,#bc66ff,#ff85e0);',
+            '-webkit-background-clip:text;-webkit-text-fill-color:transparent;}',
+            '.lz-mnav-link:hover{background:rgba(188,102,255,.15);color:#f3f4f6;',
+            'border-color:rgba(188,102,255,.3);transform:translateX(5px);}',
+            '.lz-mnav-link.active{background:rgba(188,102,255,.15);color:#f3f4f6;border-color:rgba(188,102,255,.3);}',
+            '.lz-mnav-footer{margin-top:auto;padding-top:15px;border-top:1px solid rgba(255,255,255,.08);text-align:center;}',
+            '.lz-mnav-footer p{color:#94a3b8;font-size:12px;margin:0;}',
+            '.lz-mnav-social{display:flex;gap:12px;justify-content:center;margin-top:10px;}',
+            '.lz-mnav-social a{width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.08);',
+            'background:rgba(255,255,255,.03);display:flex;align-items:center;justify-content:center;',
+            'transition:all .2s;text-decoration:none;}',
+            '.lz-mnav-social a:hover{transform:translateY(-3px);border-color:#58a6ff;box-shadow:0 5px 15px rgba(88,166,255,.2);}',
+            '.lz-mnav-social .ig{color:#ff85e0;}.lz-mnav-social .tk{color:#fff;}.lz-mnav-social .wa{color:#25D366;}',
             '@media (min-width:768px){.lz-mnav-drawer,.lz-mnav-overlay{display:none!important;}}'
         ].join('');
         document.head.appendChild(style);
@@ -76,10 +102,31 @@
 
         drawer.innerHTML =
             '<div class="lz-mnav-head">' +
-                '<div class="lz-mnav-brand"><img src="/gambar/logo2.png" alt="LekszyStore">LekszyStore</div>' +
+                '<div class="lz-mnav-brand"><i class="fas fa-compass"></i><span>Menu Utama</span></div>' +
                 '<button class="lz-mnav-close" type="button" aria-label="Tutup menu"><i class="fas fa-xmark"></i></button>' +
             '</div>' +
-            '<nav class="lz-mnav-links">' + linksHtml + '</nav>';
+            '<div class="lz-mnav-menu">' +
+                '<details class="lz-mnav-guide">' +
+                    '<summary>Panduan Order</summary>' +
+                    '<div class="lz-mnav-guide-body">' +
+                        '1. Pilih produk<br>' +
+                        '2. Klik tombol keranjang.<br>' +
+                        '3. Isi data pemesanan.<br>' +
+                        '4. Scan QRIS.<br>' +
+                        '5. Unggah bukti bayar, otomatis diarahkan ke WhatsApp admin.<br>' +
+                        '<b>Pesanan akan diproses oleh Admin kami!</b>' +
+                    '</div>' +
+                '</details>' +
+                '<nav class="lz-mnav-links">' + linksHtml + '</nav>' +
+            '</div>' +
+            '<div class="lz-mnav-footer">' +
+                '<p>Social Media</p>' +
+                '<div class="lz-mnav-social">' +
+                    '<a href="https://www.instagram.com/lekszystore" class="ig" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>' +
+                    '<a href="https://www.tiktok.com/@lekszystore" class="tk" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>' +
+                    '<a href="https://wa.me/6285810630431" class="wa" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>' +
+                '</div>' +
+            '</div>';
 
         document.body.appendChild(overlay);
         document.body.appendChild(drawer);
