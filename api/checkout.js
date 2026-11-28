@@ -1,5 +1,6 @@
 import clientPromise from '../lib/db.js';
 import { checkRateLimit, expirePendingOrders, generateOrderAccessToken, generateTransactionId, getOrderTotal, hashOrderAccessToken, normalizeWhatsapp, orderAccessMatches } from '../lib/orders.js';
+import { makeDynamicQris } from '../lib/qris.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -162,7 +163,8 @@ export default async function handler(req, res) {
       quantity,
       status: transaction.status,
       expiresAt: transaction.expiresAt,
-      paymentProofUploaded: false
+      paymentProofUploaded: false,
+      qrPayload: makeDynamicQris(process.env.QRIS_STATIC, total)
     });
   } catch (error) {
     console.error('Checkout error:', error);
