@@ -11,7 +11,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <script>
         tailwind.config = {
@@ -1222,7 +1221,7 @@
             </div>
             <div class="w-full max-w-[200px] mx-auto bg-white rounded-xl p-3 mb-4 shadow-lg relative group transition-transform duration-300 hover:scale-105">
                 <div class="absolute inset-0 bg-primary/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                <canvas id="qrisCanvas" class="w-full h-auto object-contain rounded-lg"></canvas>
+                <img id="qrisImage" src="" alt="QRIS" class="w-full h-auto object-contain rounded-lg" style="display:none;">
             </div>
             <p class="text-center text-sm text-on-surface-variant mb-1 font-medium">Scan QRIS untuk membayar</p>
             <p id="qrisAmount" class="text-center text-xs text-on-surface-variant mb-5 font-semibold">Nominal otomatis terisi</p>
@@ -1597,16 +1596,16 @@
     }
 
     function renderQris(payload, total) {
-        const canvas = document.getElementById('qrisCanvas');
+        const img = document.getElementById('qrisImage');
         const amountEl = document.getElementById('qrisAmount');
-        if (typeof QRCode !== 'undefined' && payload) {
-            QRCode.toCanvas(canvas, payload, { width: 200, margin: 1 }, (err) => {
-                if (err) console.error('Gagal render QRIS:', err);
-            });
-            amountEl.innerText = `Nominal: Rp ${Number(total || 0).toLocaleString('id-ID')}`;
-        } else {
+        if (!payload) {
+            img.style.display = 'none';
             amountEl.innerText = 'QRIS statis — masukkan nominal manual';
+            return;
         }
+        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(payload)}`;
+        img.style.display = 'block';
+        amountEl.innerText = `Nominal: Rp ${Number(total || 0).toLocaleString('id-ID')}`;
     }
 
     // ===== API FUNGSI (checkout dengan customer) =====
