@@ -37,7 +37,7 @@
             '.lz-mnav-drawer.open{transform:translateX(0);left:0;}',
             '.lz-mnav-head{display:flex;justify-content:space-between;align-items:center;',
             'margin-bottom:20px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:15px;}',
-            '.lz-mnav-brand{display:flex;align-items:center;gap:10px;color:#f3f4f6;font-size:1.2rem;}',
+            '.lz-mnav-brand{display:flex;align-items:center;gap:12px;color:#f3f4f6;font-size:1.2rem;}',
             '.lz-mnav-brand i{font-size:1.1rem;}',
             '.lz-mnav-close{width:35px;height:35px;background:rgba(255,255,255,.05);border:none;',
             'border-radius:10px;color:#94a3b8;cursor:pointer;font-size:15px;}',
