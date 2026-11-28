@@ -40,7 +40,6 @@ ADMIN_API_TOKEN=<token rahasia panel admin>
 TELEGRAM_BOT_TOKEN=<token bot Telegram>
 ADMIN_ID=<ID numerik admin Telegram>
 DB_NAME=lekszystore
-QRIS_STATIC=<payload QRIS statis Anda, mis. 00020101021126...6304XXXX>
 ```
 
 Gunakan nilai environment yang sama dengan deployment sebelumnya. Jangan menyimpan rahasia di file HTML atau repository. MongoDB harus mendukung multi-document transactions (MongoDB Atlas atau replica set); ini dipakai agar stok, statistik, dan akun tidak berubah setengah jadi.
