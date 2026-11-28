@@ -1254,11 +1254,11 @@
             <div class="w-full mt-5 space-y-3">
                 <label class="block text-sm text-on-surface font-semibold" for="paymentProofFile">Bukti pembayaran</label>
                 <input id="paymentProofFile" type="file" accept="image/jpeg,image/png,image/webp" onchange="handleProofSelected()" class="w-full text-xs text-on-surface-variant file:mr-3 file:rounded-lg file:border-0 file:bg-primary/20 file:px-3 file:py-2 file:text-primary">
-                <p class="text-[11px] text-on-surface-variant">JPG, PNG, atau WebP, maksimal 2 MB. Pesanan dan stok baru disimpan saat Anda menekan Konfirmasi WhatsApp.</p>
+                <p class="text-[11px] text-on-surface-variant">JPG, PNG, atau WebP, maksimal 2 MB. Setelah bukti terunggah, Anda otomatis diarahkan ke WhatsApp admin.</p>
                 <div id="uploadProofStatus" class="text-xs text-on-surface-variant" aria-live="polite"></div>
-                <button id="confirmWAButton" class="btn-gradient-modal text-white w-full py-3.5 rounded-xl font-bold text-base flex items-center justify-center gap-2 disabled:opacity-50" onclick="confirmWA()" disabled>
+                <button id="confirmWAButton" style="display:none" class="btn-gradient-modal text-white w-full py-3.5 rounded-xl font-bold text-base flex items-center justify-center gap-2 disabled:opacity-50" onclick="openWhatsappForCurrentOrder()">
                     <span class="material-symbols-outlined text-xl">chat</span>
-                    Konfirmasi WhatsApp
+                    Buka WhatsApp Admin
                 </button>
                 <a id="trackOrderLink" href="order-status.html" class="block text-center text-xs text-primary">Cek status pesanan</a>
             </div>
@@ -1325,6 +1325,7 @@
     let dontShowPopup = localStorage.getItem('dontShowNewProductPopup') === 'true';
     let currentOrder = null;
     let pendingProofFile = null;
+    let pendingTransactionId = null;
     let activeCheckoutRequest = 0;
     let isPopupShowing = false;
     let lastSeenAnnouncementId = localStorage.getItem('lastSeenAnnouncementId') || '';
@@ -1557,6 +1558,13 @@
     }
 
     // ===== PAYMENT MODAL =====
+    function generatePendingTransactionId() {
+        const bytes = new Uint8Array(8);
+        crypto.getRandomValues(bytes);
+        const hex = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+        return `#LS-${Date.now()}-${hex}`;
+    }
+
     async function openPaymentModal(product) {
         if (product.stock <= 0) {
             showToast('Stok produk ini sudah habis, tidak dapat dipesan.', true);
@@ -1565,12 +1573,16 @@
         currentOrder = null;
         pendingProofFile = null;
         const requestId = ++activeCheckoutRequest;
+        pendingTransactionId = generatePendingTransactionId();
         document.getElementById('mTitle').innerText = product.name;
         document.getElementById('mPrice').innerText = `Rp ${product.price.toLocaleString('id-ID')}`;
-        document.getElementById('mTrxID').innerText = 'Dibuat saat konfirmasi';
+        document.getElementById('mTrxID').innerText = pendingTransactionId;
         document.getElementById('paymentProofFile').value = '';
+        document.getElementById('paymentProofFile').disabled = false;
         document.getElementById('uploadProofStatus').innerText = '';
-        document.getElementById('confirmWAButton').disabled = true;
+        const confirmBtn = document.getElementById('confirmWAButton');
+        confirmBtn.disabled = true;
+        confirmBtn.style.display = 'none';
         document.getElementById('trackOrderLink').href = 'order-status.html';
         renderQris(null, Number(product.price));
         document.getElementById('payModal').classList.add('active');
@@ -1646,47 +1658,78 @@
     }
 
     // Dipanggil saat pembeli memilih file bukti bayar.
-    // Untuk pesanan baru: bukti hanya disimpan di browser, belum diunggah.
+    // Pesanan baru disimpan di server pada saat ini, lalu langsung diarahkan ke WhatsApp admin.
     window.handleProofSelected = function() {
         const input = document.getElementById('paymentProofFile');
-        const status = document.getElementById('uploadProofStatus');
-        const confirmBtn = document.getElementById('confirmWAButton');
         pendingProofFile = input.files[0] || null;
         if (!pendingProofFile) {
-            confirmBtn.disabled = true;
-            status.innerText = '';
+            document.getElementById('uploadProofStatus').innerText = '';
             return;
         }
-        if (currentOrder) {
-            uploadPaymentProof();
-            return;
-        }
-        status.innerText = 'Bukti siap. Pesanan dan stok baru disimpan setelah Anda menekan Konfirmasi WhatsApp.';
-        confirmBtn.disabled = false;
+        submitPaymentProof(pendingProofFile);
     };
 
-    // Dipakai untuk pesanan yang sudah tersimpan (lanjutkan pembayaran).
-    window.uploadPaymentProof = async function() {
-        if (!currentOrder) {
-            handleProofSelected();
+    async function submitPaymentProof(file) {
+        const input = document.getElementById('paymentProofFile');
+        const status = document.getElementById('uploadProofStatus');
+        const confirmBtn = document.getElementById('confirmWAButton');
+        const product = selectedProduct;
+        if (!product) return;
+
+        // Buka tab WhatsApp lebih dulu agar tidak diblokir popup blocker.
+        const waWindow = window.open('', '_blank');
+        const closeWaWindow = () => { if (waWindow && !waWindow.closed) waWindow.close(); };
+
+        input.disabled = true;
+        confirmBtn.disabled = true;
+        confirmBtn.style.display = 'none';
+
+        try {
+            if (!currentOrder) {
+                status.innerText = 'Menyimpan pesanan...';
+                const customer = JSON.parse(localStorage.getItem('customerData')) || {};
+                const result = await checkout(product.id, pendingTransactionId, customer);
+                if (!result.success) throw new Error(result.error || 'Gagal membuat pesanan.');
+                currentOrder = result;
+                if (result.accessToken) {
+                    localStorage.setItem(`orderAccessToken:${result.transactionId}`, result.accessToken);
+                }
+                document.getElementById('mTrxID').innerText = result.transactionId;
+                document.getElementById('mPrice').innerText = `Rp ${Number(result.total).toLocaleString('id-ID')}`;
+                document.getElementById('trackOrderLink').href = `order-status.html?id=${encodeURIComponent(result.transactionId)}`;
+            }
+
+            status.innerText = 'Mengunggah bukti pembayaran...';
+            await uploadProofForOrder(currentOrder, file);
+            currentOrder.paymentProofUploaded = true;
+            status.innerText = 'Bukti terunggah. Mengarahkan ke WhatsApp admin...';
+            confirmBtn.style.display = 'flex';
+            confirmBtn.disabled = false;
+
+            const waUrl = buildWhatsappUrl(currentOrder, product);
+            if (waWindow) waWindow.location.href = waUrl;
+            else window.open(waUrl, '_blank');
+        } catch (error) {
+            closeWaWindow();
+            input.value = '';
+            pendingProofFile = null;
+            if (!currentOrder) {
+                pendingTransactionId = generatePendingTransactionId();
+                document.getElementById('mTrxID').innerText = pendingTransactionId;
+            }
+            status.innerText = error.message;
+            showToast(error.message, true);
+        } finally {
+            input.disabled = false;
+        }
+    }
+
+    window.openWhatsappForCurrentOrder = function() {
+        if (!currentOrder || !selectedProduct || !currentOrder.paymentProofUploaded) {
+            showToast('Unggah bukti pembayaran terlebih dahulu.', true);
             return;
         }
-        const input = document.getElementById('paymentProofFile');
-        const confirmBtn = document.getElementById('confirmWAButton');
-        const status = document.getElementById('uploadProofStatus');
-        if (!input.files[0]) return showToast('Pilih gambar bukti pembayaran terlebih dahulu.', true);
-        confirmBtn.disabled = true;
-        status.innerText = 'Mengunggah bukti...';
-        try {
-            await uploadProofForOrder(currentOrder, input.files[0]);
-            currentOrder.paymentProofUploaded = true;
-            status.innerText = 'Bukti berhasil diunggah. Admin akan memeriksanya.';
-            confirmBtn.disabled = false;
-            showToast('Bukti pembayaran berhasil diunggah.');
-        } catch (error) {
-            status.innerText = error.message + ' Anda tetap dapat mengirim bukti melalui WhatsApp.';
-            showToast(error.message, true);
-        }
+        window.open(buildWhatsappUrl(currentOrder, selectedProduct), '_blank');
     };
 
     window.openExistingPayment = async function(transactionId) {
@@ -1712,13 +1755,17 @@
         }
         currentOrder = { ...result, accessToken };
         localStorage.setItem(`orderAccessToken:${transactionId}`, accessToken);
+        pendingTransactionId = transactionId;
         document.getElementById('mTitle').innerText = selectedProduct.name;
         document.getElementById('mPrice').innerText = `Rp ${Number(result.total).toLocaleString('id-ID')}`;
         document.getElementById('mTrxID').innerText = transactionId;
         renderQris(null, Number(result.total));
         document.getElementById('paymentProofFile').value = '';
+        document.getElementById('paymentProofFile').disabled = false;
         document.getElementById('uploadProofStatus').innerText = result.paymentProofUploaded ? 'Bukti sudah diterima dan menunggu pemeriksaan admin.' : '';
-        document.getElementById('confirmWAButton').disabled = !result.paymentProofUploaded;
+        const confirmBtn = document.getElementById('confirmWAButton');
+        confirmBtn.disabled = !result.paymentProofUploaded;
+        confirmBtn.style.display = result.paymentProofUploaded ? 'flex' : 'none';
         document.getElementById('trackOrderLink').href = `order-status.html?id=${encodeURIComponent(transactionId)}`;
         document.getElementById('payModal').classList.add('active');
     };
@@ -1752,7 +1799,7 @@
         showToast('Screenshot QRIS dan bayar via bank/ewallet.');
     };
 
-    // ===== CONFIRM WA =====
+    // ===== WHATSAPP KONFIRMASI =====
     function buildWhatsappUrl(order, product) {
         const trx = order.transactionId;
         const total = Number(order.total).toLocaleString('id-ID');
@@ -1762,95 +1809,6 @@
         const msg = `*KONFIRMASI PEMBAYARAN*\n------------------------\n\n*LekszyStore*\nPremium Digital Store\n\n📦 *Produk*: ${product.name}\n💰 *Total*: Rp ${total}\n🧾 *ID Transaksi*: \`${trx}\`\n\n📅 *Tanggal*: ${tanggal}\n🕐 *Jam*: ${jam} WIB\n\n✅ *Bukti pembayaran telah diunggah melalui website.*\nMohon dicek dan diproses. Terima kasih.`;
         return `https://wa.me/6285810630431?text=${encodeURIComponent(msg)}`;
     }
-
-    // Pesanan + stok BARU disimpan di sini, bukan saat modal dibuka.
-    window.confirmWA = async function() {
-        if (!selectedProduct) {
-            showToast('Pesanan belum siap. Silakan coba lagi.', true);
-            return;
-        }
-        const input = document.getElementById('paymentProofFile');
-        const confirmBtn = document.getElementById('confirmWAButton');
-        const status = document.getElementById('uploadProofStatus');
-        const file = pendingProofFile || input.files[0] || null;
-        const product = selectedProduct;
-
-        // Buka tab WhatsApp lebih dulu agar tidak diblokir popup blocker.
-        const waWindow = window.open('', '_blank');
-        const closeWaWindow = () => { if (waWindow && !waWindow.closed) waWindow.close(); };
-
-        // Pesanan yang sudah tersimpan sebelumnya (lanjutkan pembayaran).
-        if (currentOrder) {
-            if (!currentOrder.paymentProofUploaded) {
-                if (!file) {
-                    closeWaWindow();
-                    showToast('Pilih bukti pembayaran terlebih dahulu.', true);
-                    return;
-                }
-                confirmBtn.disabled = true;
-                status.innerText = 'Mengunggah bukti...';
-                try {
-                    await uploadProofForOrder(currentOrder, file);
-                    currentOrder.paymentProofUploaded = true;
-                } catch (error) {
-                    closeWaWindow();
-                    confirmBtn.disabled = false;
-                    status.innerText = error.message;
-                    showToast(error.message, true);
-                    return;
-                }
-            }
-            const waUrl = buildWhatsappUrl(currentOrder, product);
-            if (waWindow) waWindow.location.href = waUrl;
-            else window.open(waUrl, '_blank');
-            closeModal();
-            return;
-        }
-
-        if (!file) {
-            closeWaWindow();
-            showToast('Pilih bukti pembayaran terlebih dahulu.', true);
-            return;
-        }
-
-        confirmBtn.disabled = true;
-        status.innerText = 'Menyimpan pesanan...';
-        const customer = JSON.parse(localStorage.getItem('customerData')) || {};
-        const result = await checkout(product.id, null, customer);
-        if (!result.success) {
-            closeWaWindow();
-            confirmBtn.disabled = false;
-            status.innerText = '';
-            showToast(result.error || 'Gagal membuat pesanan.', true);
-            await loadProducts();
-            return;
-        }
-
-        currentOrder = result;
-        if (result.accessToken) {
-            localStorage.setItem(`orderAccessToken:${result.transactionId}`, result.accessToken);
-        }
-        document.getElementById('mTrxID').innerText = result.transactionId;
-        document.getElementById('mPrice').innerText = `Rp ${Number(result.total).toLocaleString('id-ID')}`;
-        document.getElementById('trackOrderLink').href = `order-status.html?id=${encodeURIComponent(result.transactionId)}`;
-
-        status.innerText = 'Mengunggah bukti pembayaran...';
-        try {
-            await uploadProofForOrder(result, file);
-            currentOrder.paymentProofUploaded = true;
-        } catch (error) {
-            closeWaWindow();
-            confirmBtn.disabled = false;
-            status.innerText = `Pesanan tersimpan, tetapi bukti gagal diunggah: ${error.message} Silakan tekan tombol lagi atau kirim bukti via WhatsApp.`;
-            showToast('Pesanan tersimpan, bukti gagal diunggah.', true);
-            return;
-        }
-
-        const waUrl = buildWhatsappUrl(currentOrder, product);
-        if (waWindow) waWindow.location.href = waUrl;
-        else window.open(waUrl, '_blank');
-        closeModal();
-    };
 
     // ===== FILTER & SEARCH =====
     let hotOnly = false;
