@@ -1390,6 +1390,7 @@
     let activeCheckoutRequest = 0;
     let isPopupShowing = false;
     let lastSeenAnnouncementId = localStorage.getItem('lastSeenAnnouncementId') || '';
+    let announcementSlideInterval = 6000;
     let lastSeenTimestamp = parseInt(localStorage.getItem('lastSeenTimestamp')) || 0;
 
     function showToast(msg, isError = false) {
@@ -1430,7 +1431,15 @@
     // ===== RENDER PENGUMUMAN (POPUP) =====
     async function fetchAnnouncements() {
         try {
-            const res = await fetch('/api/announcements?_=' + Date.now(), { cache: 'no-store' });
+            const [res, settingsRes] = await Promise.all([
+                fetch('/api/announcements?_=' + Date.now(), { cache: 'no-store' }),
+                fetch('/api/announcement-settings?_=' + Date.now(), { cache: 'no-store' }).catch(() => null)
+            ]);
+            if (settingsRes && settingsRes.ok) {
+                const settings = await settingsRes.json();
+                const seconds = Number(settings?.slideIntervalSeconds);
+                if (seconds >= 2 && seconds <= 60) announcementSlideInterval = seconds * 1000;
+            }
             if (!res.ok) throw new Error('Gagal mengambil pengumuman');
             const data = await res.json();
             const announcements = Array.isArray(data) ? data : (data ? [data] : []);
@@ -2111,7 +2120,7 @@
                     autoTimer = setInterval(() => {
                         if (!modal.classList.contains('active')) return stopAuto();
                         goTo(current + 1);
-                    }, 6000);
+                    }, announcementSlideInterval);
                 };
 
                 fitHeight();

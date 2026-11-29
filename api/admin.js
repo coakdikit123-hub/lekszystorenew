@@ -585,6 +585,29 @@ export default async function handler(req, res) {
         // ================================================================
         // 5. PENGUMUMAN (ANNOUNCEMENTS) - FITUR BARU
         // ================================================================
+        // Durasi auto-scroll slide pengumuman di beranda.
+        if (action === 'getAnnouncementSettings') {
+            const settings = await db.collection('settings').findOne({ _id: 'announcements' });
+            const seconds = Number(settings?.slideIntervalSeconds);
+            return res.status(200).json({
+                slideIntervalSeconds: Number.isFinite(seconds) && seconds >= 2 && seconds <= 60 ? seconds : 6
+            });
+        }
+
+        if (action === 'saveAnnouncementSettings') {
+            const seconds = Math.round(Number(req.body.slideIntervalSeconds));
+            if (!Number.isFinite(seconds) || seconds < 2 || seconds > 60) {
+                return res.status(400).json({ error: 'Durasi slide harus 2 sampai 60 detik' });
+            }
+            await db.collection('settings').updateOne(
+                { _id: 'announcements' },
+                { $set: { slideIntervalSeconds: seconds, updatedAt: new Date().toISOString() } },
+                { upsert: true }
+            );
+            await auditAction(db, req, 'save_announcement_settings', { target: `${seconds}s` });
+            return res.status(200).json({ success: true, slideIntervalSeconds: seconds });
+        }
+
         if (action === 'getAnnouncements') {
             const announcements = await db.collection('announcements')
                 .find({})
@@ -593,8 +616,7 @@ export default async function handler(req, res) {
             return res.status(200).json(announcements);
         }
 
-        if (action === 'addAnnouncement') {
-            const { title, content, isActive, image } = req.body;
+        if (action === 'addAnnouncement') {            const { title, content, isActive, image } = req.body;
             if (!title || !content) {
                 return res.status(400).json({ error: 'Judul dan konten wajib diisi' });
             }

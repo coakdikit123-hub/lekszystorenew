@@ -260,6 +260,15 @@ test('admin dapat mengubah urutan pengumuman', async () => {
     assert.deepEqual(list.body.slice(0, 2).map(a => a.title), ['Urut Dua', 'Urut Satu']);
 });
 
+test('admin dapat mengatur durasi slide pengumuman', async () => {
+    const saved = await request(admin, 'POST', { action: 'saveAnnouncementSettings', slideIntervalSeconds: 9 }, {}, true);
+    assert.equal(saved.statusCode, 200);
+    const read = await request(admin, 'POST', { action: 'getAnnouncementSettings' }, {}, true);
+    assert.equal(read.body.slideIntervalSeconds, 9);
+    const invalid = await request(admin, 'POST', { action: 'saveAnnouncementSettings', slideIntervalSeconds: 1 }, {}, true);
+    assert.equal(invalid.statusCode, 400);
+});
+
 test('testimoni hanya untuk pesanan selesai dan tampil setelah disetujui admin', async () => {
     const pending = await request(checkout, 'POST', {
         productId: 1, transactionId: '#LS-TEST-REV', customer
