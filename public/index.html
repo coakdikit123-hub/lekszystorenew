@@ -1853,6 +1853,69 @@
         return filtered;
     }
 
+    function buildCategoryFilterButton(key, label, icon, image) {
+        const btn = document.createElement('button');
+        btn.className = 'filter-btn flex-shrink-0 px-4 py-2 rounded-full text-xs font-medium text-muted bg-surface-low hover:bg-surface-high transition-all border border-outline-variant/10 inline-flex items-center gap-2';
+        btn.dataset.category = key;
+        if (key === 'all') {
+            btn.classList.add('active', 'font-bold', 'bg-primary', 'text-on-primary', 'shadow-[0_0_12px_rgba(210,187,255,0.3)]');
+            btn.classList.remove('font-medium', 'text-muted', 'bg-surface-low', 'border-outline-variant/10');
+        }
+        if (image) {
+            const img = document.createElement('img');
+            img.src = image;
+            img.alt = '';
+            img.loading = 'lazy';
+            img.className = 'w-7 h-7 rounded-md object-cover -ml-1';
+            btn.appendChild(img);
+        }
+        const span = document.createElement('span');
+        span.textContent = label;
+        btn.appendChild(span);
+        btn.addEventListener('click', () => filterProduct(key, btn));
+        return btn;
+    }
+
+    async function loadCategories() {
+        const container = document.getElementById('categoryFilters');
+        if (!container) return;
+        const activeBtn = document.querySelector('.filter-btn.active');
+        const activeKey = activeBtn ? activeBtn.dataset.category : 'all';
+        const fallback = [
+            ['all', 'Semua'], ['streaming', 'Streaming'], ['game', 'Game'], ['vpn', 'VPN'],
+            ['editing', 'Editing'], ['ai', 'AI'], ['aplikasi', 'Aplikasi'], ['suntiksosmed', 'Suntik Sosmed']
+        ];
+        try {
+            const res = await fetch('/api/categories?_=' + Date.now());
+            const data = await res.json();
+            const categories = Array.isArray(data) ? data : [];
+            if (categories.length === 0) throw new Error('Kategori kosong');
+            const items = [['all', 'Semua', '', '']];
+            categories.forEach(c => {
+                const name = String(c.name || '').trim().toLowerCase();
+                if (name) items.push([name, name.charAt(0).toUpperCase() + name.slice(1), c.icon || 'category', c.image || '']);
+            });
+            const map = new Map();
+            items.forEach(([k, l, i, im]) => { if (!map.has(k)) map.set(k, [k, l, i, im]); });
+            container.innerHTML = '';
+            map.forEach(([k, l, i, im]) => container.appendChild(buildCategoryFilterButton(k, l, i, im)));
+        } catch (err) {
+            console.error('Gagal memuat kategori:', err);
+            container.innerHTML = '';
+            fallback.forEach(([k, l]) => container.appendChild(buildCategoryFilterButton(k, l, k === 'all' ? '' : 'tag', '')));
+        }
+        const activeCls = ['active','font-bold','bg-primary','text-on-primary','shadow-[0_0_12px_rgba(210,187,255,0.3)]'];
+        const inactiveCls = ['font-medium','text-muted','bg-surface-low','border-outline-variant/10'];
+        const resolved = container.querySelector(`.filter-btn[data-category="${CSS.escape(activeKey)}"]`) ? activeKey : 'all';
+        container.querySelectorAll('.filter-btn').forEach(btn => {
+            const on = btn.dataset.category === resolved;
+            btn.classList.toggle('active', on);
+            activeCls.forEach(c => btn.classList.toggle(c, on));
+            inactiveCls.forEach(c => btn.classList.toggle(c, !on));
+        });
+        if (resolved !== 'all') renderProducts(getFilteredProducts());
+    }
+
     window.filterProduct = function(category, btn) {
         document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
@@ -2041,6 +2104,7 @@
                 allProducts = products;
                 renderProducts(allProducts);
                 await checkForUpdates();
+                await loadCategories();
             }
         } catch(e) {}
     }, 30000);
@@ -2048,6 +2112,7 @@
     // ===== INIT =====
     document.addEventListener('DOMContentLoaded', async () => {
         await loadProducts();
+        await loadCategories();
         await loadReviews();
         await fetchAnnouncements(); // <-- TAMBAHKAN UNTUK PENGUMUMAN
         setTimeout(() => checkForUpdates(), 1500);
