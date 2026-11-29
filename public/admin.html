@@ -549,6 +549,10 @@ DASHBOARD UTAMA
                 <i class="fas fa-bullhorn w-5 text-center"></i> Pengumuman
                 <span id="announcementBadge" class="ml-auto text-[10px] bg-[#222a3d] text-[#ccc3d8] px-2 py-0.5 rounded-full">0</span>
             </a>
+            <a href="#" data-view="reviews" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all">
+                <i class="fas fa-star w-5 text-center"></i> Testimoni
+                <span id="reviewBadge" class="ml-auto text-[10px] bg-[#ffb784]/20 text-[#ffb784] px-2 py-0.5 rounded-full">0</span>
+            </a>
             <a href="#" data-view="reports" class="nav-link flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all">
                 <i class="fas fa-file-alt w-5 text-center"></i> Laporan
                 <span class="ml-auto text-[10px] bg-[#4ade80]/10 text-[#4ade80] px-2 py-0.5 rounded-full">Bulanan</span>
@@ -996,6 +1000,57 @@ DASHBOARD UTAMA
                         <button id="announcementPrevPage" class="p-1.5 rounded-lg text-[#ccc3d8] hover:bg-[#222a3d] transition disabled:opacity-40 disabled:hover:bg-transparent" disabled><i class="fas fa-chevron-left"></i></button>
                         <div id="announcementPaginationNumbers" class="flex gap-1"></div>
                         <button id="announcementNextPage" class="p-1.5 rounded-lg text-[#ccc3d8] hover:bg-[#222a3d] transition disabled:opacity-40 disabled:hover:bg-transparent"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =============================================================
+        VIEW: TESTIMONI
+        ============================================================= -->
+        <div id="viewReviews" class="view">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h3 class="font-['Plus_Jakarta_Sans'] text-xl font-bold text-[#dae2fc]">Manajemen Testimoni</h3>
+                    <p class="text-sm text-[#ccc3d8]">Setujui atau tolak ulasan pembeli sebelum tampil di halaman utama.</p>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-2xl overflow-hidden">
+                <div class="p-4 border-b border-[#4a4455]/20 flex flex-wrap items-center gap-3 bg-[#131b2e]/40">
+                    <div class="flex items-center gap-2">
+                        <span id="reviewCountBadge" class="text-xs font-medium bg-[#222a3d] text-[#ccc3d8] px-3 py-1 rounded-lg">0 Testimoni</span>
+                        <span class="text-xs font-medium bg-[#4ade80]/10 text-[#4ade80] px-3 py-1 rounded-lg flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#4ade80] animate-pulse"></span> Moderasi
+                        </span>
+                    </div>
+                    <div class="ml-auto relative">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-[#ccc3d8] text-sm"></i>
+                        <input type="text" id="reviewSearch" placeholder="Cari testimoni..."
+                        class="w-48 md:w-64 bg-[#060e20] border border-[#4a4455]/30 rounded-xl py-1.5 pl-9 pr-3 text-sm text-[#dae2fc] placeholder-[#ccc3d8]/50 focus:outline-none focus:border-[#d2bbff] transition" />
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left min-w-[640px]">
+                        <thead class="text-[10px] uppercase tracking-[0.08em] text-[#ccc3d8] border-b border-[#4a4455]/20 bg-[#131b2e]/30">
+                            <tr>
+                                <th class="py-3 px-4 font-semibold">Pembeli / Produk</th>
+                                <th class="py-3 px-4 font-semibold">Rating &amp; Ulasan</th>
+                                <th class="py-3 px-4 font-semibold text-center">Status</th>
+                                <th class="py-3 px-4 font-semibold text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reviewTableBody" class="divide-y divide-[#4a4455]/15"></tbody>
+                    </table>
+                </div>
+
+                <div class="p-4 border-t border-[#4a4455]/20 flex items-center justify-between bg-[#131b2e]/20">
+                    <span class="text-xs text-[#ccc3d8] hidden sm:block">Menampilkan <span id="reviewShowFrom">1</span>-<span id="reviewShowTo">5</span> dari <span id="reviewTotalItems">0</span> testimoni</span>
+                    <div class="flex items-center gap-1 ml-auto sm:ml-0">
+                        <button id="reviewPrevPage" class="p-1.5 rounded-lg text-[#ccc3d8] hover:bg-[#222a3d] transition disabled:opacity-40 disabled:hover:bg-transparent" disabled><i class="fas fa-chevron-left"></i></button>
+                        <div id="reviewPaginationNumbers" class="flex gap-1"></div>
+                        <button id="reviewNextPage" class="p-1.5 rounded-lg text-[#ccc3d8] hover:bg-[#222a3d] transition disabled:opacity-40 disabled:hover:bg-transparent"><i class="fas fa-chevron-right"></i></button>
                     </div>
                 </div>
             </div>
@@ -1463,10 +1518,12 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
     let allDigitalAccounts = [];
     let allCategories = [];
     let allAnnouncements = []; // <-- STATE UNTUK PENGUMUMAN
+    let allReviews = [];
     let orderPage = 1,
         productPage = 1,
         categoryPage = 1,
-        announcementPage = 1; // <-- PAGINASI PENGUMUMAN
+        announcementPage = 1,
+        reviewPage = 1; // <-- PAGINASI PENGUMUMAN
     const perPage = 5;
     let currentFilter = 'all',
         orderSearch = '',
@@ -1791,6 +1848,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             orders: 'Pesanan',
             categories: 'Kategori',
             announcements: 'Pengumuman',
+            reviews: 'Testimoni',
             reports: 'Laporan',
             settings: 'Pengaturan'
         };
@@ -1805,6 +1863,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         if (view === 'orders') loadOrders();
         if (view === 'categories') loadCategories();
         if (view === 'announcements') loadAnnouncements();
+        if (view === 'reviews') loadReviews();
         if (view === 'reports') loadMonthlyReport();
         if (view === 'settings') loadSettings();
 
@@ -1864,12 +1923,14 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             authFetch(`${API_BASE}?action=transactions`).then(r => r.json()).catch(() => []),
             authFetch(`${API_BASE}?action=list`).then(r => r.json()).catch(() => []),
             authFetch(`${API_BASE}?action=categories`).then(r => r.json()).catch(() => []),
-            authFetch(`${API_BASE}?action=getAnnouncements`).then(r => r.json()).catch(() => []) // <-- TAMBAH
-        ]).then(([orders, products, categories, announcements]) => {
+            authFetch(`${API_BASE}?action=getAnnouncements`).then(r => r.json()).catch(() => []), // <-- TAMBAH
+            authFetch(`${API_BASE}?action=reviews`).then(r => r.json()).catch(() => [])
+        ]).then(([orders, products, categories, announcements, reviews]) => {
             allOrders = orders || [];
             allProducts = products || [];
             allCategories = categories || [];
             allAnnouncements = normalizeAnnouncements(announcements || []);
+            allReviews = Array.isArray(reviews) ? reviews : [];
             updateBadges();
             renderNotifications();
             updateCategoryDropdowns();
@@ -1881,6 +1942,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                 else if (id === 'orders') applyOrderFilters();
                 else if (id === 'categories') renderCategoryTable();
                 else if (id === 'announcements') renderAnnouncementTable();
+                else if (id === 'reviews') renderReviewTable();
                 else if (id === 'reports') loadMonthlyReport();
             }
             updateConnectionStatus(true);
@@ -1895,12 +1957,14 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             authFetch(`${API_BASE}?action=transactions`).then(r => r.json()),
             authFetch(`${API_BASE}?action=list`).then(r => r.json()),
             authFetch(`${API_BASE}?action=categories`).then(r => r.json()).catch(() => []),
-            authFetch(`${API_BASE}?action=getAnnouncements`).then(r => r.json()).catch(() => [])
-        ]).then(([orders, products, categories, announcements]) => {
+            authFetch(`${API_BASE}?action=getAnnouncements`).then(r => r.json()).catch(() => []),
+            authFetch(`${API_BASE}?action=reviews`).then(r => r.json()).catch(() => [])
+        ]).then(([orders, products, categories, announcements, reviews]) => {
             allOrders = orders || [];
             allProducts = products || [];
             allCategories = categories || [];
             allAnnouncements = normalizeAnnouncements(announcements || []);
+            allReviews = Array.isArray(reviews) ? reviews : [];
             updateBadges();
             updateCategoryDropdowns();
             navigateTo('dashboard');
@@ -1919,6 +1983,8 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         document.getElementById('categoryBadge').innerText = allCategories.length;
         const activeAnnouncements = allAnnouncements.filter(a => a.isActive);
         document.getElementById('announcementBadge').innerText = activeAnnouncements.length;
+        const pendingReviews = document.getElementById('reviewBadge');
+        if (pendingReviews) pendingReviews.innerText = (allReviews || []).filter(r => r.status === 'pending').length;
     }
 
     function updateCategoryDropdowns() {
@@ -3275,6 +3341,146 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
 
     document.getElementById('announcementSearch').addEventListener('input', function() { announcementPage = 1;
         renderAnnouncementTable(); });
+
+    // ================================================================
+    // ===== FITUR TESTIMONI (REVIEWS) =====
+    // ================================================================
+    function loadReviews() {
+        authFetch(`${API_BASE}?action=reviews`)
+            .then(res => res.json())
+            .then(data => {
+                allReviews = Array.isArray(data) ? data : [];
+                document.getElementById('reviewBadge').innerText = allReviews.filter(r => r.status === 'pending').length;
+                document.getElementById('reviewCountBadge').innerText = allReviews.length + ' Testimoni';
+                document.getElementById('reviewTotalItems').innerText = allReviews.length;
+                renderReviewTable();
+            })
+            .catch(err => showToast('Gagal load testimoni: ' + err.message, 'error'));
+    }
+
+    function renderReviewTable() {
+        const search = (document.getElementById('reviewSearch')?.value || '').toLowerCase();
+        const filtered = allReviews.filter(r =>
+            (r.customerName || '').toLowerCase().includes(search) ||
+            (r.productName || '').toLowerCase().includes(search) ||
+            (r.message || '').toLowerCase().includes(search)
+        );
+
+        const total = filtered.length;
+        const pages = Math.ceil(total / perPage) || 1;
+        if (reviewPage > pages) reviewPage = pages;
+        const start = (reviewPage - 1) * perPage;
+        const end = Math.min(start + perPage, total);
+        const pageItems = filtered.slice(start, end);
+
+        document.getElementById('reviewShowFrom').innerText = total === 0 ? 0 : start + 1;
+        document.getElementById('reviewShowTo').innerText = end;
+        document.getElementById('reviewTotalItems').innerText = total;
+
+        const tbody = document.getElementById('reviewTableBody');
+        tbody.innerHTML = '';
+        if (pageItems.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center text-[#ccc3d8] py-8">Tidak ada testimoni</td></tr>';
+            return;
+        }
+
+        pageItems.forEach(r => {
+            const id = String(r._id);
+            const stars = Array.from({ length: 5 }).map((_, i) =>
+                `<i class="${i < Number(r.rating) ? 'fas' : 'far'} fa-star"></i>`).join('');
+            const statusClass = r.status === 'approved' ? 'badge-aktif' : r.status === 'rejected' ? 'badge-nonaktif' : 'badge-pending';
+            const statusText = r.status === 'approved' ? 'Tampil' : r.status === 'rejected' ? 'Ditolak' : 'Menunggu';
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-[#222a3d]/30 transition';
+            tr.innerHTML = `
+                <td class="py-3 px-4">
+                    <div class="font-semibold text-[#dae2fc]">${escapeHtml(r.customerName || 'Pembeli')}</div>
+                    <div class="text-[10px] text-[#ccc3d8]/70">${escapeHtml(r.productName || '-')}</div>
+                    <div class="text-[10px] text-[#ccc3d8]/50">${r.transactionId ? escapeHtml(r.transactionId) : ''}</div>
+                </td>
+                <td class="py-3 px-4">
+                    <div class="text-[#fbbf24] text-xs mb-1">${stars}</div>
+                    <div class="text-sm text-[#ccc3d8] max-w-xs">${escapeHtml(r.message || '')}</div>
+                    <div class="text-[10px] text-[#ccc3d8]/50 mt-1">${r.createdAt ? new Date(r.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}</div>
+                </td>
+                <td class="py-3 px-4 text-center"><span class="text-xs font-medium px-3 py-1 rounded-full ${statusClass}">${statusText}</span></td>
+                <td class="py-3 px-4 text-right">
+                    <div class="flex items-center justify-end gap-1.5">
+                        <button onclick="updateReviewStatus('${id}', 'approved')" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#4ade80] transition" data-tooltip="Setujui"><i class="fas fa-check"></i></button>
+                        <button onclick="updateReviewStatus('${id}', 'rejected')" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#ffb784] transition" data-tooltip="Tolak"><i class="fas fa-ban"></i></button>
+                        <button onclick="deleteReview('${id}')" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#ffb4ab] transition" data-tooltip="Hapus"><i class="fas fa-trash"></i></button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        renderReviewPagination(pages);
+    }
+
+    function renderReviewPagination(pages) {
+        const container = document.getElementById('reviewPaginationNumbers');
+        container.innerHTML = '';
+        for (let i = 1; i <= Math.min(pages, 5); i++) {
+            const btn = document.createElement('button');
+            btn.innerText = i;
+            btn.className = `w-8 h-8 rounded-lg text-sm font-medium transition ${i === reviewPage ? 'bg-[#d2bbff]/10 text-[#d2bbff] border border-[#d2bbff]/30' : 'text-[#ccc3d8] hover:bg-[#222a3d]'}`;
+            btn.onclick = () => { reviewPage = i; renderReviewTable(); };
+            container.appendChild(btn);
+        }
+        if (pages > 5) {
+            const dots = document.createElement('span');
+            dots.className = 'text-[#ccc3d8] px-1';
+            dots.innerText = '...';
+            container.appendChild(dots);
+            const last = document.createElement('button');
+            last.innerText = pages;
+            last.className = `w-8 h-8 rounded-lg text-sm font-medium transition ${pages === reviewPage ? 'bg-[#d2bbff]/10 text-[#d2bbff] border border-[#d2bbff]/30' : 'text-[#ccc3d8] hover:bg-[#222a3d]'}`;
+            last.onclick = () => { reviewPage = pages; renderReviewTable(); };
+            container.appendChild(last);
+        }
+        document.getElementById('reviewPrevPage').disabled = reviewPage <= 1;
+        document.getElementById('reviewPrevPage').onclick = () => { if (reviewPage > 1) { reviewPage--; renderReviewTable(); } };
+        document.getElementById('reviewNextPage').disabled = reviewPage >= pages;
+        document.getElementById('reviewNextPage').onclick = () => { if (reviewPage < pages) { reviewPage++; renderReviewTable(); } };
+    }
+
+    document.getElementById('reviewSearch').addEventListener('input', function() { reviewPage = 1; renderReviewTable(); });
+
+    function updateReviewStatus(id, status) {
+        authFetch(API_BASE, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'updateReview', reviewId: id, status })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                showToast(status === 'approved' ? 'Testimoni disetujui dan tampil di beranda' : status === 'rejected' ? 'Testimoni ditolak' : 'Status testimoni diperbarui', 'success');
+                loadReviews();
+            } else {
+                showToast('Gagal update: ' + (data.error || 'Unknown error'), 'error');
+            }
+        })
+        .catch(err => showToast('Gagal update testimoni: ' + err.message, 'error'));
+    }
+
+    function deleteReview(id) {
+        if (!confirm('Hapus testimoni ini permanent?')) return;
+        authFetch(API_BASE, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'deleteReview', reviewId: id })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Testimoni dihapus', 'success');
+                loadReviews();
+            } else {
+                showToast('Gagal hapus: ' + (data.error || 'Unknown error'), 'error');
+            }
+        })
+        .catch(err => showToast('Gagal hapus testimoni: ' + err.message, 'error'));
+    }
 
     function openAnnouncementModal(id = null) {
         const modal = document.getElementById('announcementModal');

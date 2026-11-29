@@ -1119,6 +1119,21 @@
         </div>
     </section>
 
+    <!-- ===== TESTIMONI ===== -->
+    <section class="px-4 max-w-container-max mx-auto pb-6">
+        <div class="flex items-center justify-between mb-4 gap-3">
+            <div>
+                <h2 class="font-display-hero text-xl text-white">Testimoni Pembeli</h2>
+                <p class="text-on-surface-variant text-[10px]">Ulasan asli dari pesanan yang sudah selesai</p>
+            </div>
+            <div id="reviewSummary" class="hidden flex-shrink-0 text-right">
+                <div class="font-display-hero text-lg text-white"><span id="reviewAverage">0</span> <i class="fas fa-star text-[#fbbf24] text-sm"></i></div>
+                <div class="text-[10px] text-on-surface-variant"><span id="reviewTotal">0</span> ulasan</div>
+            </div>
+        </div>
+        <div id="reviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
 </main>
 
 <!-- ===== FOOTER ===== -->
@@ -2032,6 +2047,7 @@
     // ===== INIT =====
     document.addEventListener('DOMContentLoaded', async () => {
         await loadProducts();
+        await loadReviews();
         await fetchAnnouncements(); // <-- TAMBAHKAN UNTUK PENGUMUMAN
         setTimeout(() => checkForUpdates(), 1500);
         if (customerData.name) {
@@ -2059,6 +2075,41 @@
             showToast('Gagal memuat produk. Refresh halaman.', true);
             document.getElementById('productGrid').innerHTML = `<div class="empty-state"><i class="fas fa-box-open"></i><h3>Gagal memuat produk</h3><p>Terjadi kesalahan saat mengambil data. Silakan refresh halaman.</p><button onclick="loadProducts()"><i class="fas fa-sync-alt"></i> Refresh</button></div>`;
         }
+    }
+
+    async function loadReviews() {
+        try {
+            const res = await fetch('/api/reviews?_=' + Date.now());
+            if (!res.ok) return;
+            const data = await res.json();
+            const grid = document.getElementById('reviewGrid');
+            if (!data.reviews || data.reviews.length === 0) {
+                grid.innerHTML = '<div class="col-span-full glass-card p-6 rounded-xl text-center text-xs text-muted-foreground">Belum ada testimoni. Jadilah yang pertama memberikan ulasan setelah pesanan selesai!</div>';
+                return;
+            }
+            if (data.average > 0) {
+                document.getElementById('reviewAverage').innerText = data.average;
+                document.getElementById('reviewTotal').innerText = data.total;
+                document.getElementById('reviewSummary').classList.remove('hidden');
+            }
+            grid.innerHTML = data.reviews.map(r => `
+                <div class="glass-card p-4 rounded-xl flex flex-col justify-between border-white/10 gap-3">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-bold text-sm text-white">${escapeHtml(r.customerName)}</span>
+                            <div class="flex gap-0.5 text-xs text-[#fbbf24]">
+                                ${Array.from({length: 5}).map((_, i) => `<i class="${i < r.rating ? 'fas' : 'far'} fa-star"></i>`).join('')}
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-primary/80 font-semibold mb-2">${escapeHtml(r.productName)}</p>
+                        <p class="text-xs text-on-surface-variant line-clamp-3">${escapeHtml(r.message)}</p>
+                    </div>
+                    <div class="text-[9px] text-muted-foreground border-t border-white/5 pt-2">
+                        ${new Date(r.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </div>
+                </div>
+            `).join('');
+        } catch(e) { console.error('Reviews load error:', e); }
     }
 </script>
 </body>

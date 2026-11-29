@@ -24,7 +24,11 @@ export default async function handler(req, res) {
     if (!order || !orderAccessMatches(order, accessToken)) {
       return res.status(404).json({ error: 'Pesanan tidak ditemukan. Periksa kembali ID transaksi, WhatsApp, dan gunakan browser yang dipakai saat memesan.' });
     }
-    return res.status(200).json({ order: publicOrder(order) });
+    const review = await db.collection('reviews').findOne(
+      { transactionId: order.transactionId },
+      { projection: { _id: 1 } }
+    );
+    return res.status(200).json({ order: { ...publicOrder(order), hasReview: Boolean(review) } });
   } catch (error) {
     console.error('Order status error:', error);
     return res.status(500).json({ error: 'Gagal memeriksa pesanan. Silakan coba lagi.' });

@@ -675,6 +675,49 @@ export default async function handler(req, res) {
         }
 
         // ================================================================
+        // 5C. TESTIMONI (REVIEWS)
+        // ================================================================
+        if (action === 'reviews') {
+            const reviews = await db.collection('reviews')
+                .find({})
+                .sort({ createdAt: -1 })
+                .limit(300)
+                .toArray();
+            return res.status(200).json(reviews);
+        }
+
+        if (action === 'updateReview') {
+            const { reviewId, status } = req.body;
+            const allowedStatuses = ['approved', 'rejected', 'pending'];
+            if (!reviewId || !allowedStatuses.includes(status)) {
+                return res.status(400).json({ error: 'ID testimoni atau status tidak valid' });
+            }
+            const objectId = toObjectId(reviewId);
+            if (!objectId) return res.status(400).json({ error: 'ID testimoni tidak valid' });
+            const result = await db.collection('reviews').updateOne(
+                { _id: objectId },
+                { $set: { status, updatedAt: new Date() } }
+            );
+            if (result.matchedCount === 0) {
+                return res.status(404).json({ error: 'Testimoni tidak ditemukan' });
+            }
+            await auditAction(db, req, 'update_review', { target: reviewId, detail: { status } });
+            return res.status(200).json({ success: true, status });
+        }
+
+        if (action === 'deleteReview') {
+            const { reviewId } = req.body;
+            const objectId = toObjectId(reviewId);
+            if (!objectId) return res.status(400).json({ error: 'ID testimoni tidak valid' });
+            const result = await db.collection('reviews').deleteOne({ _id: objectId });
+            if (result.deletedCount === 0) {
+                return res.status(404).json({ error: 'Testimoni tidak ditemukan' });
+            }
+            await auditAction(db, req, 'delete_review', { target: reviewId });
+            return res.status(200).json({ success: true });
+        }
+
+        // ================================================================
         // 6. ACTION TIDAK DIKENAL
         // ================================================================
         return res.status(400).json({ error: `Action "${action}" tidak dikenali` });

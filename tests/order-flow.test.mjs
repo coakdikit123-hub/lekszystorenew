@@ -10,6 +10,7 @@ import paymentProof from '../api/payment-proof.js';
 import orderStatus from '../api/order-status.js';
 import publicProducts from '../api/products.js';
 import admin from '../api/admin.js';
+import reviews from '../api/reviews.js';
 import { allocateProductId, publicProduct } from '../lib/products.js';
 import { normalizeWhatsapp, releaseOrderReservation } from '../lib/orders.js';
 
@@ -205,4 +206,59 @@ test('akun digital dengan productId lama (string) tetap muncul saat dikirim', as
     assert.equal(list.statusCode, 200);
     assert.equal(list.body.length, 1);
     assert.equal(list.body[0].credentials, 'lama|pass');
+});
+
+test('testimoni hanya untuk pesanan selesai dan tampil setelah disetujui admin', async () => {
+    const pending = await request(checkout, 'POST', {
+        productId: 1, transactionId: '#LS-TEST-REV', customer
+    });
+    assert.equal(pending.statusCode, 201);
+
+    const early = await request(reviews, 'POST', {
+        transactionId: '#LS-TEST-REV', phone: customer.phone, accessToken: pending.body.accessToken,
+        rating: 5, message: 'Pesanan belum selesai.'
+    });
+    assert.equal(early.statusCode, 400);
+
+    const completedId = '#LS-TEST-002';
+    const accessToken = orderTokens.get(completedId);
+    assert.ok(accessToken);
+
+    const submitted = await request(reviews, 'POST', {
+        transactionId: completedId, phone: customer.phone, accessToken,
+        rating: 5, message: 'Pelayanan cepat dan akun aman.'
+    });
+    assert.equal(submitted.statusCode, 201);
+
+    const duplicate = await request(reviews, 'POST', {
+        transactionId: completedId, phone: customer.phone, accessToken,
+        rating: 4, message: 'Kirim dua kali.'
+    });
+    assert.equal(duplicate.statusCode, 409);
+
+    const beforeApprove = await request(reviews, 'GET');
+    assert.equal(beforeApprove.body.total, 0);
+
+    const pendingList = await request(admin, 'POST', { action: 'reviews' }, {}, true);
+    assert.equal(pendingList.statusCode, 200);
+    const review = pendingList.body.find(item => item.transactionId === completedId);
+    assert.ok(review);
+    assert.equal(review.status, 'pending');
+
+    const approved = await request(admin, 'POST', {
+        action: 'updateReview', reviewId: String(review._id), status: 'approved'
+    }, {}, true);
+    assert.equal(approved.statusCode, 200);
+
+    const publicList = await request(reviews, 'GET');
+    assert.equal(publicList.body.total, 1);
+    assert.equal(publicList.body.average, 5);
+    assert.equal(publicList.body.reviews[0].customerName, 'Pembeli U.');
+    assert.equal(publicList.body.reviews[0].message, 'Pelayanan cepat dan akun aman.');
+    assert.equal(JSON.stringify(publicList.body).includes(customer.phone), false);
+
+    const status = await request(orderStatus, 'POST', {
+        transactionId: completedId, phone: customer.phone, accessToken
+    });
+    assert.equal(status.body.order.hasReview, true);
 });

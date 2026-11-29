@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>tailwind.config = { darkMode: 'class', theme: { extend: { colors: { primary: '#d2bbff', surface: '#060e20' } } } };</script>
+    <style>#ratingStars .star.on{color:#fbbf24;} #ratingStars .star{cursor:pointer;background:none;border:0;padding:0;line-height:1;}</style>
 </head>
 <body class="bg-surface text-[#dae2fc] min-h-screen font-['Plus_Jakarta_Sans']">
     <nav class="h-16 border-b border-white/5 bg-[#060e20]/90 backdrop-blur-xl sticky top-0 z-10">
@@ -53,6 +54,22 @@
             <div id="resultDelivery" class="rounded-xl bg-primary/5 border border-primary/15 p-4 text-sm mt-3"></div>
             <div id="resultNote" class="hidden rounded-xl bg-[#ffb784]/10 border border-[#ffb784]/20 p-4 text-sm mt-3"></div>
             <button id="resumePayment" type="button" class="hidden mt-5 w-full py-3 rounded-xl bg-gradient-to-r from-[#7c3aed] to-[#732ee4] text-white text-sm font-bold"><i class="fas fa-qrcode mr-2"></i> Bayar / Unggah Bukti</button>
+            <form id="reviewForm" class="hidden mt-4 rounded-xl bg-[#060e20] border border-[#4a4455]/20 p-4 space-y-3">
+                <div>
+                    <p class="font-bold text-sm">Beri testimoni</p>
+                    <p class="text-xs text-[#ccc3d8] mt-1">Bantu pembeli lain dengan pengalaman Anda. Testimoni tampil setelah disetujui admin.</p>
+                </div>
+                <div id="ratingStars" class="flex gap-1 text-2xl text-[#4a4455]">
+                    <button type="button" class="star" data-value="1" aria-label="1 bintang"><i class="fas fa-star"></i></button>
+                    <button type="button" class="star" data-value="2" aria-label="2 bintang"><i class="fas fa-star"></i></button>
+                    <button type="button" class="star" data-value="3" aria-label="3 bintang"><i class="fas fa-star"></i></button>
+                    <button type="button" class="star" data-value="4" aria-label="4 bintang"><i class="fas fa-star"></i></button>
+                    <button type="button" class="star" data-value="5" aria-label="5 bintang"><i class="fas fa-star"></i></button>
+                </div>
+                <textarea id="reviewMessage" rows="3" maxlength="500" required placeholder="Tulis pengalaman Anda memakai produk ini..." class="w-full rounded-xl bg-[#0b1326] border border-[#4a4455]/30 px-4 py-3 text-sm focus:border-primary focus:ring-0"></textarea>
+                <button type="submit" class="w-full rounded-xl bg-primary/15 border border-primary/30 text-primary py-2.5 text-sm font-bold"><i class="fas fa-paper-plane mr-2"></i> Kirim Testimoni</button>
+                <p id="reviewStatus" class="text-xs"></p>
+            </form>
             <a id="contactAdmin" href="https://wa.me/6285810630431" target="_blank" rel="noopener" class="mt-5 flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-[#25d366]/10 border border-[#25d366]/30 text-[#4ade80] text-sm font-bold"><i class="fab fa-whatsapp text-lg"></i> Hubungi Admin via WhatsApp</a>
         </section>
         <p class="text-center text-xs text-[#ccc3d8] mt-6">Demi keamanan, detail akun dan gambar bukti pembayaran tidak ditampilkan di halaman ini.</p>
@@ -66,6 +83,55 @@
 
 
         function text(id, value) { document.getElementById(id).textContent = value; }
+
+        // ===== TESTIMONI =====
+        const reviewForm = document.getElementById('reviewForm');
+        const reviewStatus = document.getElementById('reviewStatus');
+        const stars = Array.from(document.querySelectorAll('#ratingStars .star'));
+        let reviewRating = 0;
+
+        function paintStars() {
+            stars.forEach(star => star.classList.toggle('on', Number(star.dataset.value) <= reviewRating));
+        }
+        stars.forEach(star => star.addEventListener('click', () => {
+            reviewRating = Number(star.dataset.value);
+            paintStars();
+        }));
+
+        function setReviewStatus(message, ok) {
+            reviewStatus.textContent = message || '';
+            reviewStatus.className = `text-xs ${ok ? 'text-[#4ade80]' : 'text-[#ffb4ab]'}`;
+        }
+
+        function setupReviewForm(order, transactionId, phone, accessToken) {
+            reviewStatus.textContent = '';
+            const eligible = ['completed', 'paid'].includes(order.status) && !order.hasReview;
+            reviewForm.classList.toggle('hidden', !eligible);
+            if (!eligible) return;
+            reviewForm.onsubmit = async event => {
+                event.preventDefault();
+                if (!reviewRating) return setReviewStatus('Pilih rating dulu.', false);
+                const button = reviewForm.querySelector('button[type="submit"]');
+                button.disabled = true;
+                try {
+                    const response = await fetch('/api/reviews', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ transactionId, phone, accessToken, rating: reviewRating, message: document.getElementById('reviewMessage').value })
+                    });
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.error || 'Gagal mengirim testimoni.');
+                    reviewForm.reset();
+                    reviewRating = 0;
+                    paintStars();
+                    setReviewStatus(data.message, true);
+                    button.disabled = true;
+                } catch (error) {
+                    setReviewStatus(error.message, false);
+                    button.disabled = false;
+                }
+            };
+        }
+
         form.addEventListener('submit', async event => {
             event.preventDefault();
             const button = document.getElementById('checkButton');
@@ -105,6 +171,7 @@
                     location.href = `index.html?productId=${encodeURIComponent(order.productId)}&orderId=${encodeURIComponent(order.transactionId)}#lanjutkan-pembayaran`;
                 };
                 resultElement.classList.remove('hidden');
+                setupReviewForm(order, transactionId, phone, accessToken);
                 resultElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
             } catch (error) {
                 errorElement.textContent = error.message;
