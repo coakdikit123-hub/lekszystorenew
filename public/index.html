@@ -1444,7 +1444,7 @@
 
             card.innerHTML = `
                 <div class="relative aspect-square overflow-hidden">
-                    <img src="${p.image || '/gambar/placeholder.png'}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.src='/gambar/placeholder.png'">
+                    <img src="${productImage(p)}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.src='/gambar/placeholder.png'">
                     <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black/70"></div>
                     <div class="absolute inset-0 p-3 flex flex-col justify-between">
                         <div class="flex justify-between items-start">
@@ -1877,7 +1877,7 @@
     }
 
     async function loadCategories() {
-        const container = document.getElementById('categoryFilters');
+        const container = document.querySelector('.filter-container');
         if (!container) return;
         const activeBtn = document.querySelector('.filter-btn.active');
         const activeKey = activeBtn ? activeBtn.dataset.category : 'all';
@@ -1890,6 +1890,7 @@
             const data = await res.json();
             const categories = Array.isArray(data) ? data : [];
             if (categories.length === 0) throw new Error('Kategori kosong');
+            categoryImageMap = new Map(categories.filter(c => c.image).map(c => [String(c.name || '').trim().toLowerCase(), c.image]));
             const items = [['all', 'Semua', '', '']];
             categories.forEach(c => {
                 const name = String(c.name || '').trim().toLowerCase();
@@ -1913,7 +1914,18 @@
             activeCls.forEach(c => btn.classList.toggle(c, on));
             inactiveCls.forEach(c => btn.classList.toggle(c, !on));
         });
-        if (resolved !== 'all') renderProducts(getFilteredProducts());
+        if (allProducts.length) renderProducts(getFilteredProducts());
+    }
+
+    let categoryImageMap = new Map();
+
+    // Foto kategori dipakai untuk produk yang masih memakai gambar bawaan /gambar/<kategori>.png
+    function productImage(p) {
+        const fallback = '/gambar/placeholder.png';
+        const own = p.image || '';
+        const categoryImage = categoryImageMap.get(p.category);
+        if (categoryImage && (!own || own.startsWith(`/gambar/${p.category}.`))) return categoryImage;
+        return own || fallback;
     }
 
     window.filterProduct = function(category, btn) {
@@ -2041,7 +2053,7 @@
                 const item = document.createElement('div');
                 item.className = 'product-card-popup';
                 item.innerHTML = `
-                    <img src="${p.image || '/gambar/placeholder.png'}" class="product-img" onerror="this.src='/gambar/placeholder.png'" alt="${escapeHtml(p.name)}">
+                    <img src="${productImage(p)}" class="product-img" onerror="this.src='/gambar/placeholder.png'" alt="${escapeHtml(p.name)}">
                     <div class="product-info">
                         <div>
                             <h3>${escapeHtml(p.name)}</h3>
