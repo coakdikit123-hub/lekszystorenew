@@ -208,6 +208,22 @@ test('akun digital dengan productId lama (string) tetap muncul saat dikirim', as
     assert.equal(list.body[0].credentials, 'lama|pass');
 });
 
+test('kategori menyimpan gambar unggahan lokal dan menolak format tidak valid', async () => {
+    const image = `data:image/png;base64,${Buffer.from('kategori-uji').toString('base64')}`;
+    const added = await request(admin, 'POST', {
+        action: 'addCategory', category: { name: 'kategori-uji', icon: 'category', image }
+    }, {}, true);
+    assert.equal(added.statusCode, 200);
+    const stored = await db.collection('categories').findOne({ name: 'kategori-uji' });
+    assert.equal(stored.image, image);
+
+    const invalid = await request(admin, 'POST', {
+        action: 'editCategory', category: { oldName: 'kategori-uji', name: 'kategori-uji', image: 'javascript:alert(1)' }
+    }, {}, true);
+    assert.equal(invalid.statusCode, 200);
+    assert.equal((await db.collection('categories').findOne({ name: 'kategori-uji' })).image, '');
+});
+
 test('testimoni hanya untuk pesanan selesai dan tampil setelah disetujui admin', async () => {
     const pending = await request(checkout, 'POST', {
         productId: 1, transactionId: '#LS-TEST-REV', customer
@@ -224,8 +240,16 @@ test('testimoni hanya untuk pesanan selesai dan tampil setelah disetujui admin',
     const accessToken = orderTokens.get(completedId);
     assert.ok(accessToken);
 
+    const wrongToken = await request(reviews, 'POST', {
+        transactionId: completedId, phone: customer.phone, accessToken: 'token-salah',
+        rating: 5, message: 'Token salah.'
+    });
+    assert.equal(wrongToken.statusCode, 404);
+
+    // Tanpa token browser (mis. dibuka dari perangkat lain) tetap bisa,
+    // selama ID transaksi dan WhatsApp cocok serta pesanan sudah selesai.
     const submitted = await request(reviews, 'POST', {
-        transactionId: completedId, phone: customer.phone, accessToken,
+        transactionId: completedId.replace('#', ''), phone: customer.phone,
         rating: 5, message: 'Pelayanan cepat dan akun aman.'
     });
     assert.equal(submitted.statusCode, 201);

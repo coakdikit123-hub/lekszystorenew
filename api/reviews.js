@@ -78,18 +78,21 @@ export default async function handler(req, res) {
     }
 
     const order = await db.collection('transactions').findOne({
-      transactionId,
+      transactionId: { $in: transactionId.startsWith('#') ? [transactionId, transactionId.slice(1)] : [transactionId, `#${transactionId}`] },
       'customer.phone': phone
     });
 
-    if (!order || !orderAccessMatches(order, accessToken)) {
-      return res.status(404).json({ error: 'Pesanan tidak ditemukan. Gunakan browser yang dipakai saat memesan.' });
+    if (!order) {
+      return res.status(404).json({ error: 'Pesanan tidak ditemukan. Periksa kembali ID transaksi dan nomor WhatsApp yang dipakai saat memesan.' });
+    }
+    if (accessToken && !orderAccessMatches(order, accessToken)) {
+      return res.status(404).json({ error: 'Akses pesanan tidak cocok. Kosongkan atau gunakan browser yang dipakai saat memesan.' });
     }
     if (!isCompleted(order)) {
       return res.status(400).json({ error: 'Testimoni dapat dikirim setelah pesanan selesai diproses admin.' });
     }
 
-    const existing = await reviews.findOne({ transactionId });
+    const existing = await reviews.findOne({ transactionId: order.transactionId });
     if (existing) {
       return res.status(409).json({ error: 'Testimoni untuk pesanan ini sudah pernah dikirim. Terima kasih!' });
     }
@@ -98,7 +101,7 @@ export default async function handler(req, res) {
     const now = new Date();
 
     await reviews.insertOne({
-      transactionId,
+      transactionId: order.transactionId,
       productId: order.productId,
       productName: String(order.productName || '').slice(0, 120),
       customerName,

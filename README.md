@@ -30,6 +30,10 @@ Buka `/order-status`, lalu masukkan ID transaksi dan nomor WhatsApp yang sama de
 
 Jika pesanan masih menunggu pembayaran, halaman status menampilkan tombol **Bayar / Unggah Bukti** untuk melanjutkan pembayaran tanpa membuat pesanan baru.
 
+## Testimoni otomatis
+
+Setelah pesanan berstatus `completed`, pembeli dapat mengirim testimoni melalui form **Beri Testimoni** di halaman cek pesanan (atau tautan footer). Testimoni diverifikasi berdasarkan ID transaksi + nomor WhatsApp, dan hanya bisa dikirim sekali per pesanan. Ulasan masuk sebagai `pending` dan baru tampil di beranda setelah disetujui melalui menu **Testimoni** di panel admin.
+
 ## Konfigurasi Vercel
 
 Environment variable:

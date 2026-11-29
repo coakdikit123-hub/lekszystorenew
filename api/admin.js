@@ -45,8 +45,17 @@ function toObjectId(id) {
     }
 }
 
-function getProductFilter(id) {
-    if (typeof id === 'number' && Number.isSafeInteger(id)) {
+// Batasi gambar kategori: URL http(s) atau data URL gambar yang wajar.
+function normalizeCategoryImage(value) {
+    const image = String(value || '').trim();
+    if (!image) return '';
+    if (image.length > 1500000) return '';
+    if (/^https?:\/\//i.test(image)) return image;
+    if (/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(image)) return image;
+    return '';
+}
+
+function getProductFilter(id) {    if (typeof id === 'number' && Number.isSafeInteger(id)) {
         return { id };
     }
     if (typeof id === 'string' && /^\d+$/.test(id.trim())) {
@@ -450,6 +459,7 @@ export default async function handler(req, res) {
             }
             const result = await db.collection('categories').insertOne({
                 ...category,
+                image: normalizeCategoryImage(category.image),
                 createdAt: new Date().toISOString()
             });
             await auditAction(db, req, 'add_category', { target: category.name });
@@ -462,6 +472,9 @@ export default async function handler(req, res) {
                 return res.status(400).json({ error: 'oldName kategori wajib diisi' });
             }
             const { oldName, ...updateData } = category;
+            if (updateData.image !== undefined) {
+                updateData.image = normalizeCategoryImage(updateData.image);
+            }
             const result = await db.collection('categories').updateOne(
                 { name: oldName },
                 { $set: { ...updateData, updatedAt: new Date().toISOString() } }

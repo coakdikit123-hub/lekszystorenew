@@ -1378,10 +1378,26 @@ MODAL KATEGORI
                 <p class="text-xs text-[#ccc3d8] mt-1">Masukkan nama icon Material Symbols</p>
             </div>
             <div>
-                <label class="text-[10px] uppercase tracking-[0.12em] text-[#ccc3d8] font-semibold">URL Gambar</label>
-                <input id="cImage" type="text" placeholder="https://example.com/category-image.jpg"
-                class="w-full bg-[#060e20] border border-[#4a4455]/30 rounded-xl py-2.5 px-4 text-[#dae2fc] placeholder-[#ccc3d8]/40 focus:outline-none focus:border-[#d2bbff] transition mt-1" />
-                <p class="text-xs text-[#ccc3d8] mt-1">Masukkan URL gambar untuk kategori (opsional)</p>
+                <label class="text-[10px] uppercase tracking-[0.12em] text-[#ccc3d8] font-semibold">Gambar Kategori</label>
+                <input id="cImage" type="hidden" />
+                <div class="flex items-center gap-3 mt-1">
+                    <div id="cImagePreview" class="w-16 h-16 rounded-xl bg-[#060e20] border border-[#4a4455]/30 flex items-center justify-center overflow-hidden flex-shrink-0 text-[#ccc3d8]">
+                        <i class="fas fa-image text-xl"></i>
+                    </div>
+                    <div class="flex-1 min-w-0 space-y-2">
+                        <input id="cImageFile" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleCategoryImage(this)">
+                        <div class="flex flex-wrap gap-2">
+                            <label for="cImageFile" class="cursor-pointer inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-[#d2bbff]/30 text-[#d2bbff] hover:bg-[#d2bbff]/10 transition text-xs font-medium">
+                                <i class="fas fa-upload"></i> Pilih dari lokal
+                            </label>
+                            <button type="button" onclick="removeCategoryImage()" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-[#ffb4ab]/30 text-[#ffb4ab] hover:bg-[#ffb4ab]/10 transition text-xs font-medium">
+                                <i class="fas fa-trash"></i> Hapus
+                            </button>
+                        </div>
+                        <p id="cImageFileName" class="text-[11px] text-[#ccc3d8] truncate">Belum ada gambar</p>
+                    </div>
+                </div>
+                <p class="text-xs text-[#ccc3d8] mt-2">JPG, PNG, atau WebP. Gambar otomatis diperkecil agar ringan.</p>
             </div>
         </div>
         <button onclick="saveCategory()" class="w-full mt-6 py-2.5 bg-gradient-to-r from-[#7c3aed] to-[#732ee4] text-white rounded-xl font-semibold text-sm btn-primary-glow hover:opacity-90 transition">
@@ -1519,6 +1535,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
     let allCategories = [];
     let allAnnouncements = []; // <-- STATE UNTUK PENGUMUMAN
     let allReviews = [];
+    let categoryImageData = '';
     let orderPage = 1,
         productPage = 1,
         categoryPage = 1,
@@ -3165,7 +3182,8 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         document.getElementById('modalCategoryTitle').innerText = 'Tambah Kategori';
         document.getElementById('cName').value = '';
         document.getElementById('cIcon').value = 'category';
-        document.getElementById('cImage').value = '';
+        document.getElementById('cImageFile').value = '';
+        categoryImageData = '';
 
         if (categoryName) {
             const cat = allCategories.find(c => c.name === categoryName);
@@ -3174,9 +3192,75 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                 document.getElementById('editCategoryName').value = cat.name;
                 document.getElementById('cName').value = cat.name;
                 document.getElementById('cIcon').value = cat.icon || 'category';
-                document.getElementById('cImage').value = cat.image || '';
+                categoryImageData = cat.image || '';
             }
         }
+        renderCategoryImagePreview();
+    }
+
+    function renderCategoryImagePreview() {
+        const preview = document.getElementById('cImagePreview');
+        const filename = document.getElementById('cImageFileName');
+        document.getElementById('cImage').value = categoryImageData;
+        preview.innerHTML = '';
+        if (categoryImageData) {
+            const image = document.createElement('img');
+            image.src = categoryImageData;
+            image.alt = 'Preview kategori';
+            image.className = 'w-full h-full object-cover';
+            preview.appendChild(image);
+            filename.textContent = categoryImageData.startsWith('data:')
+                ? 'Gambar dari perangkat sudah siap disimpan'
+                : 'Gambar dari URL tersimpan';
+        } else {
+            const icon = document.createElement('i');
+            icon.className = 'fas fa-image text-xl';
+            preview.appendChild(icon);
+            filename.textContent = 'Belum ada gambar';
+        }
+    }
+
+    function handleCategoryImage(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) {
+            showToast('Ukuran gambar maksimal 5MB', 'error');
+            input.value = '';
+            return;
+        }
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            showToast('Format harus JPG, PNG, atau WebP', 'error');
+            input.value = '';
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = event => {
+            const img = new Image();
+            img.onload = () => {
+                const maxSize = 512;
+                const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(img.width * scale));
+                canvas.height = Math.max(1, Math.round(img.height * scale));
+                const context = canvas.getContext('2d');
+                context.drawImage(img, 0, 0, canvas.width, canvas.height);
+                categoryImageData = canvas.toDataURL('image/webp', 0.85);
+                document.getElementById('cImageFileName').textContent = file.name;
+                renderCategoryImagePreview();
+            };
+            img.onerror = () => {
+                showToast('Gambar tidak dapat dibaca', 'error');
+                input.value = '';
+            };
+            img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function removeCategoryImage() {
+        categoryImageData = '';
+        document.getElementById('cImageFile').value = '';
+        renderCategoryImagePreview();
     }
 
     function closeCategoryModal() {
@@ -3188,7 +3272,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         const category = {
             name: document.getElementById('cName').value.trim().toLowerCase(),
             icon: document.getElementById('cIcon').value.trim() || 'category',
-            image: document.getElementById('cImage').value.trim(),
+            image: categoryImageData,
         };
         if (!category.name) return showToast('Nama kategori wajib diisi!', 'error');
 
