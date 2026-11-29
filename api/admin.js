@@ -115,8 +115,29 @@ export default async function handler(req, res) {
         // ================================================================
         if (action === 'list') {
             await ensureProductIds(db);
-            const products = await db.collection('products').find({}).toArray();
+            const products = await db.collection('products').find({}).sort({ order: 1, id: 1 }).toArray();
             return res.status(200).json(products);
+        }
+
+        // Urutan tampil produk/kategori diatur admin lewat tombol naik-turun.
+        if (action === 'reorder') {
+            const kind = req.body.kind === 'categories' ? 'categories' : 'products';
+            const ids = Array.isArray(req.body.ids) ? req.body.ids.slice(0, 500) : [];
+            if (!ids.length) {
+                return res.status(400).json({ error: 'Daftar urutan kosong' });
+            }
+            const collection = db.collection(kind);
+            const stamp = new Date().toISOString();
+            await Promise.all(ids.map((raw, index) => {
+                if (kind === 'categories') {
+                    const name = String(raw || '').trim();
+                    return name ? collection.updateOne({ name }, { $set: { order: index, updatedAt: stamp } }) : null;
+                }
+                const filter = getProductFilter(raw);
+                return filter ? collection.updateOne(filter, { $set: { order: index, updatedAt: stamp } }) : null;
+            }));
+            await auditAction(db, req, `reorder_${kind}`, { target: kind });
+            return res.status(200).json({ success: true });
         }
 
         if (action === 'add') {
@@ -444,7 +465,7 @@ export default async function handler(req, res) {
         // 3. KATEGORI
         // ================================================================
         if (action === 'categories') {
-            const categories = await db.collection('categories').find({}).toArray();
+            const categories = await db.collection('categories').find({}).sort({ order: 1, name: 1 }).toArray();
             return res.status(200).json(categories);
         }
 

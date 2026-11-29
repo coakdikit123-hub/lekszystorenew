@@ -15,8 +15,8 @@ export default async function handler(req, res) {
     const client = await clientPromise;
     const db = client.db(process.env.DB_NAME || 'lekszystore');
     const products = await db.collection('products').find({}, {
-      projection: { _id: 0, id: 1, name: 1, category: 1, image: 1, price: 1, stock: 1, hot: 1, createdAt: 1 }
-    }).toArray();
+      projection: { _id: 0, id: 1, name: 1, category: 1, image: 1, price: 1, stock: 1, hot: 1, order: 1, createdAt: 1 }
+    }).sort({ order: 1, id: 1 }).toArray();
     res.status(200).json(products.map(publicProduct));
   } catch (error) {
     console.error('Products error:', error);

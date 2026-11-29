@@ -224,6 +224,28 @@ test('kategori menyimpan gambar unggahan lokal dan menolak format tidak valid', 
     assert.equal((await db.collection('categories').findOne({ name: 'kategori-uji' })).image, '');
 });
 
+test('admin dapat mengubah urutan produk dan kategori', async () => {
+    const a = await request(admin, 'POST', { action: 'add', product: { name: 'Urut A', category: 'uji', price: 1000, stock: 1 } }, {}, true);
+    const b = await request(admin, 'POST', { action: 'add', product: { name: 'Urut B', category: 'uji', price: 2000, stock: 1 } }, {}, true);
+    assert.equal(a.statusCode, 200);
+    assert.equal(b.statusCode, 200);
+
+    const moved = await request(admin, 'POST', { action: 'reorder', kind: 'products', ids: [b.body.id, a.body.id] }, {}, true);
+    assert.equal(moved.statusCode, 200);
+    assert.equal((await db.collection('products').findOne({ id: b.body.id })).order, 0);
+    assert.equal((await db.collection('products').findOne({ id: a.body.id })).order, 1);
+
+    const list = await request(admin, 'POST', { action: 'list' }, {}, true);
+    const ids = list.body.map(p => p.id);
+    assert.ok(ids.indexOf(b.body.id) < ids.indexOf(a.body.id));
+
+    await request(admin, 'POST', { action: 'addCategory', category: { name: 'urut-x' } }, {}, true);
+    await request(admin, 'POST', { action: 'addCategory', category: { name: 'urut-y' } }, {}, true);
+    const catMoved = await request(admin, 'POST', { action: 'reorder', kind: 'categories', ids: ['urut-y', 'urut-x'] }, {}, true);
+    assert.equal(catMoved.statusCode, 200);
+    assert.equal((await db.collection('categories').findOne({ name: 'urut-y' })).order, 0);
+});
+
 test('testimoni hanya untuk pesanan selesai dan tampil setelah disetujui admin', async () => {
     const pending = await request(checkout, 'POST', {
         productId: 1, transactionId: '#LS-TEST-REV', customer

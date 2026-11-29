@@ -16,7 +16,7 @@ export default async function handler(req, res) {
     const db = client.db(process.env.DB_NAME || 'lekszystore');
     const categories = await db.collection('categories')
       .find({}, { projection: { _id: 0, name: 1, icon: 1, image: 1 } })
-      .sort({ name: 1 })
+      .sort({ order: 1, name: 1 })
       .toArray();
     return res.status(200).json(categories);
   } catch (error) {
