@@ -1191,7 +1191,7 @@ DASHBOARD UTAMA
         <div id="viewSettings" class="view">
             <div class="mb-6">
                 <h3 class="font-['Plus_Jakarta_Sans'] text-xl font-bold text-[#dae2fc]">Pengaturan</h3>
-                <p class="text-sm text-[#ccc3d8]">Kelola konfigurasi global, bot Telegram, dan backup data.</p>
+                <p class="text-sm text-[#ccc3d8]">Kelola konfigurasi global toko.</p>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="lg:col-span-2 space-y-6">
@@ -1211,16 +1211,6 @@ DASHBOARD UTAMA
                                 <input id="supportEmail" type="email" value="support@lekszystore.com"
                                 class="w-full bg-[#060e20] border border-[#4a4455]/30 rounded-xl py-2.5 px-4 text-[#dae2fc] focus:outline-none focus:border-[#d2bbff] transition mt-1" />
                             </div>
-                            <div class="flex items-center justify-between p-4 bg-[#060e20] rounded-xl border border-[#4a4455]/20">
-                                <div>
-                                    <h5 class="font-semibold text-sm text-[#dae2fc]">Mode Pemeliharaan</h5>
-                                    <p class="text-xs text-[#ccc3d8]">Nonaktifkan akses publik ke toko.</p>
-                                </div>
-                                <div class="relative inline-block w-12 flex-shrink-0">
-                                    <input type="checkbox" id="maintenanceToggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-[#0b1326] border-4 border-[#4a4455] appearance-none cursor-pointer transition-all z-10" />
-                                    <label for="maintenanceToggle" class="toggle-label block overflow-hidden h-6 rounded-full cursor-pointer transition-colors"></label>
-                                </div>
-                            </div>
                             <div class="flex justify-end pt-2">
                                 <button onclick="saveSettings()" class="px-6 py-2.5 bg-gradient-to-r from-[#7c3aed] to-[#732ee4] text-white rounded-xl font-semibold text-sm btn-primary-glow hover:opacity-90 transition">
                                     <i class="fas fa-save mr-2"></i> Simpan Perubahan
@@ -1228,54 +1218,8 @@ DASHBOARD UTAMA
                             </div>
                         </div>
                     </div>
-                    <div class="glass-card rounded-2xl p-6">
-                        <div class="flex items-center gap-3 border-b border-[#4a4455]/20 pb-4 mb-6">
-                            <i class="fab fa-telegram text-[#06b6d4] text-xl"></i>
-                            <h4 class="font-['Plus_Jakarta_Sans'] text-lg font-bold text-[#dae2fc]">Bot Telegram</h4>
-                        </div>
-                        <div class="space-y-4">
-                            <div>
-                                <label class="text-[10px] uppercase tracking-[0.12em] text-[#ccc3d8] font-semibold">Token Bot</label>
-                                <input id="botToken" type="password" placeholder="Masukkan token bot Telegram"
-                                class="w-full bg-[#060e20] border border-[#4a4455]/30 rounded-xl py-2.5 px-4 text-[#dae2fc] placeholder-[#ccc3d8]/50 focus:outline-none focus:border-[#d2bbff] transition mt-1" />
-                            </div>
-                            <div>
-                                <label class="text-[10px] uppercase tracking-[0.12em] text-[#ccc3d8] font-semibold">ID Admin Telegram</label>
-                                <input id="adminId" type="number" placeholder="Masukkan ID Telegram admin"
-                                class="w-full bg-[#060e20] border border-[#4a4455]/30 rounded-xl py-2.5 px-4 text-[#dae2fc] placeholder-[#ccc3d8]/50 focus:outline-none focus:border-[#d2bbff] transition mt-1" />
-                            </div>
-                            <div class="flex items-center justify-between p-4 bg-[#060e20] rounded-xl border border-[#4a4455]/20">
-                                <div>
-                                    <h5 class="font-semibold text-sm text-[#dae2fc]">Notifikasi Otomatis</h5>
-                                    <p class="text-xs text-[#ccc3d8]">Kirim notifikasi ke Telegram saat pesanan baru.</p>
-                                </div>
-                                <div class="relative inline-block w-12 flex-shrink-0">
-                                    <input type="checkbox" checked id="notifToggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-[#0b1326] border-4 border-[#4a4455] appearance-none cursor-pointer transition-all z-10" />
-                                    <label for="notifToggle" class="toggle-label block overflow-hidden h-6 rounded-full cursor-pointer transition-colors"></label>
-                                </div>
-                            </div>
-                            <div class="flex justify-end pt-2">
-                                <button onclick="saveBotSettings()" class="px-6 py-2.5 bg-gradient-to-r from-[#06b6d4] to-[#0891b2] text-white rounded-xl font-semibold text-sm hover:opacity-90 transition">
-                                    <i class="fab fa-telegram mr-2"></i> Simpan Bot
-                                </button>
-                            </div>
-                        </div>
-                    </div>
                 </div>
                 <div class="space-y-6">
-                    <div class="glass-card rounded-2xl p-6">
-                        <div class="flex items-center gap-3 border-b border-[#4a4455]/20 pb-4 mb-6">
-                            <i class="fas fa-database text-[#ffb784] text-xl"></i>
-                            <h4 class="font-['Plus_Jakarta_Sans'] text-lg font-bold text-[#dae2fc]">Backup Data</h4>
-                        </div>
-                        <p class="text-sm text-[#ccc3d8] mb-4">Unduh backup semua data dalam format JSON.</p>
-                        <button onclick="backupData()" class="w-full py-2.5 bg-[#222a3d] hover:bg-[#2d3449] text-[#dae2fc] rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2">
-                            <i class="fas fa-download"></i> Download Backup
-                        </button>
-                        <button onclick="restoreData()" class="w-full mt-2 py-2.5 border border-[#4a4455]/30 hover:border-[#d2bbff]/50 text-[#ccc3d8] hover:text-[#dae2fc] rounded-xl font-semibold text-sm transition flex items-center justify-center gap-2">
-                            <i class="fas fa-upload"></i> Restore Backup
-                        </button>
-                    </div>
                     <div class="glass-card rounded-2xl p-6 flex flex-col items-center text-center">
                         <div class="w-24 h-24 rounded-full overflow-hidden border-2 border-[#d2bbff] mb-4 relative group cursor-pointer">
                             <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDiQccWUb8N0O2DhhSuQbukiySdkQlOWaMNRzGfHOSbsvib0kGTYJfQi3bofBKg-QadWle84cHUQqUSc6p0auZ1QaOC7mvxhPg-S9dQiPEdgpKB7UjtcEdx9MJslBhHqZfETcvSzKiQsh_sF1PNQ48upBmwjRkr5IUq-Mr4f1iDH2xvIdJDeE85LC0U0AtyqZeteaJEMkHlRPfnlxGc-eT8wXbmPVdDP21rykBdTKlK5U1oEN0uYofUwg"
@@ -4453,16 +4397,10 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             .then(data => {
                 document.getElementById('siteName').value = data.siteName || 'LekszyStore';
                 document.getElementById('supportEmail').value = data.supportEmail || 'support@lekszystore.com';
-                document.getElementById('maintenanceToggle').checked = data.maintenanceMode || false;
-                document.getElementById('botToken').value = data.botToken || '';
-                document.getElementById('adminId').value = data.adminId || '';
-                document.getElementById('notifToggle').checked = data.notifEnabled !== false;
             })
             .catch(() => {
                 document.getElementById('siteName').value = 'LekszyStore';
                 document.getElementById('supportEmail').value = 'support@lekszystore.com';
-                document.getElementById('maintenanceToggle').checked = false;
-                document.getElementById('notifToggle').checked = true;
             });
     }
 
@@ -4470,68 +4408,10 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         const payload = {
             siteName: document.getElementById('siteName').value.trim(),
             supportEmail: document.getElementById('supportEmail').value.trim(),
-            maintenanceMode: document.getElementById('maintenanceToggle').checked,
         };
         authFetch(`${API_BASE}?action=saveSettings`, { method: 'POST', body: JSON.stringify(payload) })
             .then(() => showToast('✅ Pengaturan berhasil disimpan!', 'success'))
             .catch(err => showToast('❌ Gagal simpan: ' + err.message, 'error'));
-    }
-
-    function saveBotSettings() {
-        const payload = {
-            botToken: document.getElementById('botToken').value.trim(),
-            adminId: Number(document.getElementById('adminId').value),
-            notifEnabled: document.getElementById('notifToggle').checked,
-        };
-        authFetch(`${API_BASE}?action=saveBotSettings`, { method: 'POST', body: JSON.stringify(payload) })
-            .then(() => showToast('✅ Pengaturan bot berhasil disimpan!', 'success'))
-            .catch(err => showToast('❌ Gagal simpan: ' + err.message, 'error'));
-    }
-
-    // ================================================================
-    // BACKUP
-    // ================================================================
-    function backupData() {
-        const data = {
-            products: allProducts,
-            orders: allOrders,
-            categories: allCategories,
-            announcements: allAnnouncements,
-            exportedAt: new Date().toISOString()
-        };
-        const json = JSON.stringify(data, null, 2);
-        downloadFile(json, 'lekszystore_backup_' + new Date().toISOString().split('T')[0] + '.json', 'application/json');
-        showToast('✅ Backup berhasil diunduh', 'success');
-    }
-
-    function restoreData() {
-        const input = document.createElement('input');
-        input.type = 'file';
-        input.accept = '.json';
-        input.onchange = function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(ev) {
-                try {
-                    const data = JSON.parse(ev.target.result);
-                    if (data.products) allProducts = data.products;
-                    if (data.orders) allOrders = data.orders;
-                    if (data.categories) allCategories = data.categories;
-                    if (data.announcements) allAnnouncements = data.announcements;
-                    loadProducts();
-                    loadOrders();
-                    loadCategories();
-                    loadAnnouncements();
-                    loadDashboard();
-                    showToast('✅ Restore data berhasil!', 'success');
-                } catch (err) {
-                    showToast('❌ File tidak valid', 'error');
-                }
-            };
-            reader.readAsText(file);
-        };
-        input.click();
     }
 
     function downloadFile(content, filename, mimeType) {
