@@ -1327,11 +1327,7 @@ MODAL PRODUK
                 <select id="pCategory" class="w-full bg-[#060e20] border border-[#4a4455]/30 rounded-xl py-2.5 px-4 text-[#dae2fc] focus:outline-none focus:border-[#d2bbff] transition mt-1">
                     <option value="">Pilih Kategori...</option>
                 </select>
-            </div>
-            <div>
-                <label class="text-[10px] uppercase tracking-[0.12em] text-[#ccc3d8] font-semibold">URL Gambar</label>
-                <input id="pImage" type="text" placeholder="https://example.com/gambar.jpg"
-                class="w-full bg-[#060e20] border border-[#4a4455]/30 rounded-xl py-2.5 px-4 text-[#dae2fc] placeholder-[#ccc3d8]/40 focus:outline-none focus:border-[#d2bbff] transition mt-1" />
+                <p class="text-xs text-[#ccc3d8] mt-1">Gambar produk otomatis mengikuti gambar kategori.</p>
             </div>
             <div>
                 <label class="text-[10px] uppercase tracking-[0.12em] text-[#ccc3d8] font-semibold">Harga Jual (Rp)</label>
@@ -2248,7 +2244,8 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             const productId = p.id ?? p._id;
             const statusClass = p.stock > 10 ? 'badge-aktif' : p.stock > 0 ? 'badge-pending' : 'badge-nonaktif';
             const statusText = p.stock > 10 ? 'Tersedia' : p.stock > 0 ? 'Stok Rendah' : 'Habis';
-            const imageUrl = p.image || 'https://via.placeholder.com/40x40?text=No+Image';
+            const category = allCategories.find(c => c.name === p.category);
+            const imageUrl = p.image || category?.image || 'https://via.placeholder.com/40x40?text=No+Image';
             const tr = document.createElement('tr');
             tr.className = 'hover:bg-[#222a3d]/30 transition';
             tr.innerHTML = `
@@ -2347,7 +2344,6 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         document.getElementById('modalProductTitle').innerText = 'Tambah Produk';
         document.getElementById('pName').value = '';
         document.getElementById('pCategory').value = '';
-        document.getElementById('pImage').value = '';
         document.getElementById('pPrice').value = '';
         document.getElementById('pCost').value = '';
         document.getElementById('pStock').value = '';
@@ -2358,7 +2354,6 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             if (product.category && allCategories.some(c => c.name === product.category)) {
                 document.getElementById('pCategory').value = product.category;
             }
-            document.getElementById('pImage').value = product.image || '';
             document.getElementById('pPrice').value = product.price || '';
             document.getElementById('pCost').value = product.cost || '';
             document.getElementById('pStock').value = product.stock || '';
@@ -2374,7 +2369,6 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         const product = {
             name: document.getElementById('pName').value.trim(),
             category: document.getElementById('pCategory').value || 'lainnya',
-            image: document.getElementById('pImage').value.trim(),
             price: Number(document.getElementById('pPrice').value),
             cost: Number(document.getElementById('pCost').value) || 0,
             stock: Number(document.getElementById('pStock').value) || 0,

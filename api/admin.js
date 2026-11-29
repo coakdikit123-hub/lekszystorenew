@@ -124,10 +124,11 @@ export default async function handler(req, res) {
             if (!product || !product.name) {
                 return res.status(400).json({ error: 'Nama produk wajib diisi' });
             }
-            const { id: _ignoredId, _id: _ignoredObjectId, ...productData } = product;
+            const { id: _ignoredId, _id: _ignoredObjectId, image: _ignoredImage, ...productData } = product;
             const newId = await allocateProductId(db);
             const result = await db.collection('products').insertOne({
                 ...productData,
+                image: '',
                 id: newId,
                 createdAt: new Date().toISOString(),
                 updatedAt: new Date().toISOString()
@@ -145,10 +146,10 @@ export default async function handler(req, res) {
             if (!filter) {
                 return res.status(400).json({ error: 'ID produk tidak valid' });
             }
-            const { id, _id, ...productData } = product;
+            const { id, _id, image: _ignoredImage, ...productData } = product;
             const result = await db.collection('products').updateOne(
                 filter,
-                { $set: { ...productData, updatedAt: new Date().toISOString() } }
+                { $set: { ...productData, image: '', updatedAt: new Date().toISOString() } }
             );
             if (result.matchedCount === 0) {
                 return res.status(404).json({ error: 'Produk tidak ditemukan' });
