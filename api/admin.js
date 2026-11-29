@@ -564,6 +564,44 @@ export default async function handler(req, res) {
             return res.status(200).json({ success: true });
         }
 
+        if (action === 'saveAdminPhoto') {
+            const photo = normalizeCategoryImage(req.body.photo);
+            if (req.body.photo && !photo) {
+                return res.status(400).json({ error: 'Foto tidak valid (JPG/PNG/WebP maks 1,5MB)' });
+            }
+            if (req.method !== 'POST') {
+                return res.status(405).json({ error: 'Method not allowed' });
+            }
+            await db.collection('settings').updateOne(
+                { _id: 'global' },
+                { $set: { adminPhoto: photo, updatedAt: new Date().toISOString() } },
+                { upsert: true }
+            );
+            await auditAction(db, req, 'save_admin_photo', { detail: { changed: Boolean(photo) } });
+            return res.status(200).json({ success: true, photo });
+        }
+
+        if (action === 'auditLogs') {
+            const limit = Math.min(Math.max(Number(req.body.limit) || 50, 1), 200);
+            if (req.method !== 'POST') {
+                return res.status(405).json({ error: 'Method not allowed' });
+            }
+            const logs = await db.collection('audit_logs')
+                .find({}, { projection: { action: 1, actor: 1, target: 1, detail: 1, ip: 1, createdAt: 1 } })
+                .sort({ createdAt: -1 })
+                .limit(limit)
+                .toArray();
+            return res.status(200).json(logs.map(log => ({
+                id: String(log._id),
+                action: log.action || '',
+                actor: log.actor || '',
+                target: log.target ?? null,
+                detail: log.detail ?? null,
+                ip: log.ip || '',
+                createdAt: log.createdAt || null
+            })));
+        }
+
         if (action === 'saveBotSettings') {
             const { botToken, adminId, notifEnabled } = req.body;
             const result = await db.collection('settings').updateOne(

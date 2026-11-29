@@ -1218,6 +1218,30 @@ DASHBOARD UTAMA
                             </div>
                         </div>
                     </div>
+
+                    <div class="glass-card rounded-2xl p-6">
+                        <div class="flex items-center gap-3 border-b border-[#4a4455]/20 pb-4 mb-4">
+                            <i class="fas fa-clipboard-list text-[#4ade80] text-xl"></i>
+                            <h4 class="font-['Plus_Jakarta_Sans'] text-lg font-bold text-[#dae2fc]">Audit Log</h4>
+                            <button onclick="loadAuditLogs()" class="ml-auto px-3 py-1.5 rounded-lg bg-[#222a3d] hover:bg-[#2d3449] text-[#ccc3d8] text-xs font-medium transition"><i class="fas fa-rotate mr-1"></i> Muat ulang</button>
+                        </div>
+                        <div class="max-h-96 overflow-y-auto rounded-xl border border-[#4a4455]/20">
+                            <table class="w-full text-xs">
+                                <thead class="bg-[#131b2e] text-[#ccc3d8] sticky top-0">
+                                    <tr>
+                                        <th class="text-left px-3 py-2 font-semibold">Waktu</th>
+                                        <th class="text-left px-3 py-2 font-semibold">Aksi</th>
+                                        <th class="text-left px-3 py-2 font-semibold hidden sm:table-cell">Target</th>
+                                        <th class="text-left px-3 py-2 font-semibold hidden md:table-cell">Detail</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="auditLogBody" class="divide-y divide-[#4a4455]/15">
+                                    <tr><td colspan="4" class="text-center text-[#ccc3d8] py-6">Memuat...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-[11px] text-[#ccc3d8] mt-2">50 aktivitas admin terakhir.</p>
+                    </div>
                 </div>
                 <div class="space-y-6">
                     <div class="glass-card rounded-2xl p-6">
@@ -1234,13 +1258,14 @@ DASHBOARD UTAMA
                         </button>
                     </div>
                     <div class="glass-card rounded-2xl p-6 flex flex-col items-center text-center">
-                        <div class="w-24 h-24 rounded-full overflow-hidden border-2 border-[#d2bbff] mb-4 relative group cursor-pointer">
+                        <div class="w-24 h-24 rounded-full overflow-hidden border-2 border-[#d2bbff] mb-4 relative group cursor-pointer" onclick="document.getElementById('adminPhotoFile').click()" data-tooltip="Ganti foto">
                             <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDiQccWUb8N0O2DhhSuQbukiySdkQlOWaMNRzGfHOSbsvib0kGTYJfQi3bofBKg-QadWle84cHUQqUSc6p0auZ1QaOC7mvxhPg-S9dQiPEdgpKB7UjtcEdx9MJslBhHqZfETcvSzKiQsh_sF1PNQ48upBmwjRkr5IUq-Mr4f1iDH2xvIdJDeE85LC0U0AtyqZeteaJEMkHlRPfnlxGc-eT8wXbmPVdDP21rykBdTKlK5U1oEN0uYofUwg"
-                            alt="Admin" class="w-full h-full object-cover" />
+                            alt="Admin" id="adminPhotoImg" class="w-full h-full object-cover" />
                             <div class="absolute inset-0 bg-[#020617]/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-                                <i class="fas fa-edit text-[#dae2fc]"></i>
+                                <i class="fas fa-camera text-[#dae2fc]"></i>
                             </div>
                         </div>
+                        <input id="adminPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleAdminPhoto(this)" />
                         <h4 class="font-semibold text-lg text-[#dae2fc]">Administrator</h4>
                         <span class="text-[10px] uppercase tracking-[0.12em] bg-[#d2bbff]/10 text-[#d2bbff] px-3 py-1 rounded-full border border-[#d2bbff]/20 mt-1">Super Admin</span>
                         <div class="w-full mt-6 text-left space-y-4">
@@ -1848,7 +1873,10 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         if (view === 'announcements') loadAnnouncements();
         if (view === 'reviews') loadReviews();
         if (view === 'reports') loadMonthlyReport();
-        if (view === 'settings') loadSettings();
+        if (view === 'settings') {
+            loadSettings();
+            loadAuditLogs();
+        }
 
         closeMobileSidebar();
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -4410,6 +4438,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             .then(data => {
                 document.getElementById('siteName').value = data.siteName || 'LekszyStore';
                 document.getElementById('supportEmail').value = data.supportEmail || 'support@lekszystore.com';
+                document.getElementById('adminPhotoImg').src = data.adminPhoto || '';
             })
             .catch(() => {
                 document.getElementById('siteName').value = 'LekszyStore';
@@ -4427,6 +4456,87 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             .catch(err => showToast('❌ Gagal simpan: ' + err.message, 'error'));
     }
 
+    function handleAdminPhoto(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (file.size > 1500000) {
+            showToast('Foto maksimal 1,5MB', 'error');
+            input.value = '';
+            return;
+        }
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            showToast('Format harus JPG, PNG, atau WebP', 'error');
+            input.value = '';
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = event => {
+            const img = new Image();
+            img.onload = () => {
+                const maxSize = 256;
+                const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(img.width * scale));
+                canvas.height = Math.max(1, Math.round(img.height * scale));
+                const context = canvas.getContext('2d');
+                context.drawImage(img, 0, 0, canvas.width, canvas.height);
+                sendAdminPhoto('data:image/webp;base64,' + canvas.toDataURL('image/webp', 0.85).replace('data:image/webp;base64,', ''));
+            };
+            img.onerror = () => {
+                showToast('Foto tidak dapat dibaca', 'error');
+                input.value = '';
+            };
+            img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    let adminPhotoSending = false;
+    function sendAdminPhoto(photo) {
+        if (adminPhotoSending) return;
+        adminPhotoSending = true;
+        showToast('Mengirim foto...', 'info');
+        authFetch(API_BASE, { method: 'POST', body: JSON.stringify({ action: 'saveAdminPhoto', photo }) })
+            .then(res => res.json())
+            .then(data => {
+                if (!data.success) throw new Error(data.error || 'Gagal');
+                showToast('Foto admin berhasil disimpan', 'success');
+                document.getElementById('adminPhotoImg').src = data.photo;
+            })
+            .catch(err => showToast('❌ Gagal simpan foto: ' + err.message, 'error'))
+            .finally(() => { adminPhotoSending = false; });
+    }
+
+    // ================================================================
+    // AUDIT LOG
+    // ================================================================
+    function loadAuditLogs() {
+        authFetch(`${API_BASE}?action=auditLogs&limit=50`)
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('auditLogBody');
+                tbody.innerHTML = '';
+                if (!data.length) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-[#ccc3d8] py-6">Belum ada aktivitas</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.map(a => {
+                    const time = new Date(a.createdAt).toLocaleString('id-ID', { hour12: false });
+                    const action = a.action || 'unknown';
+                    const target = a.target ? String(a.target) : '—';
+                    const detail = a.detail ? String(a.detail).slice(0, 80) : '—';
+                    return `<tr>
+                        <td class="py-2 text-[#ccc3d8] truncate" title="${escapeHtml(time)}">${escapeHtml(time.slice(0, 16))}</td>
+                        <td class="py-2 font-medium text-[#dae2fc]">${escapeHtml(action)}</td>
+                        <td class="py-2 text-[#ccc3d8] hidden sm:table-cell truncate" title="${escapeHtml(target)}">${escapeHtml(target)}</td>
+                        <td class="py-2 text-[#ccc3d8] hidden md:table-cell truncate" title="${escapeHtml(detail)}">${escapeHtml(detail)}</td>
+                    </tr>`;
+                }).join('');
+            })
+            .catch(err => {
+                const tbody = document.getElementById('auditLogBody');
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center text-[#ccc3d8] py-6">Gagal memuat log: ${err.message}</td></tr>`;
+            });
     // ================================================================
     // BACKUP
     // ================================================================
