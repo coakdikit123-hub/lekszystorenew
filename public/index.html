@@ -569,6 +569,8 @@
             max-width: 700px;
             max-height: 90vh;
             overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
             background: rgba(19, 27, 46, 0.8);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
@@ -843,34 +845,24 @@
         }
 
         /* ===== CAROUSEL PENGUMUMAN ===== */
+        /* Satu-satunya area scroll vertikal adalah .popup-container,
+           jadi tidak ada nested scroll yang bikin macet di HP. */
         .announcement-carousel {
+            overflow: hidden;
+            transition: height 0.3s ease;
+            touch-action: pan-y;
+        }
+        .announcement-track {
             display: flex;
             align-items: flex-start;
             gap: 12px;
-            overflow-x: auto;
-            overflow-y: hidden;
-            scroll-snap-type: x mandatory;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: none;
-            transition: height 0.3s ease;
+            transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.4, 1);
+            will-change: transform;
         }
-        .announcement-carousel::-webkit-scrollbar { display: none; }
         .announcement-slide {
             flex: 0 0 100%;
-            scroll-snap-align: start;
             min-width: 0;
-            /* Isi pengumuman yang lebih tinggi dari layar bisa di-scroll di dalam slide. */
-            max-height: 60vh;
-            overflow-y: auto;
-            overscroll-behavior: contain;
-            -webkit-overflow-scrolling: touch;
-            padding-right: 4px;
-            scrollbar-width: thin;
-            scrollbar-color: #7c3aed rgba(255, 255, 255, 0.05);
         }
-        .announcement-slide::-webkit-scrollbar { width: 4px; }
-        .announcement-slide::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 10px; }
-        .announcement-slide::-webkit-scrollbar-thumb { background: #7c3aed; border-radius: 10px; }
         /* Gambar tampil sesuai resolusi aslinya, tidak dipaksa selebar slide. */
         .announcement-slide .announcement-img {
             display: block;
@@ -878,6 +870,8 @@
             height: auto;
             max-width: 100%;
             margin: 8px auto 0;
+            user-select: none;
+            -webkit-user-drag: none;
         }
         .announcement-dots {
             display: flex;
@@ -2097,13 +2091,14 @@
             const dots = announcementList.length > 1
                 ? `<div class="announcement-dots">${announcementList.map((_, i) => `<button type="button" class="announcement-dot${i === 0 ? ' active' : ''}" data-index="${i}" aria-label="Pengumuman ${i + 1}"></button>`).join('')}</div>`
                 : '';
-            announcementDiv.innerHTML = `<div class="announcement-carousel">${slides}</div>${dots}`;
+            announcementDiv.innerHTML = `<div class="announcement-carousel"><div class="announcement-track">${slides}</div></div>${dots}`;
             announcementDiv.style.display = 'block';
 
             const carousel = announcementDiv.querySelector('.announcement-carousel');
+            const track = announcementDiv.querySelector('.announcement-track');
             const dotEls = announcementDiv.querySelectorAll('.announcement-dot');
-            if (carousel) {
-                const slideEls = Array.from(carousel.querySelectorAll('.announcement-slide'));
+            if (carousel && track) {
+                const slideEls = Array.from(track.querySelectorAll('.announcement-slide'));
                 let current = 0;
                 let autoTimer = null;
 
@@ -2116,7 +2111,9 @@
                 };
                 const goTo = (index, smooth = true) => {
                     current = ((index % slideEls.length) + slideEls.length) % slideEls.length;
-                    carousel.scrollTo({ left: current * carousel.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+                    track.style.transition = smooth ? '' : 'none';
+                    track.style.transform = `translateX(${-current * 100}%)`;
+                    if (!smooth) requestAnimationFrame(() => { track.style.transition = ''; });
                     paintDots(current);
                     fitHeight();
                 };
@@ -2132,27 +2129,40 @@
 
                 fitHeight();
                 setTimeout(fitHeight, 60);
-                slideEls.forEach(img => {
-                    const el = img.querySelector('img');
+                slideEls.forEach(slide => {
+                    const el = slide.querySelector('img');
                     if (!el) return;
                     if (el.complete) fitHeight();
                     el.addEventListener('load', fitHeight, { once: true });
                 });
-
-                carousel.addEventListener('scroll', () => {
-                    current = Math.round(carousel.scrollLeft / Math.max(1, carousel.clientWidth));
-                    paintDots(current);
-                }, { passive: true });
 
                 dotEls.forEach(dot => dot.addEventListener('click', () => {
                     goTo(Number(dot.dataset.index));
                     startAuto();
                 }));
 
-                carousel.addEventListener('pointerenter', stopAuto);
-                carousel.addEventListener('pointerleave', startAuto);
-                carousel.addEventListener('touchstart', stopAuto, { passive: true });
-                carousel.addEventListener('touchend', startAuto);
+                // Swipe horizontal manual agar gestur vertikal tetap dipakai scroll popup.
+                let startX = 0;
+                let startY = 0;
+                let tracking = false;
+                carousel.addEventListener('pointerdown', e => {
+                    tracking = true;
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    stopAuto();
+                });
+                carousel.addEventListener('pointerup', e => {
+                    if (!tracking) return;
+                    tracking = false;
+                    const dx = e.clientX - startX;
+                    const dy = e.clientY - startY;
+                    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+                        goTo(current + (dx < 0 ? 1 : -1));
+                    }
+                    startAuto();
+                });
+                carousel.addEventListener('pointercancel', () => { tracking = false; startAuto(); });
+                carousel.addEventListener('pointerleave', () => { if (!tracking) startAuto(); });
                 window.addEventListener('resize', fitHeight);
 
                 startAuto();
