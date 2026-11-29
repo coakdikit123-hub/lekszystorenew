@@ -269,6 +269,23 @@ test('admin dapat mengatur durasi slide pengumuman', async () => {
     assert.equal(invalid.statusCode, 400);
 });
 
+test('admin dapat mengganti foto dan membaca audit log', async () => {
+    const photo = `data:image/webp;base64,${Buffer.from('foto-admin').toString('base64')}`;
+    const saved = await request(admin, 'POST', { action: 'saveAdminPhoto', photo }, {}, true);
+    assert.equal(saved.statusCode, 200);
+    assert.equal(saved.body.photo, photo);
+    const settings = await request(admin, 'POST', { action: 'getSettings' }, {}, true);
+    assert.equal(settings.body.adminPhoto, photo);
+
+    const invalid = await request(admin, 'POST', { action: 'saveAdminPhoto', photo: 'bukan-gambar' }, {}, true);
+    assert.equal(invalid.statusCode, 400);
+
+    const logs = await request(admin, 'POST', { action: 'auditLogs', limit: 5 }, {}, true);
+    assert.equal(logs.statusCode, 200);
+    assert.ok(Array.isArray(logs.body));
+    assert.ok(logs.body.some(log => log.action === 'save_admin_photo'));
+});
+
 test('testimoni hanya untuk pesanan selesai dan tampil setelah disetujui admin', async () => {
     const pending = await request(checkout, 'POST', {
         productId: 1, transactionId: '#LS-TEST-REV', customer
