@@ -1431,16 +1431,10 @@
     // ===== RENDER PENGUMUMAN (POPUP) =====
     async function fetchAnnouncements() {
         try {
-            const [res, settingsRes] = await Promise.all([
-                fetch('/api/announcements?_=' + Date.now(), { cache: 'no-store' }),
-                fetch('/api/announcement-settings?_=' + Date.now(), { cache: 'no-store' }).catch(() => null)
-            ]);
-            if (settingsRes && settingsRes.ok) {
-                const settings = await settingsRes.json();
-                const seconds = Number(settings?.slideIntervalSeconds);
-                if (seconds >= 2 && seconds <= 60) announcementSlideInterval = seconds * 1000;
-            }
+            const res = await fetch('/api/announcements?_=' + Date.now(), { cache: 'no-store' });
             if (!res.ok) throw new Error('Gagal mengambil pengumuman');
+            const seconds = Number(res.headers.get('X-Announcement-Slide-Interval'));
+            if (seconds >= 2 && seconds <= 60) announcementSlideInterval = seconds * 1000;
             const data = await res.json();
             const announcements = Array.isArray(data) ? data : (data ? [data] : []);
             const active = announcements.filter(a => a && (a.isActive !== false) && (a.active === true || a.isActive === true));
