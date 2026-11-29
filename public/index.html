@@ -859,7 +859,18 @@
             flex: 0 0 100%;
             scroll-snap-align: start;
             min-width: 0;
+            /* Isi pengumuman yang lebih tinggi dari layar bisa di-scroll di dalam slide. */
+            max-height: 60vh;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            padding-right: 4px;
+            scrollbar-width: thin;
+            scrollbar-color: #7c3aed rgba(255, 255, 255, 0.05);
         }
+        .announcement-slide::-webkit-scrollbar { width: 4px; }
+        .announcement-slide::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.05); border-radius: 10px; }
+        .announcement-slide::-webkit-scrollbar-thumb { background: #7c3aed; border-radius: 10px; }
         /* Gambar tampil sesuai resolusi aslinya, tidak dipaksa selebar slide. */
         .announcement-slide .announcement-img {
             display: block;
