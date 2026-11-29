@@ -3365,12 +3365,24 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             .catch(err => showToast('Gagal load pengumuman: ' + err.message, 'error'));
     }
 
+    function moveAnnouncement(id, direction) {
+        const keyOf = a => normalizeAnnouncementId(a._id);
+        const list = [...allAnnouncements].sort((a, b) => (a.order ?? 1e9) - (b.order ?? 1e9));
+        const index = list.findIndex(a => keyOf(a) === String(id));
+        if (index < 0 || !swapByOrder(list, index, direction)) return;
+        list.forEach((a, i) => { a.order = i; });
+        allAnnouncements = list;
+        renderAnnouncementTable();
+        saveOrder('announcements', list.map(keyOf));
+    }
+
     function renderAnnouncementTable() {
         const search = document.getElementById('announcementSearch').value.toLowerCase();
         let filtered = allAnnouncements.filter(a =>
             (a.title || '').toLowerCase().includes(search) ||
             (a.content || '').toLowerCase().includes(search)
         );
+        filtered.sort((a, b) => (a.order ?? 1e9) - (b.order ?? 1e9));
 
         const total = filtered.length,
             pages = Math.ceil(total / perPage) || 1;
@@ -3411,6 +3423,8 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                     <td class="py-3 px-4 text-center"><span class="text-xs font-medium px-3 py-1 rounded-full ${statusClass}">${statusText}</span></td>
                     <td class="py-3 px-4 text-right">
                         <div class="flex items-center justify-end gap-1.5">
+                            <button onclick="moveAnnouncement('${id}',-1)" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#d2bbff] transition" data-tooltip="Naikkan"><i class="fas fa-arrow-up"></i></button>
+                            <button onclick="moveAnnouncement('${id}',1)" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#d2bbff] transition" data-tooltip="Turunkan"><i class="fas fa-arrow-down"></i></button>
                             <button onclick="toggleAnnouncementStatus('${id}')" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#d2bbff] transition" data-tooltip="${a.isActive ? 'Nonaktifkan' : 'Aktifkan'}">
                                 <i class="fas ${a.isActive ? 'fa-eye' : 'fa-eye-slash'}"></i>
                             </button>

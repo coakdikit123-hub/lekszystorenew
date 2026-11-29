@@ -121,7 +121,7 @@ export default async function handler(req, res) {
 
         // Urutan tampil produk/kategori diatur admin lewat tombol naik-turun.
         if (action === 'reorder') {
-            const kind = req.body.kind === 'categories' ? 'categories' : 'products';
+            const kind = ['categories', 'announcements'].includes(req.body.kind) ? req.body.kind : 'products';
             const ids = Array.isArray(req.body.ids) ? req.body.ids.slice(0, 500) : [];
             if (!ids.length) {
                 return res.status(400).json({ error: 'Daftar urutan kosong' });
@@ -132,6 +132,10 @@ export default async function handler(req, res) {
                 if (kind === 'categories') {
                     const name = String(raw || '').trim();
                     return name ? collection.updateOne({ name }, { $set: { order: index, updatedAt: stamp } }) : null;
+                }
+                if (kind === 'announcements') {
+                    const objectId = toObjectId(raw);
+                    return objectId ? collection.updateOne({ _id: objectId }, { $set: { order: index, updatedAt: stamp } }) : null;
                 }
                 const filter = getProductFilter(raw);
                 return filter ? collection.updateOne(filter, { $set: { order: index, updatedAt: stamp } }) : null;
@@ -584,7 +588,7 @@ export default async function handler(req, res) {
         if (action === 'getAnnouncements') {
             const announcements = await db.collection('announcements')
                 .find({})
-                .sort({ createdAt: -1 })
+                .sort({ order: 1, createdAt: -1 })
                 .toArray();
             return res.status(200).json(announcements);
         }

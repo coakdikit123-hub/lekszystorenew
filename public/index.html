@@ -842,6 +842,42 @@
             border: 1px solid rgba(255,255,255,0.05);
         }
 
+        /* ===== CAROUSEL PENGUMUMAN ===== */
+        .announcement-carousel {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .announcement-carousel::-webkit-scrollbar { display: none; }
+        .announcement-slide {
+            flex: 0 0 100%;
+            scroll-snap-align: start;
+            min-width: 0;
+        }
+        .announcement-dots {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 12px;
+        }
+        .announcement-dot {
+            width: 8px;
+            height: 8px;
+            padding: 0;
+            border: none;
+            border-radius: 9999px;
+            background: rgba(255,255,255,0.25);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .announcement-dot.active {
+            width: 20px;
+            background: #d2bbff;
+        }
+
         /* ===== TOAST ===== */
         #toast {
             position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
@@ -1391,7 +1427,7 @@
             const announcements = Array.isArray(data) ? data : (data ? [data] : []);
             const active = announcements.filter(a => a && (a.isActive !== false) && (a.active === true || a.isActive === true));
             if (active.length) {
-                showAnnouncementPopup(active[0]);
+                showAnnouncementPopup(active);
             }
         } catch (err) {
             console.error('Error fetching announcements:', err);
@@ -2019,18 +2055,38 @@
         productsDiv.style.display = 'none';
         emptyDiv.style.display = 'none';
 
-        if (announcement) {
+        const announcementList = Array.isArray(announcement) ? announcement : (announcement ? [announcement] : []);
+
+        if (announcementList.length) {
             hasAnnouncement = true;
-            let imgHtml = '';
-            if (announcement.image) {
-                imgHtml = `<img src="${announcement.image}" class="announcement-img" onerror="this.style.display='none'" alt="pengumuman">`;
-            }
-            announcementDiv.innerHTML = `
-                <div class="announcement-title"><i class="fas fa-megaphone"></i> ${escapeHtml(announcement.title || 'Pengumuman')}</div>
-                <div class="announcement-message">${renderAnnouncementMarkdown(announcement.content || announcement.message || '')}</div>
-                ${imgHtml}
-            `;
+            const slides = announcementList.map(item => {
+                const imgHtml = item.image
+                    ? `<img src="${item.image}" class="announcement-img" onerror="this.style.display='none'" alt="pengumuman">`
+                    : '';
+                return `<article class="announcement-slide">
+                    <div class="announcement-title"><i class="fas fa-megaphone"></i> ${escapeHtml(item.title || 'Pengumuman')}</div>
+                    <div class="announcement-message">${renderAnnouncementMarkdown(item.content || item.message || '')}</div>
+                    ${imgHtml}
+                </article>`;
+            }).join('');
+            const dots = announcementList.length > 1
+                ? `<div class="announcement-dots">${announcementList.map((_, i) => `<button type="button" class="announcement-dot${i === 0 ? ' active' : ''}" data-index="${i}" aria-label="Pengumuman ${i + 1}"></button>`).join('')}</div>`
+                : '';
+            announcementDiv.innerHTML = `<div class="announcement-carousel">${slides}</div>${dots}`;
             announcementDiv.style.display = 'block';
+
+            const carousel = announcementDiv.querySelector('.announcement-carousel');
+            const dotEls = announcementDiv.querySelectorAll('.announcement-dot');
+            if (carousel && dotEls.length) {
+                const paintDots = () => {
+                    const index = Math.round(carousel.scrollLeft / Math.max(1, carousel.clientWidth));
+                    dotEls.forEach((dot, i) => dot.classList.toggle('active', i === index));
+                };
+                carousel.addEventListener('scroll', paintDots, { passive: true });
+                dotEls.forEach(dot => dot.addEventListener('click', () => {
+                    carousel.scrollTo({ left: Number(dot.dataset.index) * carousel.clientWidth, behavior: 'smooth' });
+                }));
+            }
         }
 
         if (products && products.length > 0) {

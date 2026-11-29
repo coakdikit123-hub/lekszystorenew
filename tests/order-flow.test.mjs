@@ -246,6 +246,20 @@ test('admin dapat mengubah urutan produk dan kategori', async () => {
     assert.equal((await db.collection('categories').findOne({ name: 'urut-y' })).order, 0);
 });
 
+test('admin dapat mengubah urutan pengumuman', async () => {
+    const first = await request(admin, 'POST', { action: 'addAnnouncement', title: 'Urut Satu', content: 'isi satu', isActive: true }, {}, true);
+    const second = await request(admin, 'POST', { action: 'addAnnouncement', title: 'Urut Dua', content: 'isi dua', isActive: true }, {}, true);
+    assert.equal(first.statusCode, 200);
+    assert.equal(second.statusCode, 200);
+
+    const ids = [String(second.body.id), String(first.body.id)];
+    const moved = await request(admin, 'POST', { action: 'reorder', kind: 'announcements', ids }, {}, true);
+    assert.equal(moved.statusCode, 200);
+
+    const list = await request(admin, 'POST', { action: 'getAnnouncements' }, {}, true);
+    assert.deepEqual(list.body.slice(0, 2).map(a => a.title), ['Urut Dua', 'Urut Satu']);
+});
+
 test('testimoni hanya untuk pesanan selesai dan tampil setelah disetujui admin', async () => {
     const pending = await request(checkout, 'POST', {
         productId: 1, transactionId: '#LS-TEST-REV', customer
