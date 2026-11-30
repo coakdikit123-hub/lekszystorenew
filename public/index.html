@@ -2179,15 +2179,17 @@
         localStorage.setItem('restockWatch', JSON.stringify(next));
     }
 
+    // "Jangan tampilkan lagi" hanya menekan bagian Produk Baru & Stok Kembali,
+    // agar pengumuman penting (info toko, perubahan harga, dsb.) tetap tampil.
     async function checkForUpdates() {
-        if (dontShowPopup || isPopupShowing) return;
+        if (isPopupShowing) return;
         try {
             const watchedIds = restockWatchList().map(item => Number(item.id)).filter(Boolean);
             // Tanpa email: hanya menanyakan produk yang ditandai di browser ini.
             const [announcementRes, productsRes, restockRes] = await Promise.all([
                 fetch('/api/announcements?_=' + Date.now(), { cache: 'no-store' }),
                 fetch('/api/products?_=' + Date.now(), { cache: 'no-store' }),
-                watchedIds.length ? fetch('/api/restock?action=status', {
+                !dontShowPopup && watchedIds.length ? fetch('/api/restock?action=status', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ productIds: watchedIds })
                 }).catch(() => null) : null
@@ -2208,20 +2210,24 @@
                 lastSeenAnnouncementId = latestAnnouncement._id;
                 localStorage.setItem('lastSeenAnnouncementId', lastSeenAnnouncementId);
             }
-            const newProducts = products.filter(p => {
-                if (!p.createdAt) return false;
-                const prodTime = new Date(p.createdAt).getTime();
-                return prodTime > lastSeenTimestamp;
-            });
-            if (newProducts.length > 0) {
-                hasNew = true;
-                const now = Date.now();
-                lastSeenTimestamp = now;
-                localStorage.setItem('lastSeenTimestamp', lastSeenTimestamp);
-            }
-            if (restocks.length > 0) {
-                hasNew = true;
-                restocks.forEach(p => restockWatchRemove(p.id));
+            // Produk baru & restok ditekan saat user memilih "Jangan tampilkan lagi".
+            let newProducts = [];
+            if (!dontShowPopup) {
+                newProducts = products.filter(p => {
+                    if (!p.createdAt) return false;
+                    const prodTime = new Date(p.createdAt).getTime();
+                    return prodTime > lastSeenTimestamp;
+                });
+                if (newProducts.length > 0) {
+                    hasNew = true;
+                    const now = Date.now();
+                    lastSeenTimestamp = now;
+                    localStorage.setItem('lastSeenTimestamp', lastSeenTimestamp);
+                }
+                if (restocks.length > 0) {
+                    hasNew = true;
+                    restocks.forEach(p => restockWatchRemove(p.id));
+                }
             }
             if (hasNew) {
                 showModernPopup(announcementData, newProducts, restocks);
