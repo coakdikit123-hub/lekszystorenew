@@ -1992,7 +1992,7 @@
         return btn;
     }
 
-    async function loadCategories() {
+    async function loadCategories(silent) {
         const container = document.querySelector('.filter-container');
         if (!container) return;
         const activeBtn = document.querySelector('.filter-btn.active');
@@ -2001,28 +2001,40 @@
             ['all', 'Semua'], ['streaming', 'Streaming'], ['game', 'Game'], ['vpn', 'VPN'],
             ['editing', 'Editing'], ['ai', 'AI'], ['aplikasi', 'Aplikasi'], ['suntiksosmed', 'Suntik Sosmed']
         ];
+        let changed = false;
         try {
             const res = await fetch('/api/categories?_=' + Date.now(), { cache: 'no-store' });
             const data = await res.json();
             const categories = Array.isArray(data) ? data : [];
             if (categories.length === 0) throw new Error('Kategori kosong');
-            categoryImageMap = new Map(categories.filter(c => c.image).map(c => [
+            const nextMap = new Map(categories.filter(c => c.image).map(c => [
                 String(c.name || '').trim().toLowerCase().replace(/[\s_-]+/g, ''),
                 c.image
             ]));
-            const items = [['all', 'Semua', '', '']];
-            categories.forEach(c => {
-                const name = String(c.name || '').trim().toLowerCase();
-                if (name) items.push([name, name.charAt(0).toUpperCase() + name.slice(1), c.icon || 'category', c.image || '']);
-            });
-            const map = new Map();
-            items.forEach(([k, l, i, im]) => { if (!map.has(k)) map.set(k, [k, l, i, im]); });
-            container.innerHTML = '';
-            map.forEach(([k, l, i, im]) => container.appendChild(buildCategoryFilterButton(k, l, i, im)));
+            // Bandingkan dengan data sebelumnya: kalau kategori tidak berubah,
+            // biarkan tombol filter yang sudah ada (tidak di-render ulang).
+            if (!container.querySelector('.filter-btn') || categoryImageMap.size !== nextMap.size) {
+                changed = true;
+            } else {
+                for (const [k, v] of nextMap) if (categoryImageMap.get(k) !== v) { changed = true; break; }
+            }
+            if (!categoryImageMap || changed) {
+                categoryImageMap = nextMap;
+                const items = [['all', 'Semua', '', '']];
+                categories.forEach(c => {
+                    const name = String(c.name || '').trim().toLowerCase();
+                    if (name) items.push([name, name.charAt(0).toUpperCase() + name.slice(1), c.icon || 'category', c.image || '']);
+                });
+                const map = new Map();
+                items.forEach(([k, l, i, im]) => { if (!map.has(k)) map.set(k, [k, l, i, im]); });
+                container.innerHTML = '';
+                map.forEach(([k, l, i, im]) => container.appendChild(buildCategoryFilterButton(k, l, i, im)));
+            }
         } catch (err) {
             console.error('Gagal memuat kategori:', err);
             container.innerHTML = '';
             fallback.forEach(([k, l]) => container.appendChild(buildCategoryFilterButton(k, l, k === 'all' ? '' : 'tag', '')));
+            changed = true;
         }
         const resolved = container.querySelector(`.filter-btn[data-category="${CSS.escape(activeKey)}"]`) ? activeKey : 'all';
         container.querySelectorAll('.filter-btn').forEach(btn => {
@@ -2031,7 +2043,9 @@
             CATEGORY_BTN_ACTIVE.forEach(c => btn.classList.toggle(c, on));
             CATEGORY_BTN_IDLE.forEach(c => btn.classList.toggle(c, !on));
         });
-        if (allProducts.length) renderProducts(getFilteredProducts());
+        // Polling diam-diam: render penuh hanya saat pertama kali atau data berubah,
+        // supaya grid produk tidak berkedip setiap 30 detik.
+        if (!silent || changed) renderProducts(getFilteredProducts());
     }
 
     let categoryImageMap = new Map();
@@ -2377,19 +2391,23 @@
         };
     }
 
-    // Polling update
+    // Polling diam-diam: latar belakang hanya menarik data, tidak me-render ulang
+    // grid produk kecuali ada perubahan nyata. Popup tetap lewat checkForUpdates().
     setInterval(async () => {
         try {
             const res = await fetch('/api/products?_=' + Date.now(), { cache: 'no-store' });
             const products = await res.json();
-            const currentIds = products.map(p => p.id).sort();
-            const prevIds = allProducts.map(p => p.id).sort();
-            if (JSON.stringify(currentIds) !== JSON.stringify(prevIds) || JSON.stringify(products.map(p => p.stock)) !== JSON.stringify(allProducts.map(p => p.stock))) {
+            const sig = list => JSON.stringify([...list].sort((a, b) => a.id - b.id).map(p => [p.id, p.stock, p.order, p.name, p.price, p.hot]));
+            const changed = sig(products) !== sig(allProducts);
+            if (changed) {
                 allProducts = products.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+                // Ada data berubah: baru render ulang grid dengan filter aktif saat ini.
+                renderProducts(getFilteredProducts());
+                // Popup Informasi Terbaru memakai jalur yang sama seperti sebelumnya.
                 await checkForUpdates();
             }
-            // Foto/urutan kategori bisa berubah kapan saja, jadi selalu tarik ulang.
-            await loadCategories();
+            // Kategori hanya di-render ulang bila memang berubah (silent = true).
+            await loadCategories(true);
         } catch(e) {}
     }, 30000);
 
