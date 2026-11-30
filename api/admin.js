@@ -603,10 +603,7 @@ export default async function handler(req, res) {
         }
 
         if (action === 'auditLogs') {
-            const limit = Math.min(Math.max(Number(req.body.limit) || 50, 1), 200);
-            if (req.method !== 'POST') {
-                return res.status(405).json({ error: 'Method not allowed' });
-            }
+            const limit = Math.min(Math.max(Number((req.method === 'GET' ? req.query : req.body).limit) || 50, 1), 200);
             const logs = await db.collection('audit_logs')
                 .find({}, { projection: { action: 1, actor: 1, target: 1, detail: 1, ip: 1, createdAt: 1 } })
                 .sort({ createdAt: -1 })

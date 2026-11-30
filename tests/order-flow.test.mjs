@@ -287,6 +287,10 @@ test('admin dapat mengganti foto dan membaca audit log', async () => {
     assert.equal(logs.statusCode, 200);
     assert.ok(Array.isArray(logs.body));
     assert.ok(logs.body.some(log => log.action === 'save_admin_photo'));
+    // Panel admin menarik log lewat GET (?action=auditLogs&limit=50); aksi baca harus menerima GET juga.
+    const logsGet = await request(admin, 'GET', {}, { action: 'auditLogs', limit: 5 }, true);
+    assert.equal(logsGet.statusCode, 200);
+    assert.ok(Array.isArray(logsGet.body));
 });
 
 test('kategori baru tanpa gambar tetap terhubung ke produk walau nama berbeda spasi', async () => {
