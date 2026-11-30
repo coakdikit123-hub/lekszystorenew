@@ -2247,7 +2247,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             tr.innerHTML = `
                     <td class="py-3 px-4"><input type="checkbox" class="product-checkbox rounded border-[#4a4455]/30 bg-[#060e20] text-[#d2bbff] focus:ring-[#d2bbff]" data-id="${productId}"></td>
                     <td class="py-3 px-4">
-                        <img src="${adminProductImage(p)}" alt="${p.name}" class="w-10 h-10 rounded-lg object-cover border border-[#4a4455]/20 product-image-preview" onerror="this.src='/gambar/placeholder.png'">
+                        <img src="${adminProductImage(p)}" alt="${escapeHtml(p.name)}" class="w-10 h-10 rounded-lg object-cover border border-[#4a4455]/20 product-image-preview" onerror="this.onerror=null;this.src='/gambar/logo2.png'">
                     </td>
                     <td class="py-3 px-4"><span class="font-medium">${p.name || 'Tanpa nama'}</span></td>
                     <td class="py-3 px-4 hidden sm:table-cell"><span class="text-xs bg-[#222a3d] text-[#ccc3d8] px-3 py-1 rounded-full border border-[#4a4455]/20">${p.category || 'game'}</span></td>
@@ -2350,7 +2350,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         if (category?.image && (!own || own === legacy || ownKey === adminCategoryKey(legacy))) {
             return category.image;
         }
-        return own || category?.image || '/gambar/placeholder.png';
+        return own || category?.image || '/gambar/logo2.png';
     }
 
     // ===== URUTAN PRODUK & KATEGORI =====

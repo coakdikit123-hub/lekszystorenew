@@ -1490,7 +1490,7 @@
 
             card.innerHTML = `
                 <div class="relative aspect-square overflow-hidden">
-                    <img src="${productImage(p)}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.src='/gambar/placeholder.png'">
+                    <img src="${productImage(p)}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.src='/gambar/logo2.png'">
                     <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black/70"></div>
                     <div class="absolute inset-0 p-3 flex flex-col justify-between">
                         <div class="flex justify-between items-start">
@@ -1977,15 +1977,15 @@
     }
 
     function productImage(p) {
-        const fallback = '/gambar/placeholder.png';
+        const fallback = '/gambar/logo2.png';
         const own = p.image || '';
         const key = normalizeCategoryKey(p.category);
         const categoryImage = categoryImageMap.get(key);
         const legacyImage = key ? `/gambar/${key}.png` : '';
-        if (categoryImage && (!own || own === legacyImage || normalizeCategoryKey(own) === normalizeCategoryKey(legacyImage))) {
-            return categoryImage;
-        }
-        return own || fallback;
+        const isLegacy = own === legacyImage || own === '/gambar/placeholder.png'
+            || normalizeCategoryKey(own) === normalizeCategoryKey(legacyImage);
+        if (categoryImage && (!own || isLegacy)) return categoryImage;
+        return own || categoryImage || fallback;
     }
 
     // Produk menyimpan nama kategori; samakan bentuknya dengan kunci filter.
@@ -2205,7 +2205,7 @@
                 const item = document.createElement('div');
                 item.className = 'product-card-popup';
                 item.innerHTML = `
-                    <img src="${productImage(p)}" class="product-img" onerror="this.src='/gambar/placeholder.png'" alt="${escapeHtml(p.name)}">
+                    <img src="${productImage(p)}" class="product-img" onerror="this.onerror=null;this.src='/gambar/logo2.png'" alt="${escapeHtml(p.name)}">
                     <div class="product-info">
                         <div>
                             <h3>${escapeHtml(p.name)}</h3>
