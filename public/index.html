@@ -1,1372 +1,593 @@
 <!DOCTYPE html>
-<html class="dark" lang="id">
+<html lang="id">
 <head>
-    <meta charset="utf-8"/>
-    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" name="viewport"/>
-    <meta name="description" content="LekszyStore - Toko Premium Terbaik dengan Harga Terjangkau">
-    <title>LekszyStore - Best Cheap Premium Store</title>
-    <link rel="icon" type="image/png" href="/gambar/logo.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "on-background": "#dae2fd",
-                        "secondary-fixed": "#ffd9e4",
-                        "tertiary-fixed": "#d8e2ff",
-                        "on-tertiary-container": "#dce5ff",
-                        "outline": "#958da1",
-                        "on-error": "#690005",
-                        "surface-variant": "#2d3449",
-                        "surface-container": "#171f33",
-                        "on-primary": "#3f008e",
-                        "surface-container-lowest": "#060e20",
-                        "error-container": "#93000a",
-                        "accent-cyan": "#22D3EE",
-                        "on-surface-variant": "#ccc3d8",
-                        "surface-container-high": "#222a3d",
-                        "surface-bright": "#31394d",
-                        "primary-container": "#7c3aed",
-                        "bg-deep": "#020617",
-                        "surface-glass": "rgba(15, 23, 42, 0.7)",
-                        "primary": "#d2bbff",
-                        "on-primary-fixed": "#25005a",
-                        "on-tertiary-fixed": "#001a42",
-                        "on-primary-fixed-variant": "#5a00c6",
-                        "on-surface": "#dae2fd",
-                        "surface-tint": "#d2bbff",
-                        "surface-dim": "#0b1326",
-                        "error": "#ffb4ab",
-                        "primary-fixed": "#eaddff",
-                        "secondary-fixed-dim": "#ffb0cd",
-                        "secondary": "#ffb0cd",
-                        "inverse-primary": "#732ee4",
-                        "background": "#0b1326",
-                        "tertiary-container": "#0062d2",
-                        "on-error-container": "#ffdad6",
-                        "inverse-surface": "#dae2fd",
-                        "on-tertiary-fixed-variant": "#004395",
-                        "surface-container-highest": "#2d3449",
-                        "tertiary-fixed-dim": "#adc6ff",
-                        "inverse-on-surface": "#283044",
-                        "secondary-container": "#aa0266",
-                        "on-tertiary": "#002e6a",
-                        "on-secondary-fixed-variant": "#8c0053",
-                        "tertiary": "#adc6ff",
-                        "on-secondary": "#640039",
-                        "primary-fixed-dim": "#d2bbff",
-                        "outline-variant": "#4a4455",
-                        "on-primary-container": "#ede0ff",
-                        "success-green": "#10B981",
-                        "on-secondary-fixed": "#3e0022",
-                        "on-secondary-container": "#ffbad3",
-                        "surface": "#0b1326",
-                        "surface-container-low": "#131b2e"
-                    },
-                    borderRadius: {
-                        DEFAULT: "0.25rem",
-                        lg: "0.5rem",
-                        xl: "0.75rem",
-                        full: "9999px"
-                    },
-                    spacing: {
-                        "container-max": "1280px",
-                        "gutter": "1rem",
-                        "stack-lg": "1.5rem",
-                        "section-gap": "2rem",
-                        "stack-md": "0.75rem",
-                        "stack-sm": "0.5rem"
-                    },
-                    fontFamily: {
-                        "title-md": ["Plus Jakarta Sans"],
-                        "body-base": ["Inter"],
-                        "headline-lg": ["Plus Jakarta Sans"],
-                        "headline-lg-mobile": ["Plus Jakarta Sans"],
-                        "label-caps": ["Inter"],
-                        "body-sm": ["Inter"],
-                        "display-hero": ["Plus Jakarta Sans"]
-                    },
-                    fontSize: {
-                        "title-md": ["16px", { lineHeight: "1.5", fontWeight: "600" }],
-                        "body-base": ["14px", { lineHeight: "1.6", fontWeight: "400" }],
-                        "headline-lg": ["28px", { lineHeight: "1.2", fontWeight: "600" }],
-                        "headline-lg-mobile": ["20px", { lineHeight: "1.2", fontWeight: "600" }],
-                        "label-caps": ["10px", { lineHeight: "1", fontWeight: "500" }],
-                        "body-sm": ["12px", { lineHeight: "1.5", fontWeight: "400" }],
-                        "display-hero": ["36px", { lineHeight: "1.1", letterSpacing: "-0.02em", fontWeight: "600" }]
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* ===== GLOBAL ===== */
-        .hero-index {
-            font-size: 11px;
-            font-weight: 500;
-            letter-spacing: 0.04em;
-            color: #958da1;
-            font-variant-numeric: tabular-nums;
-        }
-        .section-head {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px 12px;
-            margin-bottom: 16px;
-        }
-        .section-head .hero-index { margin-right: 2px; }
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="LekszyStore - akun premium untuk aplikasi favorit. Stok dan harga tampil apa adanya, bayar lewat QRIS."/>
+<meta name="theme-color" content="#0a1220"/>
+<title>LekszyStore - akun premium</title>
+<link rel="icon" type="image/png" href="/gambar/logo2.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+:root {
+    --blue: #2e8fe6;
+    --blue-hi: #4b9ff0;
+    --violet: #a234f0;
+    --ink: #0a1220;
+    --ink-2: #0f1a2d;
+    --ink-3: #152238;
+    --line: rgba(214, 226, 248, 0.10);
+    --line-strong: rgba(214, 226, 248, 0.20);
+    --text: #e4ebf9;
+    --muted: #8e9cb5;
+    --dim: #64738d;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --radius: 10px;
+    --font: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+img { display: block; max-width: 100%; }
+h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -0.015em; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
 
-        /* Kartu produk: foto dominan, teks rapat di bawah, satu penanda stok */
-        .product-card {
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            background: #131b2e;
-            transition: border-color 0.16s ease, background-color 0.16s ease;
-        }
-        .product-card:hover { border-color: rgba(255, 255, 255, 0.18); }
-        .product-card-media {
-            position: relative;
-            aspect-ratio: 4 / 3;
-            overflow: hidden;
-            background: #060e20;
-        }
-        .product-card-body {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            padding: 12px;
-            flex: 1;
-        }
-        .product-card-stock {
-            margin-top: 2px;
-            font-size: 11px;
-            color: #94a3b8;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-variant-numeric: tabular-nums;
-        }
-        .product-card-stock.is-out { color: #ef4444; }
-        .stock-dot {
-            width: 5px;
-            height: 5px;
-            border-radius: 50%;
-            background: #f59e0b;
-            flex-shrink: 0;
-        }
-        .product-card-foot {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-top: auto;
-            padding-top: 8px;
-        }
-        .product-card-foot .btn-buy-mini {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-        }
-        .product-card-foot .btn-buy-mini:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
+.wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+.num { font-variant-numeric: tabular-nums; }
 
-        /* Panduan: daftar bernomor, satu kolom, tanpa kartu bertumpuk */
-        .step-row {
-            display: flex;
-            align-items: flex-start;
-            gap: 14px;
-            padding: 14px 16px;
-        }
-        .step-num {
-            flex-shrink: 0;
-            width: 22px;
-            font-size: 11px;
-            font-weight: 500;
-            line-height: 1.9;
-            color: #958da1;
-            font-variant-numeric: tabular-nums;
-        }
+.nav { position: sticky; top: 0; z-index: 50; background: var(--ink); border-bottom: 1px solid var(--line); }
+.nav-in { display: flex; align-items: center; gap: 24px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
+.brand img { width: 30px; height: 30px; border-radius: 7px; }
+.nav-links { display: none; align-items: center; gap: 22px; font-size: 13px; }
+.nav-links a { color: var(--muted); padding-bottom: 2px; border-bottom: 1px solid transparent; }
+.nav-links a:hover { color: var(--text); }
+.nav-links a[aria-current="page"] { color: var(--text); border-bottom-color: var(--blue); }
+.nav-act { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.wa-label { display: none; }
+@media (min-width: 420px) { .wa-label { display: inline; } }
+.icon-btn {
+    width: 34px; height: 34px; display: grid; place-items: center;
+    border: 1px solid var(--line); border-radius: 8px; background: transparent;
+    color: var(--muted); font-size: 14px;
+}
+.icon-btn:hover { color: var(--text); border-color: var(--line-strong); }
+.btn-wa {
+    display: inline-flex; align-items: center; gap: 7px;
+    height: 34px; padding: 0 13px; border-radius: 8px;
+    background: var(--blue); color: #04101f; font-size: 12.5px; font-weight: 600;
+}
+.btn-wa i { font-size: 14px; }
+.btn-wa:hover { background: var(--blue-hi); }
+@media (min-width: 880px) { .nav-links { display: flex; } .menu-btn { display: none; } }
 
-        /* Testimoni: kutipan, bukan kartu dekoratif */
-        .review-card {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding: 16px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            background: #131b2e;
-        }
-        .review-card .review-meta {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            gap: 8px;
-        }
-        .review-card .review-stars {
-            font-size: 10px;
-            color: #fbbf24;
-            letter-spacing: 0.06em;
-        }
-        .review-card .review-quote {
-            font-size: 0.875rem;
-            line-height: 1.6;
-            color: #c3c8d6;
-        }
-        .review-card .review-foot {
-            font-size: 11px;
-            color: #958da1;
-            padding-top: 8px;
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
-        }
-        .material-symbols-outlined {
-            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-            display: inline-block;
-            vertical-align: middle;
-        }
-        .glass-card {
-            background: #131b2e;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .glass-card-hover:hover {
-            border-color: rgba(210, 187, 255, 0.28);
-        }
-        .primary-gradient {
-            background: #7c3aed;
-        }
-        body {
-            background-color: #020617;
-            color: #dae2fd;
-        }
-        .scrollbar-hide::-webkit-scrollbar {
-            display: none;
-        }
-        .scrollbar-hide {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
+.side-overlay {
+    position: fixed; inset: 0; background: rgba(4, 9, 18, 0.7); z-index: 1000;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.side-overlay.on { opacity: 1; pointer-events: auto; }
+.side {
+    position: fixed; top: 0; bottom: 0; left: 0; width: 290px; z-index: 1001;
+    background: var(--ink-2); border-right: 1px solid var(--line);
+    padding: 18px; display: flex; flex-direction: column;
+    transform: translateX(-102%); transition: transform .22s ease;
+}
+.side.on { transform: none; }
+.side-top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.side-top strong { font-size: 14px; font-weight: 600; }
+.side-body { flex: 1; overflow-y: auto; padding-top: 14px; }
+.guide-details { border: 1px solid var(--line); border-radius: 8px; }
+.guide-summary { padding: 10px 12px; font-size: 13px; color: var(--muted); cursor: pointer; list-style: none; }
+.guide-summary::-webkit-details-marker { display: none; }
+.guide-summary::after { content: "+"; float: right; color: var(--dim); }
+.guide-details[open] .guide-summary::after { content: "\2212"; }
+.guide-content { padding: 0 12px 12px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+.side-nav { display: flex; flex-direction: column; gap: 2px; margin-top: 14px; }
+.side-nav a { display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 8px; font-size: 13.5px; color: var(--muted); }
+.side-nav a i { width: 16px; text-align: center; font-size: 13px; }
+.side-nav a:hover { background: var(--ink-3); color: var(--text); }
+.side-nav a[aria-current="page"] { color: var(--text); background: var(--ink-3); }
+.side-foot { border-top: 1px solid var(--line); padding-top: 12px; display: flex; gap: 8px; }
 
-        /* ===== ANNOUNCEMENT BANNER (BARU) ===== */
-        .announcement-banner {
-            background: #131b2e;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
-            padding: 14px 20px;
-            margin-bottom: 20px;
-            transition: border-color 0.2s;
-        }
-        .announcement-banner:hover {
-            border-color: rgba(255, 255, 255, 0.16);
-        }
-        .announcement-banner .icon-wrap {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 32px;
-            height: 32px;
-            background: rgba(255, 255, 255, 0.06);
-            border-radius: 8px;
-            flex-shrink: 0;
-        }
-        .announcement-banner .icon-wrap i {
-            color: #94a3b8;
-            font-size: 16px;
-        }
-        .announcement-banner .header {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            flex-wrap: wrap;
-            margin-bottom: 16px;
-        }
-        .announcement-banner .content {
-            display: grid;
-            gap: 12px;
-        }
-        .announcement-banner .header-text h4 {
-            font-weight: 700;
-            color: #f3f4f6;
-            font-size: 1rem;
-            margin-bottom: 4px;
-        }
-        .announcement-banner .header-text p,
-        .announcement-banner .announcement-item p {
-            color: #ccc3d8;
-            font-size: 0.85rem;
-            line-height: 1.5;
-            margin-top: 0;
-        }
-        .announcement-banner .announcement-item {
-            padding: 14px 16px;
-            background: rgba(255,255,255,0.05);
-            border-radius: 14px;
-            border: 1px solid rgba(255,255,255,0.08);
-        }
+.eyebrow { display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: var(--dim); }
+.eyebrow b { font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rule { flex: 1; height: 1px; background: var(--line); }
+.section { padding: 40px 0; }
+.section + .section { border-top: 1px solid var(--line); }
+@media (min-width: 768px) { .section { padding: 56px 0; } }
 
-        /* ===== TOMBOL BELI ===== */
-        .btn-buy-mini {
-            position: relative;
-            z-index: 20 !important;
-        }
+.hero { padding: 32px 20px 0; }
+.hero-grid { display: grid; gap: 28px; }
+.hero-copy h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 600; margin: 16px 0 14px; }
+.hero-copy h1 em { font-style: normal; color: var(--blue); }
+.hero-copy .lede { max-width: 46ch; color: var(--muted); font-size: 15px; }
+.hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 22px; }
+.btn-primary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 42px; padding: 0 18px; border: 0; border-radius: 8px;
+    background: var(--blue); color: #04101f; font-size: 13.5px; font-weight: 600;
+}
+.btn-primary:hover { background: var(--blue-hi); }
+.btn-ghost {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 42px; padding: 0 16px; border-radius: 8px; background: transparent;
+    border: 1px solid var(--line-strong); color: var(--text); font-size: 13.5px; font-weight: 500;
+}
+.btn-ghost:hover { border-color: var(--blue); color: var(--blue); }
+.hero-banner { position: relative; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--ink-3); aspect-ratio: 16 / 9; }
+.hero-banner img { width: 100%; height: 100%; object-fit: cover; }
+.hero-facts { display: grid; grid-template-columns: 1fr; margin-top: 24px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.hero-facts div { padding: 14px 16px; display: flex; align-items: baseline; gap: 10px; font-size: 13.5px; }
+.hero-facts div + div { border-top: 1px solid var(--line); }
+.hero-facts b { font-weight: 600; font-size: 17px; font-variant-numeric: tabular-nums; }
+.hero-facts span { color: var(--muted); }
+@media (min-width: 768px) {
+    .hero-facts { grid-template-columns: repeat(3, 1fr); }
+    .hero-facts div + div { border-top: 0; border-left: 1px solid var(--line); }
+}
+@media (min-width: 960px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr); align-items: center; gap: 40px; }
+    .hero-banner { aspect-ratio: 4 / 3; }
+}
 
-        /* ===== SIDEBAR ===== */
-        .sidebar-overlay {
-            position: fixed; inset: 0; background: rgba(2,6,23,0.7); z-index: 1001;
-            opacity: 0; pointer-events: none; transition: opacity 0.24s;
-        }
-        .sidebar-overlay.active { opacity: 1; pointer-events: all; }
-        .sidebar {
-            width: 280px; position: fixed; left: -300px; top: 0; bottom: 0;
-            background: #0b1326; z-index: 1002;
-            padding: 20px; display: flex; flex-direction: column;
-            transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.4, 1); border-right: 1px solid rgba(255,255,255,0.08);
-            transform: translateX(-100%);
-        }
-        .sidebar.active { transform: translateX(0); left: 0; }
-        .sidebar-header {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;
-        }
-        .logo-wrapper { display: flex; align-items: center; gap: 12px; }
-        .logo-wrapper i,
-        .logo-wrapper .logo-text {
-            color: #dae2fd;
-            font-weight: 600;
-        }
-        .close-sidebar {
-            width: 32px; height: 32px; background: rgba(255,255,255,0.05);
-            border: none; border-radius: 8px; color: #94a3b8; cursor: pointer;
-        }
-        .sidebar-menu-wrapper { flex-grow: 1; overflow-y: auto; padding-right: 4px; }
-        .sidebar-menu-wrapper::-webkit-scrollbar { width: 4px; }
-        .sidebar-menu-wrapper::-webkit-scrollbar-track { background: transparent; border-radius: 8px; }
-        .sidebar-menu-wrapper::-webkit-scrollbar-thumb { background: #4a4455; border-radius: 8px; }
-        .guide-details {
-            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 8px; margin-bottom: 16px;
-        }
-        .guide-summary {
-            padding: 12px 16px; font-weight: 500; font-size: 0.8125rem;
-            cursor: pointer; display: flex; justify-content: space-between;
-        }
-        .guide-summary::after {
-            content: '\f0d7'; font-family: 'Font Awesome 6 Free'; font-weight: 900;
-            color: #94a3b8;
-        }
-        .guide-content {
-            padding: 0 16px 16px; font-size: 0.8125rem; color: #94a3b8; line-height: 1.6;
-        }
-        .nav-links { display: flex; flex-direction: column; gap: 4px; }
-        .nav-item {
-            padding: 10px 12px; border-radius: 8px; text-decoration: none;
-            color: #ccc3d8; font-weight: 500; font-size: 0.8125rem; display: flex; align-items: center;
-            gap: 12px; background: transparent;
-            border: 1px solid transparent; transition: background-color 0.2s, color 0.2s;
-        }
-        .nav-item i {
-            width: 18px; text-align: center; color: #94a3b8;
-        }
-        .nav-item:hover {
-            background: rgba(255,255,255,0.04); color: #f3f4f6;
-            border-color: rgba(255,255,255,0.08);
-        }
-        .nav-item.active {
-            background: rgba(255,255,255,0.06);
-            border-color: rgba(255,255,255,0.08);
-            color: #ffffff;
-        }
-        .sidebar-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); text-align: center; }
-        .social-row { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
-        .social-icon {
-            width: 36px; height: 36px; border-radius: 8px;
-            border: 1px solid rgba(255,255,255,0.08);
-            background: rgba(255,255,255,0.03);
-            display: flex; align-items: center; justify-content: center;
-            transition: border-color 0.2s; color: inherit; text-decoration: none;
-        }
-        .social-icon:hover { border-color: rgba(255,255,255,0.16); }
-        .social-icon.ig { color: #ccc3d8; }
-        .social-icon.tk { color: #ccc3d8; }
-        .social-icon.wa { color: #ccc3d8; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.search { position: relative; flex: 1 1 260px; }
+.search i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 12.5px; color: var(--dim); }
+.search input {
+    width: 100%; height: 42px; padding: 0 14px 0 36px;
+    background: var(--ink-2); border: 1px solid var(--line); border-radius: 8px;
+    color: var(--text); font-size: 14px; font-family: inherit;
+}
+.search input::placeholder { color: var(--dim); }
+.search input:focus { outline: none; border-color: var(--blue); }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 2px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.filter-btn {
+    flex: 0 0 auto; height: 32px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: transparent; color: var(--muted);
+    font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.filter-btn i { font-size: 11px; }
+.filter-btn .cat-ico { width: 14px; height: 14px; border-radius: 50%; object-fit: cover; }
+.filter-btn:hover { border-color: var(--line-strong); color: var(--text); }
+.filter-btn.active { background: var(--ink-3); border-color: var(--blue); color: var(--text); }
 
-        /* ===== MODAL ORDER FORM ===== */
-        .order-form-modal {
-            position: fixed;
-            inset: 0;
-            background: rgba(2, 6, 23, 0.9);
-            z-index: 1999;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            transition: opacity 0.24s ease;
-        }
-        .order-form-modal.active {
-            display: flex;
-            opacity: 1;
-        }
-        .order-form-container {
-            width: 100%;
-            max-width: 440px;
-            max-height: 90vh;
-            overflow-y: auto;
-            background: #0b1326;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: 28px;
-            transform: translateY(8px);
-            transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.4, 1);
-            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
-        }
-        .order-form-modal.active .order-form-container {
-            transform: translateY(0);
-        }
-        .order-form-container h2 {
-            font-size: 1.25rem;
-            font-weight: 500;
-            color: #f3f4f6;
-            margin-bottom: 6px;
-        }
-        .order-form-container .subtitle {
-            color: #94a3b8;
-            font-size: 0.875rem;
-            margin-bottom: 20px;
-        }
-        .order-form-container label {
-            display: block;
-            font-size: 0.8125rem;
-            font-weight: 500;
-            color: #94a3b8;
-            margin-bottom: 4px;
-        }
-        .order-form-container input {
-            width: 100%;
-            padding: 12px 16px;
-            background: #060e20;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
-            color: #f3f4f6;
-            font-size: 0.95rem;
-            transition: border-color 0.2s;
-            margin-bottom: 16px;
-        }
-        .order-form-container input:focus {
-            outline: none;
-            border-color: #7c3aed;
-            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
-        }
-        .order-form-container input::placeholder {
-            color: #64748b;
-        }
-        .order-form-container .btn-submit {
-            width: 100%;
-            padding: 14px;
-            background: #7c3aed;
-            border: none;
-            border-radius: 10px;
-            color: white;
-            font-weight: 600;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: background-color 0.2s;
-            margin-top: 8px;
-        }
-        .order-form-container .btn-submit:hover {
-            background: #8b4bf0;
-        }
-        .order-form-container .btn-submit:active {
-            background: #6d28d9;
-        }
-        .order-form-container .btn-close-form {
-            background: none;
-            border: none;
-            color: #94a3b8;
-            cursor: pointer;
-            font-size: 0.85rem;
-            margin-top: 12px;
-            transition: color 0.2s;
-            width: 100%;
-            text-align: center;
-        }
-        .order-form-container .btn-close-form:hover {
-            color: #f3f4f6;
-        }
-        .order-form-container .product-name-preview {
-            background: rgba(124, 58, 237, 0.1);
-            border-radius: 10px;
-            padding: 10px 14px;
-            margin-bottom: 18px;
-            border: 1px solid rgba(124, 58, 237, 0.2);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .order-form-container .product-name-preview span {
-            color: #d2bbff;
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
+.cat-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; margin-bottom: 18px; }
+.cat-head h2 { font-size: 22px; }
+.cat-head .count { font-size: 13px; color: var(--dim); }
+.cat-tools { margin-left: auto; display: flex; gap: 8px; }
+.sel {
+    height: 32px; padding: 0 10px; border-radius: 8px; font-size: 12.5px;
+    background: var(--ink-2); border: 1px solid var(--line); color: var(--text); font-family: inherit;
+}
+.sel:focus { outline: none; border-color: var(--blue); }
+.tog {
+    height: 32px; padding: 0 12px; border-radius: 8px; font-size: 12.5px;
+    background: transparent; border: 1px solid var(--line); color: var(--muted);
+    display: inline-flex; align-items: center; gap: 6px;
+}
+.tog[aria-pressed="true"] { border-color: var(--warn); color: var(--warn); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } }
+@media (min-width: 960px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } }
+.product-card {
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius);
+    transition: border-color .15s;
+}
+.product-card:hover { border-color: var(--line-strong); }
+.product-card-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--ink-3); }
+.product-card-media img { width: 100%; height: 100%; object-fit: cover; }
+.tag-hot { position: absolute; top: 8px; left: 8px; background: rgba(10, 18, 32, 0.82); color: var(--warn); font-size: 10.5px; font-weight: 500; padding: 2px 7px; border-radius: 4px; }
+.tag-out { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10, 18, 32, 0.74); font-size: 12.5px; color: var(--muted); }
+.product-card-body { display: flex; flex-direction: column; gap: 3px; padding: 11px 12px 12px; flex: 1; }
+.product-card .cat { font-size: 11px; color: var(--dim); }
+.product-card h3 { font-size: 13.5px; font-weight: 500; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.product-card .stock { font-size: 11.5px; color: var(--muted); }
+.product-card .stock.low { color: var(--warn); }
+.product-card .stock.out { color: var(--bad); }
+.product-card .foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 9px; border-top: 1px solid var(--line); }
+.product-card .price { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.btn-buy-mini {
+    width: 32px; height: 32px; display: grid; place-items: center; flex-shrink: 0;
+    border: 0; border-radius: 7px; background: var(--blue); color: #04101f; font-size: 12px;
+}
+.btn-buy-mini:hover { background: var(--blue-hi); }
+.btn-buy-mini:disabled { background: var(--ink-3); color: var(--dim); cursor: not-allowed; }
 
-        /* ===== MODAL PEMBAYARAN (CYBERVAULT) ===== */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(2, 6, 23, 0.88);
-            z-index: 2000;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            transition: opacity 0.24s ease;
-        }
-        .modal-overlay.active {
-            display: flex;
-            opacity: 1;
-        }
-        .modal-content-wrapper {
-            width: 100%;
-            max-width: 480px;
-            max-height: 95vh;
-            overflow-y: auto;
-            padding: 20px;
-            transform: translateY(8px);
-            transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.4, 1);
-        }
-        .modal-overlay.active .modal-content-wrapper {
-            transform: translateY(0);
-        }
-        .modal-content-wrapper::-webkit-scrollbar {
-            width: 4px;
-        }
-        .modal-content-wrapper::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 10px;
-        }
-        .modal-content-wrapper::-webkit-scrollbar-thumb {
-            background: #7c3aed;
-            border-radius: 10px;
-        }
+.steps { display: grid; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; list-style: none; }
+.steps li { display: flex; gap: 14px; padding: 14px 16px; }
+.steps li + li { border-top: 1px solid var(--line); }
+.steps .n { flex-shrink: 0; width: 20px; font-size: 11.5px; color: var(--dim); font-variant-numeric: tabular-nums; line-height: 1.8; }
+.steps h4 { font-size: 13.5px; font-weight: 500; }
+.steps p { font-size: 13px; color: var(--muted); }
+.step-note { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+@media (min-width: 860px) {
+    .steps { grid-template-columns: repeat(2, 1fr); }
+    .steps li:nth-child(2) { border-top: 0; }
+    .steps li:nth-child(even) { border-left: 1px solid var(--line); }
+    .steps li:last-child { grid-column: 1 / -1; border-left: 0; }
+}
 
-        .surface-glass-modal {
-            background: #131b2e;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .btn-gradient-modal {
-            background: #7c3aed;
-            transition: background-color 0.2s;
-        }
-        .btn-gradient-modal:hover {
-            background: #8b4bf0;
-        }
-        .btn-gradient-modal:active {
-            background: #6d28d9;
-        }
+.review-card {
+    display: flex; flex-direction: column; gap: 8px; padding: 16px;
+    background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.review-card .meta { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.review-card .who { font-size: 13.5px; font-weight: 500; }
+.review-card .stars { font-size: 10px; color: var(--warn); letter-spacing: .08em; flex-shrink: 0; }
+.review-card .prod { font-size: 11.5px; color: var(--dim); }
+.review-card blockquote {
+    margin: 0; font-size: 13.5px; line-height: 1.6; color: #c3cddf;
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.review-card .date { font-size: 11.5px; color: var(--dim); padding-top: 8px; border-top: 1px solid var(--line); }
+#reviewSummary { display: flex; gap: 10px; align-items: baseline; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+#reviewSummary.hidden { display: none; }
 
-        /* ===== POPUP UPDATE ===== */
-        .popup-modal {
-            position: fixed;
-            inset: 0;
-            background: rgba(2, 6, 23, 0.88);
-            z-index: 2001;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            visibility: hidden;
-            opacity: 0;
-            transition: visibility 0.3s ease, opacity 0.3s ease;
-        }
-        .popup-modal.active {
-            visibility: visible;
-            opacity: 1;
-        }
-        .popup-container {
-            width: 92%;
-            max-width: 700px;
-            max-height: 90vh;
-            overflow-y: auto;
-            overscroll-behavior: contain;
-            -webkit-overflow-scrolling: touch;
-            background: #0b1326;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
-            transform: scale(0.97) translateY(8px);
-            transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.4, 1);
-        }
-        .popup-modal.active .popup-container {
-            transform: scale(1) translateY(0);
-        }
-        .popup-container::-webkit-scrollbar {
-            width: 4px;
-        }
-        .popup-container::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 10px;
-        }
-        .popup-container::-webkit-scrollbar-thumb {
-            background: #4a4455;
-            border-radius: 10px;
-        }
+.foot { border-top: 1px solid var(--line); padding: 40px 0 24px; }
+.foot-grid { display: grid; gap: 28px; }
+.foot h4 { font-size: 12px; color: var(--dim); font-weight: 500; margin-bottom: 12px; }
+.foot ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.foot ul a { font-size: 13px; color: var(--muted); }
+.foot ul a:hover { color: var(--text); }
+.foot-brand p { font-size: 13px; color: var(--muted); max-width: 34ch; margin-top: 10px; }
+.foot-social { display: flex; gap: 8px; margin-top: 14px; }
+.foot-end { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--dim); }
+.foot-end a:hover { color: var(--text); }
+@media (min-width: 768px) { .foot-grid { grid-template-columns: 1.6fr 1fr 1fr; } }
 
-        .popup-header {
-            padding: 20px 24px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .popup-header .icon-wrap {
-            padding: 8px;
-            background: rgba(255, 255, 255, 0.06);
-            border-radius: 8px;
-        }
-        .popup-header .icon-wrap svg {
-            width: 20px;
-            height: 20px;
-            color: #94a3b8;
-        }
-        .popup-header h2 {
-            font-size: 1.125rem;
-            font-weight: 500;
-            color: white;
-        }
+.modal { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(4, 9, 18, 0.86); }
+.modal.on { display: flex; }
+.modal-card {
+    width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto;
+    background: var(--ink-2); border: 1px solid var(--line-strong); border-radius: 12px;
+    padding: 24px;
+}
+.modal-card h2 { font-size: 18px; }
+.modal-card .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.field { margin-top: 14px; }
+.field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; }
+.field input {
+    width: 100%; height: 40px; padding: 0 12px; border-radius: 8px;
+    background: var(--ink); border: 1px solid var(--line); color: var(--text);
+    font-family: inherit; font-size: 14px;
+}
+.field input:focus { outline: none; border-color: var(--blue); }
+.modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+.modal-actions > * { flex: 1; }
+.close-x { border: 1px solid var(--line); background: transparent; color: var(--muted); width: 34px; height: 34px; border-radius: 8px; flex: 0 0 auto; }
+.close-x:hover { color: var(--text); }
+.prod-preview {
+    display: flex; align-items: center; gap: 9px; margin-top: 16px; padding: 11px 12px;
+    background: var(--ink); border: 1px solid var(--line); border-radius: 8px; font-size: 13.5px;
+}
+.prod-preview i { color: var(--blue); font-size: 13px; }
 
-        .popup-body {
-            padding: 20px 24px;
-        }
+#payModal .modal-card { max-width: 460px; }
+.pay-total { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 0; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.pay-total span { font-size: 12.5px; color: var(--muted); }
+.pay-total b { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.qris-box { width: 100%; max-width: 220px; margin: 0 auto; background: #fff; border-radius: 8px; padding: 10px; }
+.qris-box img { width: 100%; height: auto; }
+.pay-hint { text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+.pay-kv { margin-top: 18px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.pay-kv div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; font-size: 12.5px; }
+.pay-kv div + div { border-top: 1px solid var(--line); }
+.pay-kv span:first-child { color: var(--muted); }
+.pay-kv span:last-child { font-variant-numeric: tabular-nums; }
 
-        .popup-section-title {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 16px;
-            color: #94a3b8;
-        }
-        .popup-section-title svg {
-            width: 18px;
-            height: 18px;
-        }
-        .popup-section-title span {
-            font-weight: 500;
-            font-size: 0.8125rem;
-        }
+.popup-modal { position: fixed; inset: 0; z-index: 2100; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(4, 9, 18, 0.88); }
+.popup-modal.active { display: flex; }
+.popup-container { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; background: var(--ink-2); border: 1px solid var(--line-strong); border-radius: 12px; }
+.popup-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+.popup-header h2 { font-size: 16px; }
+.popup-body { padding: 18px 20px; }
+.popup-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--line); }
+.announcement-card-popup { background: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+.announcement-title { font-size: 14px; font-weight: 500; display: flex; gap: 8px; align-items: center; }
+.announcement-message { font-size: 13px; color: var(--muted); line-height: 1.6; margin-top: 6px; }
+.announcement-img { width: 100%; height: auto; border-radius: 6px; margin-top: 10px; }
+.product-card-popup { display: flex; flex-direction: column; gap: 14px; padding: 12px; background: var(--ink); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 10px; }
+.product-card-popup .product-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: var(--ink-3); }
+.product-card-popup h3 { font-size: 14px; font-weight: 500; }
+.product-card-popup .desc { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.product-card-popup .price-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px; }
+.product-card-popup .price-label { font-size: 11.5px; color: var(--dim); }
+.product-card-popup .price-value { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.product-card-popup .time { font-size: 11.5px; color: var(--dim); display: flex; align-items: center; gap: 4px; }
+@media (min-width: 560px) {
+    .product-card-popup { flex-direction: row; }
+    .product-card-popup .product-img { width: 120px; flex-shrink: 0; }
+    .product-card-popup .product-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+}
+.popup-empty { padding: 28px 0; text-align: center; color: var(--muted); font-size: 13px; }
+.announcement-carousel { position: relative; overflow: hidden; }
+.announcement-track { display: flex; transition: transform .3s ease; }
+.announcement-slide { min-width: 100%; }
+.announcement-dots { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
+.announcement-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); border: 0; padding: 0; }
+.announcement-dot.active { background: var(--blue); }
+.checkbox-wrap { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
 
-        .product-card-popup {
-            background: #131b2e;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-        .product-card-popup:hover {
-            border-color: rgba(255, 255, 255, 0.16);
-        }
-        @media (min-width: 640px) {
-            .product-card-popup {
-                flex-direction: row;
-            }
-        }
-        .product-card-popup .product-img {
-            flex-shrink: 0;
-            width: 100%;
-            max-width: 200px;
-            aspect-ratio: 1/1;
-            object-fit: cover;
-            border-radius: 8px;
-            background: #060e20;
-        }
-        @media (min-width: 640px) {
-            .product-card-popup .product-img {
-                width: 180px;
-                max-width: 180px;
-            }
-        }
-        .product-card-popup .product-info {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-        .product-card-popup .product-info h3 {
-            font-size: 1.125rem;
-            font-weight: 500;
-            color: white;
-            margin-bottom: 4px;
-        }
-        .product-card-popup .product-info .desc {
-            font-size: 0.85rem;
-            color: #94a3b8;
-            line-height: 1.5;
-            margin-bottom: 12px;
-        }
-        .product-card-popup .product-info .price-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 8px;
-        }
-        .product-card-popup .product-info .price-row .price-label {
-            font-size: 0.7rem;
-            color: #94a3b8;
-        }
-        .product-card-popup .product-info .price-row .price-value {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: #d2bbff;
-            font-variant-numeric: tabular-nums;
-        }
-        .product-card-popup .product-info .price-row .time {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 0.7rem;
-            color: #94a3b8;
-        }
-        .product-card-popup .product-info .price-row .time svg {
-            width: 14px;
-            height: 14px;
-        }
-
-        .popup-empty {
-            text-align: center;
-            padding: 40px 20px;
-            color: #94a3b8;
-        }
-
-        .popup-footer {
-            padding: 16px 24px;
-            background: rgba(6, 14, 32, 0.3);
-            border-top: 1px solid rgba(255, 255, 255, 0.05);
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-        @media (min-width: 640px) {
-            .popup-footer {
-                flex-direction: row;
-                align-items: center;
-                justify-content: space-between;
-            }
-        }
-        .popup-footer .checkbox-wrap {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            cursor: pointer;
-        }
-        .popup-footer .checkbox-wrap input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            border-radius: 4px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: #131b2e;
-            accent-color: #7c3aed;
-            cursor: pointer;
-        }
-        .popup-footer .checkbox-wrap label {
-            font-size: 0.85rem;
-            color: #94a3b8;
-            cursor: pointer;
-            transition: color 0.2s;
-        }
-        .popup-footer .checkbox-wrap:hover label {
-            color: #e5e7eb;
-        }
-        .popup-footer .btn-group {
-            display: flex;
-            gap: 12px;
-            width: 100%;
-        }
-        @media (min-width: 640px) {
-            .popup-footer .btn-group {
-                width: auto;
-            }
-        }
-        .popup-footer .btn-group button {
-            flex: 1;
-            padding: 10px 24px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            transition: all 0.2s;
-            border: none;
-            cursor: pointer;
-        }
-        @media (min-width: 640px) {
-            .popup-footer .btn-group button {
-                flex: none;
-            }
-        }
-        .popup-footer .btn-group .btn-close {
-            background: rgba(255, 255, 255, 0.05);
-            color: #d1d5db;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-        .popup-footer .btn-group .btn-close:hover {
-            background: rgba(255, 255, 255, 0.1);
-        }
-        .popup-footer .btn-group .btn-view {
-            background: #7c3aed;
-            color: white;
-        }
-        .popup-footer .btn-group .btn-view:hover {
-            background: #8b4bf0;
-        }
-        .popup-footer .btn-group .btn-view:active {
-            background: #6d28d9;
-        }
-
-        .announcement-card-popup {
-            background: #131b2e;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 16px;
-        }
-        .announcement-card-popup .announcement-title {
-            font-size: 1rem;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: white;
-        }
-        .announcement-card-popup .announcement-title i {
-            color: #94a3b8;
-        }
-        .announcement-card-popup .announcement-message {
-            font-size: 0.85rem;
-            color: #94a3b8;
-            line-height: 1.5;
-            margin-top: 4px;
-        }
-        .announcement-card-popup .announcement-img {
-            max-width: 100%;
-            border-radius: 8px;
-            margin-top: 8px;
-            border: 1px solid rgba(255,255,255,0.05);
-        }
-
-        /* ===== CAROUSEL PENGUMUMAN ===== */
-        /* Satu-satunya area scroll vertikal adalah .popup-container,
-           jadi tidak ada nested scroll yang bikin macet di HP. */
-        .announcement-carousel {
-            overflow: hidden;
-            transition: height 0.3s ease;
-            touch-action: pan-y;
-        }
-        .announcement-track {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.4, 1);
-            will-change: transform;
-        }
-        .announcement-slide {
-            flex: 0 0 100%;
-            min-width: 0;
-        }
-        /* Gambar tampil sesuai resolusi aslinya, tidak dipaksa selebar slide. */
-        .announcement-slide .announcement-img {
-            display: block;
-            width: auto;
-            height: auto;
-            max-width: 100%;
-            margin: 8px auto 0;
-            user-select: none;
-            -webkit-user-drag: none;
-        }
-        .announcement-dots {
-            display: flex;
-            justify-content: center;
-            gap: 6px;
-            margin-top: 12px;
-        }
-        .announcement-dot {
-            width: 8px;
-            height: 8px;
-            padding: 0;
-            border: none;
-            border-radius: 9999px;
-            background: rgba(255,255,255,0.25);
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .announcement-dot.active {
-            width: 20px;
-            background: #d2bbff;
-        }
-
-        /* ===== TOAST ===== */
-        #toast {
-            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-            background: #1e293b; color: white;
-            padding: 12px 24px; border-radius: 10px; font-weight: 500;
-            z-index: 3000; display: none; pointer-events: none; white-space: nowrap;
-            border: 1px solid rgba(255,255,255,0.12);
-            font-size: 0.85rem;
-        }
-        @media (max-width: 640px) {
-            #toast { white-space: normal; max-width: 90%; text-align: center; }
-        }
-
-        /* ===== EMPTY STATE ===== */
-        .empty-state {
-            grid-column: 1/-1; text-align: center; padding: 40px 20px;
-            background: #131b2e; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);
-        }
-        .empty-state i {
-            font-size: 2rem;
-            color: #4a4455;
-            margin-bottom: 12px; display: inline-block;
-        }
-        .empty-state h3 { font-size: 1.1rem; margin-bottom: 6px; color: #f3f4f6; font-weight: 500; }
-        .empty-state p { color: #94a3b8; font-size: 0.85rem; margin-bottom: 16px; }
-        .empty-state button {
-            background: #7c3aed;
-            border: none; padding: 10px 20px; border-radius: 8px;
-            color: white; font-weight: 500; cursor: pointer;
-        }
-        .back-to-top {
-            position: fixed; bottom: 20px; right: 20px;
-            width: 40px; height: 40px; background: #1a1d2e;
-            border: 1px solid rgba(255,255,255,0.08); border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            color: #94a3b8; cursor: pointer; opacity: 0;
-            transform: translateY(20px); transition: opacity 0.2s, transform 0.2s;
-        }
-        .back-to-top.visible { opacity: 1; transform: translateY(0); }
-    </style>
+.empty-state { grid-column: 1 / -1; text-align: center; padding: 40px 20px; background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--radius); }
+.empty-state i { font-size: 22px; color: var(--dim); }
+.empty-state h3 { font-size: 15px; margin: 8px 0 4px; }
+.empty-state p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+.empty-state button { height: 34px; padding: 0 14px; border: 1px solid var(--line-strong); background: transparent; border-radius: 8px; font-size: 12.5px; }
+#toast {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+    background: var(--ink-3); border: 1px solid var(--line-strong); color: var(--text);
+    padding: 10px 18px; border-radius: 8px; font-size: 13px; z-index: 3000;
+    display: none; max-width: 92%; text-align: center;
+}
+.back-to-top {
+    position: fixed; right: 16px; bottom: 16px; width: 38px; height: 38px;
+    display: grid; place-items: center; border-radius: 8px; font-size: 13px;
+    background: var(--ink-3); border: 1px solid var(--line-strong); color: var(--muted);
+    opacity: 0; pointer-events: none; transition: opacity .18s;
+}
+.back-to-top.visible { opacity: 1; pointer-events: auto; }
+</style>
 </head>
-<body class="font-body-base text-body-base selection:bg-primary/30 selection:text-primary">
+<body>
 
-<!-- ===== NAVBAR ===== -->
-<nav class="fixed top-0 w-full z-[60] bg-[#0b1326] border-b border-white/10 h-16">
-    <div class="flex justify-between items-center h-16 px-4 max-w-container-max mx-auto">
-        <div class="flex items-center gap-2">
-            <img alt="LekszyStore Logo" class="h-8 w-8 rounded-lg" src="/gambar/logo2.png" loading="eager">
-            <span class="font-display-hero text-base font-semibold tracking-tight text-white">LekszyStore</span>
+<nav class="nav">
+    <div class="wrap nav-in">
+        <a class="brand" href="#"><img alt="" src="/gambar/logo2.png" width="30" height="30">LekszyStore</a>
+        <div class="nav-links">
+            <a href="#" aria-current="page">Beranda</a>
+            <a href="order-status.html">Cek pesanan</a>
+            <a href="warranty.html">Garansi</a>
+            <a href="saluran.html">Saluran</a>
+            <a href="tips.html">Tips</a>
         </div>
-        <div class="hidden md:flex items-center gap-6">
-            <a class="font-title-md text-xs text-primary font-medium relative after:absolute after:bottom-[-4px] after:left-0 after:w-full after:h-0.5 after:bg-primary after:rounded-full" href="#">Beranda</a>
-            <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="order-status.html">Cek Pesanan</a>
-            <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="warranty.html">Claim Garansi</a>
-            <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="saluran.html">Saluran</a>
-            <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="tips.html">Tips &amp; Trik</a>
-        </div>
-        <div class="flex items-center gap-2">
-            <button onclick="openProfileModal()" class="w-9 h-9 rounded-lg glass-card flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" aria-label="Data pemesanan" title="Data pemesanan">
-                <span class="material-symbols-outlined text-xl">person</span>
-            </button>
-            <a class="primary-gradient text-white px-4 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 hover:brightness-110 transition-colors" href="https://wa.me/6285810630431">
-                <span class="material-symbols-outlined text-sm" aria-hidden="true">chat</span>
-                <span class="hidden sm:inline">Hubungi</span>
-            </a>
-            <button onclick="toggleSidebar()" class="md:hidden w-9 h-9 rounded-lg glass-card flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" aria-label="Buka menu">
-                <span class="material-symbols-outlined text-xl">menu</span>
-            </button>
+        <div class="nav-act">
+            <button class="icon-btn" onclick="openProfileModal()" aria-label="Data pemesanan saya" title="Data pemesanan"><i class="fas fa-user"></i></button>
+            <button class="icon-btn menu-btn" onclick="toggleSidebar()" aria-label="Buka menu"><i class="fas fa-bars"></i></button>
+            <a class="btn-wa" href="https://wa.me/6285810630431"><i class="fab fa-whatsapp"></i><span class="wa-label">WhatsApp</span></a>
         </div>
     </div>
 </nav>
 
-<!-- ===== SIDEBAR ===== -->
-<div class="sidebar-overlay" id="overlay" onclick="toggleSidebar()"></div>
-<aside class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-        <div class="logo-wrapper"><span class="logo-text" style="font-size:1rem;">Menu</span></div>
-        <button class="close-sidebar" onclick="toggleSidebar()" aria-label="Tutup menu"><i class="fas fa-xmark"></i></button>
+<div class="side-overlay" id="overlay" onclick="toggleSidebar()"></div>
+<aside class="side" id="sidebar" aria-label="Menu">
+    <div class="side-top">
+        <strong>Menu</strong>
+        <button class="close-x" onclick="toggleSidebar()" aria-label="Tutup menu"><i class="fas fa-xmark"></i></button>
     </div>
-    <div class="sidebar-menu-wrapper">
+    <div class="side-body">
         <details class="guide-details">
-            <summary class="guide-summary">Panduan order</summary>
+            <summary class="guide-summary">Cara order</summary>
             <div class="guide-content">
                 1. Pilih produk<br>
                 2. Klik tombol keranjang<br>
                 3. Isi data pemesanan<br>
                 4. Scan QRIS<br>
-                5. Unggah bukti atau konfirmasi lewat WhatsApp<br>
-                <span class="text-on-surface-variant">Pesanan diproses admin setelah bukti diterima.</span>
+                5. Unggah bukti atau kirim lewat WhatsApp<br>
+                <span class="muted">Pesanan diproses admin setelah bukti diterima.</span>
             </div>
         </details>
-        <nav class="nav-links">
-            <a href="#" class="nav-item active"><i class="fas fa-house"></i> Beranda</a>
-            <a href="order-status.html" class="nav-item"><i class="fas fa-receipt"></i> Cek Pesanan</a>
-            <a href="warranty.html" class="nav-item"><i class="fas fa-headset"></i> Claim Garansi</a>
-            <a href="saluran.html" class="nav-item"><i class="fas fa-bullhorn"></i> Saluran</a>
-            <a href="tips.html" class="nav-item"><i class="fas fa-lightbulb"></i> Tips &amp; Trik</a>
+        <nav class="side-nav">
+            <a href="#" aria-current="page"><i class="fas fa-house"></i> Beranda</a>
+            <a href="order-status.html"><i class="fas fa-receipt"></i> Cek pesanan</a>
+            <a href="warranty.html"><i class="fas fa-headset"></i> Garansi</a>
+            <a href="saluran.html"><i class="fas fa-bullhorn"></i> Saluran</a>
+            <a href="tips.html"><i class="fas fa-lightbulb"></i> Tips</a>
         </nav>
     </div>
-    <div class="sidebar-footer">
-        <p class="social-title">Sosial media</p>
-        <div class="social-row">
-            <a href="https://www.instagram.com/lekszystore" class="social-icon ig" target="_blank"><i class="fab fa-instagram"></i></a>
-            <a href="https://www.tiktok.com/@lekszystore" class="social-icon tk" target="_blank"><i class="fab fa-tiktok"></i></a>
-            <a href="https://wa.me/6285810630431" class="social-icon wa" target="_blank"><i class="fab fa-whatsapp"></i></a>
-        </div>
+    <div class="side-foot">
+        <a class="icon-btn" href="https://www.instagram.com/lekszystore" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a class="icon-btn" href="https://www.tiktok.com/@lekszystore" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+        <a class="icon-btn" href="https://wa.me/6285810630431" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
     </div>
 </aside>
 
-<!-- ===== MAIN ===== -->
-<main class="pt-20 space-y-6 sm:space-y-8">
-
-    <!-- ===== AREA PENGUMUMAN (POPUP) ===== -->
-
-    <!-- ===== HERO ===== -->
-    <section class="px-4 max-w-container-max mx-auto pt-4">
-        <div class="grid gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-stretch">
-            <div class="order-2 lg:order-1 flex flex-col justify-center gap-4 rounded-xl border border-white/10 bg-[#131b2e] p-5 sm:p-8">
-                <p class="flex items-center gap-2 text-[11px] text-on-surface-variant">
-                    <span class="hero-index">01</span>
-                    <span class="h-px flex-1 bg-white/10"></span>
-                    <span>Katalog aktif</span>
-                </p>
-                <div>
-                    <h1 class="font-display-hero text-2xl sm:text-4xl text-white">Akun premium, harga wajar</h1>
-                    <p class="font-body-base text-on-surface-variant text-sm sm:text-base max-w-md leading-relaxed mt-2">
-                        Stok dan harga tampil apa adanya. Bayar lewat QRIS, bukti dicek admin lewat WhatsApp.
-                    </p>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <a href="#produk" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg primary-gradient text-white text-xs font-medium hover:brightness-110 transition-colors">
-                        Lihat produk
-                        <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_downward</span>
-                    </a>
-                    <a href="https://wa.me/6285810630431" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-white/10 text-on-surface-variant text-xs font-medium hover:text-white hover:border-white/20 transition-colors">
-                        Tanya admin
-                    </a>
+<main>
+    <section class="hero wrap">
+        <div class="hero-grid">
+            <div class="hero-copy">
+                <p class="eyebrow"><b>LekszyStore</b><span class="rule"></span><span>Sejak 2023</span></p>
+                <h1>Akun premium,<br><em>harga wajar</em>.</h1>
+                <p class="lede">Stok dan harga tampil apa adanya. Bayar lewat QRIS, bukti dicek admin lewat WhatsApp.</p>
+                <div class="hero-cta">
+                    <a class="btn-primary" href="#produk">Lihat produk <i class="fas fa-arrow-down"></i></a>
+                    <a class="btn-ghost" href="#cara-order">Cara order</a>
                 </div>
             </div>
-            <div class="order-1 lg:order-2 relative overflow-hidden rounded-xl border border-white/10 bg-[#060e20] aspect-[16/10] lg:aspect-auto lg:min-h-[340px]">
-                <img alt="Banner LekszyStore" class="absolute inset-0 w-full h-full object-cover" src="/gambar/banner.png" width="1920" height="1080" fetchpriority="high">
+            <div class="hero-banner">
+                <img alt="Banner LekszyStore" src="/gambar/banner.png" width="1920" height="1080" fetchpriority="high">
             </div>
         </div>
 
-        <!-- FAKTA SINGKAT -->
-        <dl class="grid grid-cols-1 sm:grid-cols-3 mt-3 rounded-xl border border-white/10 divide-y divide-white/10 sm:divide-y-0 sm:divide-x bg-[#0f172a]">
-            <div class="flex items-baseline gap-3 px-4 py-3">
-                <dt class="hero-index">02</dt>
-                <dd class="text-sm text-white tabular-nums"><span id="countOrder">0</span> <span class="text-on-surface-variant">produk di katalog</span></dd>
-            </div>
-            <div class="flex items-baseline gap-3 px-4 py-3">
-                <dt class="hero-index">03</dt>
-                <dd class="text-sm text-white"><span id="countCategory">0</span> <span class="text-on-surface-variant">kategori</span></dd>
-            </div>
-            <div class="flex items-baseline gap-3 px-4 py-3">
-                <dt class="hero-index">04</dt>
-                <dd class="text-sm text-white">QRIS <span class="text-on-surface-variant">dan transfer bank</span></dd>
-            </div>
-        </dl>
+        <div class="hero-facts">
+            <div><b id="countOrder" class="num">0</b><span>produk di katalog</span></div>
+            <div><b id="countCategory" class="num">0</b><span>kategori</span></div>
+            <div><b>QRIS</b><span>dan transfer bank</span></div>
+        </div>
     </section>
 
-    <!-- ===== SEARCH ===== -->
-    <div class="px-4 max-w-container-max mx-auto">
-        <div class="relative">
-            <i class="fas fa-search search-icon absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true"></i>
-            <input type="search" class="search-input w-full pl-10 pr-4 py-3 bg-surface-container border border-white/10 rounded-lg text-sm text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/40" id="searchInput" placeholder="Cari aplikasi" onkeyup="searchProduct()" aria-label="Cari aplikasi">
-        </div>
-    </div>
-
-    <!-- ===== FILTER ===== -->
-    <div class="px-4 max-w-container-max mx-auto">
-        <div class="filter-container flex gap-2 overflow-x-auto scrollbar-hide pb-2 lg:flex-wrap" role="group" aria-label="Filter kategori"></div>
-    </div>
-
-    <!-- ===== PRODUCT GRID ===== -->
-    <section id="produk" class="px-4 max-w-container-max mx-auto">
-        <div class="section-head">
-            <p class="hero-index">05</p>
-            <h2 class="font-display-hero text-xl text-white">Katalog produk</h2>
-            <span class="h-px flex-1 bg-white/10"></span>
-            <div class="flex items-center gap-2 flex-shrink-0">
-                <button id="sortHot" onclick="toggleHotOnly()" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border border-white/10 hover:bg-white/5 text-on-surface-variant transition-colors" aria-pressed="false" aria-label="Tampilkan produk hot saja">
-                    <i class="fas fa-fire" aria-hidden="true"></i> Hot
-                </button>
-                <select id="sortSelect" onchange="sortProducts()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container border border-white/10 text-white focus:outline-none focus:border-primary" aria-label="Urutkan produk">
-                    <option value="default">Urutkan: Default</option>
+    <section class="section wrap" id="produk">
+        <p class="eyebrow"><b>01</b><span class="rule"></span><span>Katalog</span></p>
+        <div class="cat-head" style="margin-top:14px">
+            <h2>Pilih produk</h2>
+            <span class="count" id="catalogCount"></span>
+            <div class="cat-tools">
+                <button id="sortHot" class="tog" onclick="toggleHotOnly()" aria-pressed="false"><i class="fas fa-fire"></i> Populer</button>
+                <select id="sortSelect" class="sel" onchange="sortProducts()" aria-label="Urutkan produk">
+                    <option value="default">Urutan: default</option>
                     <option value="price-asc">Harga terendah</option>
                     <option value="price-desc">Harga tertinggi</option>
                     <option value="newest">Terbaru</option>
                 </select>
             </div>
         </div>
-        <div id="productGrid" class="product-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
-    </section>
 
-    <!-- ===== PANDUAN ORDER ===== -->
-    <section class="px-4 max-w-container-max mx-auto pb-6">
-        <div class="section-head">
-            <p class="hero-index">06</p>
-            <h2 class="font-display-hero text-xl text-white" id="panduan">Panduan order</h2>
-            <span class="h-px flex-1 bg-white/10"></span>
-            <span class="text-xs text-on-surface-variant">5 langkah</span>
-        </div>
-        <ol class="max-w-3xl rounded-xl border border-white/10 bg-[#131b2e] divide-y divide-white/10">
-            <li class="step-row">
-                <span class="step-num">1</span>
-                <div>
-                    <h4 class="text-sm text-white">Pilih produk</h4>
-                    <p class="text-on-surface-variant text-sm leading-relaxed">Pilih akun premium dari kategori yang tersedia.</p>
-                </div>
-            </li>
-            <li class="step-row">
-                <span class="step-num">2</span>
-                <div>
-                    <h4 class="text-sm text-white">Klik keranjang</h4>
-                    <p class="text-on-surface-variant text-sm leading-relaxed">Tambahkan produk ke pesanan, lalu lanjut ke pembayaran.</p>
-                </div>
-            </li>
-            <li class="step-row">
-                <span class="step-num">3</span>
-                <div>
-                    <h4 class="text-sm text-white">Isi data pemesanan</h4>
-                    <p class="text-on-surface-variant text-sm leading-relaxed">Nama, email, dan nomor WhatsApp untuk konfirmasi.</p>
-                </div>
-            </li>
-            <li class="step-row">
-                <span class="step-num">4</span>
-                <div>
-                    <h4 class="text-sm text-white">Scan QRIS</h4>
-                    <p class="text-on-surface-variant text-sm leading-relaxed">Bayar lewat QRIS dari e-wallet apa pun.</p>
-                </div>
-            </li>
-            <li class="step-row">
-                <span class="step-num">5</span>
-                <div>
-                    <h4 class="text-sm text-white">Unggah bukti</h4>
-                    <p class="text-on-surface-variant text-sm leading-relaxed">Unggah bukti di halaman ini, atau kirim lewat tombol konfirmasi WhatsApp.</p>
-                </div>
-            </li>
-        </ol>
-        <p class="max-w-3xl mt-2 text-xs text-on-surface-variant">Pesanan diproses admin setelah bukti diterima.</p>
-    </section>
-
-    <!-- ===== TESTIMONI ===== -->
-    <section class="px-4 max-w-container-max mx-auto pb-6">
-        <div class="section-head">
-            <p class="hero-index">07</p>
-            <h2 class="font-display-hero text-xl text-white">Testimoni pembeli</h2>
-            <span class="h-px flex-1 bg-white/10"></span>
-            <div id="reviewSummary" class="hidden flex-shrink-0 flex items-center gap-2 text-xs text-on-surface-variant tabular-nums">
-                <span><span id="reviewAverage">0</span>/5</span>
-                <span class="w-px h-3 bg-white/15"></span>
-                <span><span id="reviewTotal">0</span> ulasan</span>
+        <div class="tools">
+            <div class="search">
+                <i class="fas fa-search" aria-hidden="true"></i>
+                <input type="search" id="searchInput" placeholder="Cari aplikasi" onkeyup="searchProduct()" aria-label="Cari aplikasi">
             </div>
         </div>
-        <p class="text-on-surface-variant text-xs mb-3 -mt-2">Ulasan dari pesanan yang sudah selesai.</p>
-        <div id="reviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <div class="chips filter-container" role="group" aria-label="Filter kategori"></div>
+
+        <div id="productGrid" class="grid product-grid" style="margin-top:16px"></div>
     </section>
 
+    <section class="section wrap" id="cara-order">
+        <p class="eyebrow"><b>02</b><span class="rule"></span><span>Cara order</span></p>
+        <h2 style="font-size:22px;margin:14px 0 16px">Lima langkah, selesai</h2>
+        <ol class="steps">
+            <li><span class="n">1</span><div><h4>Pilih produk</h4><p>Pilih akun premium dari kategori yang tersedia.</p></div></li>
+            <li><span class="n">2</span><div><h4>Klik keranjang</h4><p>Tambahkan produk ke pesanan, lalu lanjut ke pembayaran.</p></div></li>
+            <li><span class="n">3</span><div><h4>Isi data pemesanan</h4><p>Nama, email, dan nomor WhatsApp untuk konfirmasi.</p></div></li>
+            <li><span class="n">4</span><div><h4>Scan QRIS</h4><p>Bayar lewat QRIS dari e-wallet apa pun.</p></div></li>
+            <li><span class="n">5</span><div><h4>Unggah bukti</h4><p>Unggah bukti di halaman ini, atau kirim lewat tombol konfirmasi WhatsApp.</p></div></li>
+        </ol>
+        <p class="step-note">Pesanan diproses admin setelah bukti diterima.</p>
+    </section>
+
+    <section class="section wrap">
+        <p class="eyebrow"><b>03</b><span class="rule"></span><span>Testimoni</span></p>
+        <div class="cat-head" style="margin-top:14px">
+            <h2>Ulasan pembeli</h2>
+            <div id="reviewSummary" class="hidden"><span><span class="num" id="reviewAverage">0</span>/5</span><span style="color:var(--line-strong)">&#183;</span><span><span class="num" id="reviewTotal">0</span> ulasan</span></div>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Dari pesanan yang sudah selesai.</p>
+        <div id="reviewGrid" class="grid"></div>
+    </section>
 </main>
 
-<!-- ===== FOOTER ===== -->
-<footer class="border-t border-white/10 bg-[#020617] pt-12 pb-6">
-    <div class="max-w-container-max mx-auto px-4 grid grid-cols-1 md:grid-cols-12 gap-8 mb-8">
-        <div class="md:col-span-5 space-y-4">
-            <div class="flex items-center gap-2">
-                <img alt="LekszyStore Logo" class="h-8 w-8 rounded-lg" src="/gambar/logo2.png" loading="lazy">
-                <span class="font-display-hero text-xl font-semibold text-white">LekszyStore</span>
-            </div>
-            <p class="text-on-surface-variant text-xs leading-relaxed max-w-md">
-                Akun premium untuk aplikasi favorit. Cek stok dan harga langsung di katalog.
-            </p>
-            <div class="flex gap-2">
-                <a class="w-9 h-9 rounded-lg glass-card flex items-center justify-center text-on-surface-variant hover:text-primary hover:border-primary/40 transition-colors" href="https://www.instagram.com/lekszystore" aria-label="Instagram"><span class="material-symbols-outlined text-lg">photo_camera</span></a>
-                <a class="w-9 h-9 rounded-lg glass-card flex items-center justify-center text-on-surface-variant hover:text-primary hover:border-primary/40 transition-colors" href="https://www.tiktok.com/@lekszystore" aria-label="TikTok"><span class="material-symbols-outlined text-lg">video_library</span></a>
-                <a class="w-9 h-9 rounded-lg glass-card flex items-center justify-center text-on-surface-variant hover:text-primary hover:border-primary/40 transition-colors" href="https://wa.me/6285810630431" aria-label="WhatsApp"><span class="material-symbols-outlined text-lg">chat</span></a>
+<footer class="foot">
+    <div class="wrap foot-grid">
+        <div class="foot-brand">
+            <a class="brand" href="#"><img alt="" src="/gambar/logo2.png" width="30" height="30">LekszyStore</a>
+            <p>Akun premium untuk aplikasi favorit. Cek stok dan harga langsung di katalog.</p>
+            <div class="foot-social">
+                <a class="icon-btn" href="https://www.instagram.com/lekszystore" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                <a class="icon-btn" href="https://www.tiktok.com/@lekszystore" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+                <a class="icon-btn" href="https://wa.me/6285810630431" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
             </div>
         </div>
-        <div class="md:col-span-3 space-y-3">
-            <h4 class="font-display-hero text-sm text-white font-medium">Menu cepat</h4>
-            <ul class="space-y-2">
-                <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="#"><span class="w-1 h-1 rounded-full bg-primary/20"></span> Beranda</a></li>
-                <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="order-status.html"><span class="w-1 h-1 rounded-full bg-primary/20"></span> Cek Pesanan</a></li>
-                <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="order-status.html#reviewSection"><span class="w-1 h-1 rounded-full bg-primary/20"></span> Beri Testimoni</a></li>
-                <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="warranty.html"><span class="w-1 h-1 rounded-full bg-primary/20"></span> Claim Garansi</a></li>
-                <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="saluran.html"><span class="w-1 h-1 rounded-full bg-primary/20"></span> Saluran</a></li>
-                <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="tips.html"><span class="w-1 h-1 rounded-full bg-secondary/20"></span> Tips &amp; Trik</a></li>
+        <div>
+            <h4>Menu</h4>
+            <ul>
+                <li><a href="#produk">Katalog</a></li>
+                <li><a href="order-status.html">Cek pesanan</a></li>
+                <li><a href="warranty.html">Garansi</a></li>
+                <li><a href="saluran.html">Saluran</a></li>
+                <li><a href="tips.html">Tips</a></li>
             </ul>
         </div>
-        <div class="md:col-span-4 space-y-3">
-            <h4 class="font-display-hero text-sm text-white font-medium">Bantuan</h4>
-            <ul class="space-y-2">
-                <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="terms.html"><span class="w-1 h-1 rounded-full bg-secondary/20"></span> Syarat &amp; Ketentuan</a></li>
-                <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="privacy.html"><span class="w-1 h-1 rounded-full bg-secondary/20"></span> Kebijakan Privasi</a></li>
-                <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="contact.html"><span class="w-1 h-1 rounded-full bg-secondary/20"></span> Hubungi Kami</a></li>
+        <div>
+            <h4>Bantuan</h4>
+            <ul>
+                <li><a href="terms.html">Syarat &amp; ketentuan</a></li>
+                <li><a href="privacy.html">Kebijakan privasi</a></li>
+                <li><a href="contact.html">Hubungi kami</a></li>
             </ul>
         </div>
     </div>
-    <div class="max-w-container-max mx-auto px-4 pt-4 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-3">
-        <p class="text-on-surface-variant text-xs">© 2024 LekszyStore</p>
-        <a href="https://wa.me/6285810630431" class="text-[11px] text-on-surface-variant hover:text-white transition-colors">Butuh bantuan? WhatsApp admin</a>
+    <div class="wrap foot-end">
+        <span>&#169; 2024 LekszyStore</span>
+        <a href="https://wa.me/6285810630431">Butuh bantuan? WhatsApp admin</a>
     </div>
 </footer>
 
-<!-- ===== MODAL ORDER FORM ===== -->
-<div class="order-form-modal" id="orderFormModal">
-    <div class="order-form-container">
+<div class="modal" id="orderFormModal">
+    <div class="modal-card">
         <h2>Data pemesanan</h2>
-        <p class="subtitle">Isi data untuk melanjutkan pembayaran.</p>
-        <div class="product-name-preview" id="orderProductPreview">
-            <span class="material-symbols-outlined text-primary">shopping_cart</span>
-            <span id="orderProductName">Produk</span>
-        </div>
+        <p class="sub">Isi data untuk melanjutkan pembayaran.</p>
+        <div class="prod-preview" id="orderProductPreview"><i class="fas fa-shopping-bag"></i><span id="orderProductName">Produk</span></div>
         <form id="orderForm" onsubmit="submitOrderForm(event)">
-            <label for="customerName">Nama lengkap</label>
-            <input type="text" id="customerName" placeholder="Nama lengkap" required>
-            <label for="customerEmail">Email</label>
-            <input type="email" id="customerEmail" placeholder="nama@email.com" required>
-            <label for="customerPhone">Nomor WhatsApp</label>
-            <input type="tel" id="customerPhone" placeholder="081234567890" required>
-            <button type="submit" class="btn-submit">
-                Lanjut ke pembayaran
-            </button>
+            <div class="field"><label for="customerName">Nama lengkap</label><input type="text" id="customerName" placeholder="Nama lengkap" required></div>
+            <div class="field"><label for="customerEmail">Email</label><input type="email" id="customerEmail" placeholder="nama@email.com" required></div>
+            <div class="field"><label for="customerPhone">Nomor WhatsApp</label><input type="tel" id="customerPhone" placeholder="081234567890" required></div>
+            <div class="modal-actions"><button type="submit" class="btn-primary">Lanjut ke pembayaran</button></div>
+            <div class="modal-actions"><button type="button" class="btn-ghost" onclick="closeOrderForm()">Kembali</button></div>
         </form>
-        <button class="btn-close-form" onclick="closeOrderForm()">Kembali</button>
     </div>
 </div>
 
-<!-- ===== MODAL DATA PEMESANAN ===== -->
-<div class="order-form-modal" id="profileModal">
-    <div class="order-form-container">
+<div class="modal" id="profileModal">
+    <div class="modal-card">
         <h2>Data pemesanan</h2>
-        <p class="subtitle">Simpan data sekali, dipakai otomatis saat memesan berikutnya.</p>
+        <p class="sub">Simpan sekali, dipakai otomatis saat memesan berikutnya.</p>
         <form id="profileForm" onsubmit="submitProfileForm(event)">
-            <label for="profileName">Nama lengkap</label>
-            <input type="text" id="profileName" placeholder="Nama lengkap" required>
-            <label for="profileEmail">Email</label>
-            <input type="email" id="profileEmail" placeholder="nama@email.com" required>
-            <label for="profilePhone">Nomor WhatsApp</label>
-            <input type="tel" id="profilePhone" placeholder="081234567890" required>
-            <button type="submit" class="btn-submit">
-                Simpan data
-            </button>
+            <div class="field"><label for="profileName">Nama lengkap</label><input type="text" id="profileName" placeholder="Nama lengkap" required></div>
+            <div class="field"><label for="profileEmail">Email</label><input type="email" id="profileEmail" placeholder="nama@email.com" required></div>
+            <div class="field"><label for="profilePhone">Nomor WhatsApp</label><input type="tel" id="profilePhone" placeholder="081234567890" required></div>
+            <div class="modal-actions"><button type="submit" class="btn-primary">Simpan data</button></div>
+            <div class="modal-actions"><button type="button" class="btn-ghost" onclick="closeProfileModal()">Kembali</button></div>
         </form>
-        <button class="btn-close-form" onclick="closeProfileModal()">Kembali</button>
     </div>
 </div>
 
-<!-- ===== MODAL PEMBAYARAN (CYBERVAULT) ===== -->
-<div class="modal-overlay" id="payModal">
-    <div class="modal-content-wrapper relative">
-        <div class="surface-glass-modal rounded-xl p-6 md:p-8 flex flex-col items-center relative z-10">
-            <div class="text-center flex flex-col gap-1 mb-5 w-full">
-                <p class="text-[11px] text-on-surface-variant">Konfirmasi pembayaran</p>
-                <h3 id="mTitle" class="text-lg font-medium text-on-surface">Nama Produk</h3>
-                <div class="mt-1">
-                    <span id="mPrice" class="text-primary font-semibold text-3xl tabular-nums">Rp 0</span>
-                </div>
-            </div>
-            <div class="w-full max-w-[200px] mx-auto bg-white rounded-lg p-3 mb-4">
-                <img src="/gambar/qris.jpeg" alt="QRIS" class="w-full h-auto object-contain rounded" loading="lazy">
-            </div>
-            <p class="text-center text-sm text-on-surface-variant mb-1">Scan QRIS untuk membayar</p>
-            <p id="qrisAmount" class="text-center text-xs text-on-surface-variant mb-5 tabular-nums"></p>
-            <div class="w-full bg-surface-container-low rounded-lg p-4 flex flex-col gap-2.5 border border-white/5">
-                <div class="flex justify-between items-center pb-2 border-b border-white/5">
-                    <span class="text-on-surface-variant text-sm">ID trx</span>
-                    <span id="mTrxID" class="text-on-surface font-medium text-sm font-mono">Dibuat saat konfirmasi</span>
-                </div>
-                <div class="flex justify-between items-center">
-                    <span class="text-on-surface-variant text-sm">Metode</span>
-                    <span class="text-on-surface font-medium text-sm">QRIS / Transfer bank</span>
-                </div>
-                <div class="flex justify-between items-center">
-                    <span class="text-on-surface-variant text-sm">Status</span>
-                    <span class="text-amber-400 font-medium text-sm flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                        Menunggu pembayaran
-                    </span>
-                </div>
-                <div class="mt-2 pt-3 border-t border-white/10">
-                    <div class="flex items-start gap-2">
-                        <span class="material-symbols-outlined text-on-surface-variant text-sm mt-0.5">info</span>
-                        <p class="text-on-surface-variant text-sm">Kirim bukti bayar ke admin setelah transfer</p>
-                    </div>
-                </div>
-            </div>
-            <div class="w-full mt-5 space-y-3">
-                <label class="block text-sm text-on-surface font-medium" for="paymentProofFile">Bukti pembayaran</label>
-                <input id="paymentProofFile" type="file" accept="image/jpeg,image/png,image/webp" onchange="handleProofSelected()" class="w-full text-xs text-on-surface-variant file:mr-3 file:rounded-lg file:border-0 file:bg-primary/20 file:px-3 file:py-2 file:text-primary">
-                <p class="text-[11px] text-on-surface-variant">JPG, PNG, atau WebP, maksimal 2 MB. Setelah bukti terunggah, Anda otomatis diarahkan ke WhatsApp admin.</p>
-                <div id="uploadProofStatus" class="text-xs text-on-surface-variant" aria-live="polite"></div>
-                <button id="confirmWAButton" style="display:none" class="btn-gradient-modal text-white w-full py-3.5 rounded-lg font-medium text-base flex items-center justify-center gap-2 disabled:opacity-50" onclick="openWhatsappForCurrentOrder()">
-                    <span class="material-symbols-outlined text-xl">chat</span>
-                    Buka WhatsApp Admin
-                </button>
-                <a id="trackOrderLink" href="order-status.html" class="block text-center text-xs text-primary">Cek status pesanan</a>
-            </div>
-            <div class="flex flex-col gap-3 w-full mt-2">
-                <button onclick="closeModal()" class="w-full py-2.5 text-on-surface-variant hover:text-primary transition-colors duration-200 font-medium flex items-center justify-center gap-1 group">
-                    <span class="material-symbols-outlined transition-transform group-hover:-translate-x-1">arrow_back</span>
-                    Kembali
-                </button>
-            </div>
+<div class="modal" id="payModal">
+    <div class="modal-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <h2>Pembayaran</h2>
+            <button class="close-x" onclick="closeModal()" aria-label="Tutup"><i class="fas fa-xmark"></i></button>
+        </div>
+        <p class="sub" id="mTitle">Produk</p>
+        <div class="pay-total"><span>Total</span><b id="mPrice" class="num">Rp 0</b></div>
+        <div class="qris-box"><img src="/gambar/qris.jpeg" alt="Kode QRIS pembayaran" loading="lazy"></div>
+        <p class="pay-hint">Scan QRIS dengan e-wallet apa pun</p>
+        <p class="pay-hint num" id="qrisAmount"></p>
+        <div class="pay-kv">
+            <div><span>ID transaksi</span><span id="mTrxID">Dibuat saat konfirmasi</span></div>
+        </div>
+        <div class="field"><label for="paymentProofFile">Bukti pembayaran</label><input type="file" id="paymentProofFile" accept="image/*" onchange="handleProofSelected()"></div>
+        <p class="pay-hint" id="uploadProofStatus" style="text-align:left"></p>
+        <div class="modal-actions">
+            <button class="btn-ghost" id="confirmWAButton" onclick="openWhatsappForCurrentOrder()">Kirim lewat WhatsApp</button>
+            <button class="btn-primary" id="trackOrderLink" onclick="window.location.href='order-status.html'">Cek pesanan</button>
         </div>
     </div>
 </div>
 
-<!-- ===== POPUP UPDATE ===== -->
-<div id="updatePopup" class="popup-modal">
+<div class="popup-modal" id="updatePopup">
     <div class="popup-container">
         <div class="popup-header">
-            <div class="icon-wrap">
-                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-                </svg>
-            </div>
-            <h2>Informasi Terbaru</h2>
+            <h2>Pengumuman</h2>
+            <button class="close-x" id="popupCloseBtn" aria-label="Tutup"><i class="fas fa-xmark"></i></button>
         </div>
         <div class="popup-body">
-            <div id="popupAnnouncement" class="announcement-card-popup" style="display: none;"></div>
-            <div id="popupProducts" class="products-section" style="display: none;">
-                <div class="popup-section-title">
-                    <svg fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                        <path clip-rule="evenodd" d="M5 5a3 3 0 015-2.236A3 3 0 0114.83 6H16a2 2 0 110 4h-5V9a1 1 0 10-2 0v1H4a2 2 0 110-4h1.17C5.06 5.687 5 5.35 5 5zm4 1V5a1 1 0 10-1 1h1zm3 0a1 1 0 10-1-1v1h1z" fill-rule="evenodd"></path>
-                        <path d="M9 11H3v5a2 2 0 002 2h4v-7zM11 18h4a2 2 0 002-2v-5h-6v7z"></path>
-                    </svg>
-                    <span>Produk Baru</span>
-                </div>
-                <div id="popupProductsGrid" class="products-grid flex flex-col gap-4"></div>
+            <div id="popupAnnouncement"></div>
+            <div id="popupProducts" style="display:none">
+                <div class="announcement-card-popup"><div class="announcement-title"><i class="fas fa-box-open"></i>Produk terbaru</div></div>
+                <div id="popupProductsGrid"></div>
             </div>
-            <div id="popupEmpty" class="popup-empty">Tidak ada informasi baru</div>
+            <div class="popup-empty" id="popupEmpty" style="display:none">Tidak ada pengumuman saat ini.</div>
         </div>
         <div class="popup-footer">
-            <div class="checkbox-wrap">
-                <input type="checkbox" id="popupDontShowAgain">
-                <label for="popupDontShowAgain">Jangan tampilkan lagi</label>
-            </div>
-            <div class="btn-group">
-                <button id="popupCloseBtn" class="btn-close">Tutup</button>
-                <button id="popupViewAllBtn" class="btn-view">Lihat Semua</button>
-            </div>
+            <label class="checkbox-wrap"><input type="checkbox" id="popupDontShowAgain"> Jangan tampilkan lagi</label>
+            <button class="btn-primary" id="popupViewAllBtn" style="height:34px;padding:0 14px;font-size:12.5px">Lihat produk</button>
         </div>
     </div>
 </div>
 
-<!-- ===== TOAST ===== -->
 <div id="toast"></div>
+<div class="back-to-top" id="backToTop" onclick="scrollToTop()" role="button" tabindex="0" aria-label="Kembali ke atas"><i class="fas fa-arrow-up"></i></div>
 
-<!-- ===== BACK TO TOP ===== -->
-<div class="back-to-top" id="backToTop" onclick="scrollToTop()"><i class="fas fa-arrow-up"></i></div>
-
-<!-- ===== SCRIPTS ===== -->
 <script>
+
     // ========== FUNGSI UTAMA ==========
     let allProducts = [];
     let selectedProduct = null;
@@ -1384,7 +605,8 @@
     function showToast(msg, isError = false) {
         const t = document.getElementById('toast');
         t.textContent = msg;
-        t.style.background = isError ? '#ef4444' : '#1e293b';
+        t.style.background = isError ? '#3b1d24' : 'var(--ink-3)';
+        t.style.borderColor = isError ? '#f87171' : 'var(--line-strong)';
         t.style.display = 'block';
         setTimeout(() => { t.style.display = 'none'; }, 3000);
     }
@@ -1438,8 +660,10 @@
 
     function renderProducts(products) {
         const grid = document.getElementById('productGrid');
+        const countEl = document.getElementById('catalogCount');
+        if (countEl) countEl.textContent = products.length ? products.length + ' produk' : '';
         if (!products.length) {
-            grid.innerHTML = `<div class="empty-state"><i class="fas fa-store-slash"></i><h3>Oops, toko masih kosong</h3><p>Belum ada produk yang tersedia. Silakan cek kembali nanti atau hubungi admin.</p><button onclick="loadProducts()"><i class="fas fa-sync-alt"></i> Refresh</button></div>`;
+            grid.innerHTML = '<div class="empty-state"><i class="fas fa-store-slash"></i><h3>Tidak ada produk</h3><p>Belum ada produk yang cocok. Coba kata kunci lain atau hubungi admin.</p><button onclick="resetFilters()"><i class="fas fa-rotate-left"></i> Reset filter</button></div>';
             return;
         }
         const fragment = document.createDocumentFragment();
@@ -1450,32 +674,42 @@
             const card = document.createElement('article');
             card.className = 'product-card';
 
-            card.innerHTML = `
-                <div class="product-card-media">
-                    <img src="${productImage(p)}" class="w-full h-full object-cover" alt="${escapeHtml(p.name)}" loading="lazy" width="600" height="600" onerror="this.onerror=null;this.src='/gambar/logo2.png'">
-                    ${p.hot ? '<span class="absolute top-2 left-2 bg-[#020617]/80 text-white text-[10px] font-medium px-2 py-0.5 rounded">Hot</span>' : ''}
-                    ${isOutOfStock ? '<span class="absolute inset-0 bg-[#020617]/75 flex items-center justify-center text-xs font-medium text-white">Stok habis</span>' : ''}
-                </div>
-
-                <div class="product-card-body">
-                    <p class="text-[11px] text-[#958da1] truncate">${escapeHtml(p.category || 'Produk')}</p>
-                    <h3 class="text-white text-sm font-medium leading-snug line-clamp-2">${escapeHtml(p.name)}</h3>
-                    <p class="product-card-stock ${isOutOfStock ? 'is-out' : ''}">
-                        ${isOutOfStock ? 'Stok habis' : (isLow ? '<span class="stock-dot"></span>' : '') + `${p.stock} stok`}
-                    </p>
-                    <div class="product-card-foot">
-                        <span class="text-white font-semibold text-sm tabular-nums">Rp ${p.price.toLocaleString('id-ID')}</span>
-                        <button class="btn-buy-mini primary-gradient text-white hover:brightness-110 transition-colors flex items-center justify-center flex-shrink-0" data-id="${p.id}" ${isOutOfStock ? 'disabled' : ''} aria-label="Tambah ${escapeHtml(p.name)} ke pesanan">
-                            <i class="fas fa-shopping-cart text-xs" aria-hidden="true"></i>
-                        </button>
-                    </div>
-                </div>
-            `;
+            card.innerHTML =
+                '<div class="product-card-media">' +
+                    '<img src="' + productImage(p) + '" alt="' + escapeHtml(p.name) + '" loading="lazy" width="600" height="600" onerror="this.onerror=null;this.src=\'/gambar/logo2.png\'">' +
+                    (p.hot ? '<span class="tag-hot">Populer</span>' : '') +
+                    (isOutOfStock ? '<span class="tag-out">Stok habis</span>' : '') +
+                '</div>' +
+                '<div class="product-card-body">' +
+                    '<p class="cat">' + escapeHtml(p.category || 'Produk') + '</p>' +
+                    '<h3>' + escapeHtml(p.name) + '</h3>' +
+                    '<p class="stock ' + (isOutOfStock ? 'out' : (isLow ? 'low' : '')) + '">' +
+                        (isOutOfStock ? 'Stok habis' : p.stock + ' stok') +
+                    '</p>' +
+                    '<div class="foot">' +
+                        '<span class="price">Rp ' + Number(p.price || 0).toLocaleString('id-ID') + '</span>' +
+                        '<button class="btn-buy-mini" data-id="' + p.id + '" ' + (isOutOfStock ? 'disabled' : '') + ' aria-label="Tambah ' + escapeHtml(p.name) + ' ke pesanan">' +
+                            '<i class="fas fa-cart-plus" aria-hidden="true"></i>' +
+                        '</button>' +
+                    '</div>' +
+                '</div>';
             fragment.appendChild(card);
         });
         grid.innerHTML = '';
         grid.appendChild(fragment);
     }
+
+    window.resetFilters = function() {
+        hotOnly = false;
+        const hot = document.getElementById('sortHot');
+        if (hot) hot.setAttribute('aria-pressed', 'false');
+        const search = document.getElementById('searchInput');
+        if (search) search.value = '';
+        const sort = document.getElementById('sortSelect');
+        if (sort) sort.value = 'default';
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.category === 'all'));
+        renderProducts(getFilteredProducts());
+    };
 
     // ===== DELEGASI EVENT UNTUK TOMBOL BELI =====
     document.getElementById('productGrid').addEventListener('click', function(e) {
@@ -1512,11 +746,11 @@
         document.getElementById('customerName').value = data.name || '';
         document.getElementById('customerEmail').value = data.email || '';
         document.getElementById('customerPhone').value = data.phone || '';
-        document.getElementById('orderFormModal').classList.add('active');
+        document.getElementById('orderFormModal').classList.add('on');
     }
 
     function closeOrderForm() {
-        document.getElementById('orderFormModal').classList.remove('active');
+        document.getElementById('orderFormModal').classList.remove('on');
     }
 
     // ===== MODAL DATA PEMESANAN =====
@@ -1525,11 +759,11 @@
         document.getElementById('profileName').value = data.name || '';
         document.getElementById('profileEmail').value = data.email || '';
         document.getElementById('profilePhone').value = data.phone || '';
-        document.getElementById('profileModal').classList.add('active');
+        document.getElementById('profileModal').classList.add('on');
     }
 
     function closeProfileModal() {
-        document.getElementById('profileModal').classList.remove('active');
+        document.getElementById('profileModal').classList.remove('on');
     }
 
     function submitProfileForm(e) {
@@ -1597,7 +831,7 @@
         confirmBtn.style.display = 'none';
         document.getElementById('trackOrderLink').href = 'order-status.html';
         renderQris(null, Number(product.price));
-        document.getElementById('payModal').classList.add('active');
+        document.getElementById('payModal').classList.add('on');
         if (requestId !== activeCheckoutRequest) return;
     }
 
@@ -1779,12 +1013,12 @@
         confirmBtn.disabled = !result.paymentProofUploaded;
         confirmBtn.style.display = result.paymentProofUploaded ? 'flex' : 'none';
         document.getElementById('trackOrderLink').href = `order-status.html?id=${encodeURIComponent(transactionId)}`;
-        document.getElementById('payModal').classList.add('active');
+        document.getElementById('payModal').classList.add('on');
     };
 
     window.closeModal = function() {
         activeCheckoutRequest += 1;
-        document.getElementById('payModal').classList.remove('active');
+        document.getElementById('payModal').classList.remove('on');
         if (currentOrder) showToast('Pesanan tersimpan. Anda dapat membayar dan cek status melalui menu Cek Pesanan.');
         selectedProduct = null;
         currentOrder = null;
@@ -1818,7 +1052,7 @@
         const now = new Date();
         const tanggal = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' });
         const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' });
-        const msg = `*KONFIRMASI PEMBAYARAN*\n------------------------\n\n*LekszyStore*\nPremium Digital Store\n\n📦 *Produk*: ${product.name}\n💰 *Total*: Rp ${total}\n🧾 *ID Transaksi*: \`${trx}\`\n\n📅 *Tanggal*: ${tanggal}\n🕐 *Jam*: ${jam} WIB\n\n✅ *Bukti pembayaran telah diunggah melalui website.*\nMohon dicek dan diproses. Terima kasih.`;
+        const msg = `*KONFIRMASI PEMBAYARAN*\n------------------------\n\n*LekszyStore*\nPremium Digital Store\n\n≡ƒôª *Produk*: ${product.name}\n≡ƒÆ░ *Total*: Rp ${total}\n≡ƒº╛ *ID Transaksi*: \`${trx}\`\n\n≡ƒôà *Tanggal*: ${tanggal}\n≡ƒòÉ *Jam*: ${jam} WIB\n\nΓ£à *Bukti pembayaran telah diunggah melalui website.*\nMohon dicek dan diproses. Terima kasih.`;
         return `https://wa.me/6285810630431?text=${encodeURIComponent(msg)}`;
     }
 
@@ -1840,20 +1074,16 @@
         return filtered;
     }
 
-    const CATEGORY_BTN_BASE = 'filter-btn flex-shrink-0 px-3 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 transition-colors';
-    const CATEGORY_BTN_ACTIVE = ['active', 'font-medium', 'bg-primary/15', 'text-primary', 'border', 'border-primary/30'];
-    const CATEGORY_BTN_IDLE = ['font-medium', 'text-muted-foreground', 'border', 'border-white/5', 'hover:bg-white/5'];
-
     function buildCategoryFilterButton(key, label, icon, image) {
         const btn = document.createElement('button');
-        btn.className = CATEGORY_BTN_BASE;
+        btn.className = 'filter-btn';
         btn.dataset.category = key;
         if (image) {
             const img = document.createElement('img');
             img.src = image;
             img.alt = '';
             img.loading = 'lazy';
-            img.className = 'w-4 h-4 rounded-full object-cover';
+            img.className = 'cat-ico';
             btn.appendChild(img);
         } else {
             const i = document.createElement('i');
@@ -1905,8 +1135,7 @@
         container.querySelectorAll('.filter-btn').forEach(btn => {
             const on = btn.dataset.category === resolved;
             btn.classList.toggle('active', on);
-            CATEGORY_BTN_ACTIVE.forEach(c => btn.classList.toggle(c, on));
-            CATEGORY_BTN_IDLE.forEach(c => btn.classList.toggle(c, !on));
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
         if (allProducts.length) renderProducts(getFilteredProducts());
     }
@@ -1937,14 +1166,8 @@
     }
 
     window.filterProduct = function(category, btn) {
-        document.querySelectorAll('.filter-btn').forEach(b => {
-            b.classList.remove('active');
-            CATEGORY_BTN_ACTIVE.forEach(c => b.classList.remove(c));
-            CATEGORY_BTN_IDLE.forEach(c => b.classList.add(c));
-        });
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        CATEGORY_BTN_ACTIVE.forEach(c => btn.classList.add(c));
-        CATEGORY_BTN_IDLE.forEach(c => btn.classList.remove(c));
         renderProducts(getFilteredProducts());
     };
 
@@ -1954,12 +1177,7 @@
 
     window.toggleHotOnly = function() {
         hotOnly = !hotOnly;
-        const btn = document.getElementById('sortHot');
-        if (hotOnly) {
-            btn.classList.add('bg-primary/20', 'text-primary', 'border-primary/30');
-        } else {
-            btn.classList.remove('bg-primary/20', 'text-primary', 'border-primary/30');
-        }
+        document.getElementById('sortHot').setAttribute('aria-pressed', hotOnly ? 'true' : 'false');
         renderProducts(getFilteredProducts());
     };
 
@@ -1968,8 +1186,8 @@
     };
 
     window.toggleSidebar = function() {
-        document.getElementById('sidebar').classList.toggle('active');
-        document.getElementById('overlay').classList.toggle('active');
+        document.getElementById('sidebar').classList.toggle('on');
+        document.getElementById('overlay').classList.toggle('on');
     };
     window.scrollToTop = function() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2153,7 +1371,7 @@
                     <div class="product-info">
                         <div>
                             <h3>${escapeHtml(p.name)}</h3>
-                            <p class="desc">${escapeHtml(p.category || 'Produk')} · ${stockText}</p>
+                            <p class="desc">${escapeHtml(p.category || 'Produk')} ┬╖ ${stockText}</p>
                         </div>
                         <div class="price-row">
                             <div>
@@ -2161,9 +1379,7 @@
                                 <p class="price-value">Rp ${Number(p.price || 0).toLocaleString('id-ID')}</p>
                             </div>
                             <div class="time">
-                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-                                </svg>
+                                <i class="fas fa-clock" aria-hidden="true"></i>
                                 ${timeText}
                             </div>
                         </div>
@@ -2257,7 +1473,7 @@
             const data = await res.json();
             const grid = document.getElementById('reviewGrid');
             if (!data.reviews || data.reviews.length === 0) {
-                grid.innerHTML = '<div class="col-span-full rounded-xl border border-white/10 bg-[#131b2e] p-6 text-center text-xs text-on-surface-variant">Belum ada testimoni. Ulasan muncul di sini setelah pesanan selesai.</div>';
+                grid.innerHTML = '<div class="empty-state"><i class="fas fa-comment-dots"></i><h3>Belum ada ulasan</h3><p>Ulasan muncul di sini setelah pesanan selesai.</p></div>';
                 return;
             }
             if (data.average > 0) {
@@ -2267,21 +1483,22 @@
             }
             grid.innerHTML = data.reviews.map(r => `
                 <article class="review-card">
-                    <div class="review-meta">
-                        <span class="text-white text-sm font-medium truncate">${escapeHtml(r.customerName)}</span>
-                        <span class="review-stars flex-shrink-0" aria-label="${r.rating} dari 5">
+                    <div class="meta">
+                        <span class="who">${escapeHtml(r.customerName)}</span>
+                        <span class="stars" aria-label="${r.rating} dari 5 bintang">
                             ${Array.from({length: 5}).map((_, i) => `<i class="${i < r.rating ? 'fas' : 'far'} fa-star"></i>`).join('')}
                         </span>
                     </div>
-                    <p class="text-[11px] text-[#958da1]">${escapeHtml(r.productName)}</p>
-                    <p class="review-quote line-clamp-4">${escapeHtml(r.message)}</p>
-                    <p class="review-foot">
+                    <p class="prod">${escapeHtml(r.productName)}</p>
+                    <blockquote>${escapeHtml(r.message)}</blockquote>
+                    <p class="date">
                         ${new Date(r.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                 </article>
             `).join('');
         } catch(e) { console.error('Reviews load error:', e); }
     }
+
 </script>
 </body>
 </html>
