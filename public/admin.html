@@ -2242,14 +2242,12 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             const productId = p.id ?? p._id;
             const statusClass = p.stock > 10 ? 'badge-aktif' : p.stock > 0 ? 'badge-pending' : 'badge-nonaktif';
             const statusText = p.stock > 10 ? 'Tersedia' : p.stock > 0 ? 'Stok Rendah' : 'Habis';
-            const category = allCategories.find(c => c.name === p.category);
-            const imageUrl = p.image || category?.image || 'https://via.placeholder.com/40x40?text=No+Image';
             const tr = document.createElement('tr');
             tr.className = 'hover:bg-[#222a3d]/30 transition';
             tr.innerHTML = `
                     <td class="py-3 px-4"><input type="checkbox" class="product-checkbox rounded border-[#4a4455]/30 bg-[#060e20] text-[#d2bbff] focus:ring-[#d2bbff]" data-id="${productId}"></td>
                     <td class="py-3 px-4">
-                        <img src="${imageUrl}" alt="${p.name}" class="w-10 h-10 rounded-lg object-cover border border-[#4a4455]/20 product-image-preview" onerror="this.src='https://via.placeholder.com/40x40?text=Error'">
+                        <img src="${adminProductImage(p)}" alt="${p.name}" class="w-10 h-10 rounded-lg object-cover border border-[#4a4455]/20 product-image-preview" onerror="this.src='/gambar/placeholder.png'">
                     </td>
                     <td class="py-3 px-4"><span class="font-medium">${p.name || 'Tanpa nama'}</span></td>
                     <td class="py-3 px-4 hidden sm:table-cell"><span class="text-xs bg-[#222a3d] text-[#ccc3d8] px-3 py-1 rounded-full border border-[#4a4455]/20">${p.category || 'game'}</span></td>
@@ -2335,6 +2333,24 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                 showToast('✅ Produk berhasil diduplikat', 'success');
             })
             .catch(err => showToast('Gagal duplikat: ' + err.message, 'error'));
+    }
+
+    // Samakan bentuk nama kategori: produk lama bisa menyimpan spasi/kapital berbeda.
+    function adminCategoryKey(value) {
+        return String(value || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+    }
+
+    // Gambar produk selalu ikut gambar kategori (produk menyimpan image: '').
+    function adminProductImage(product) {
+        const own = product.image || '';
+        const key = adminCategoryKey(product.category);
+        const category = allCategories.find(c => adminCategoryKey(c.name) === key);
+        const legacy = key ? `/gambar/${key}.png` : '';
+        const ownKey = adminCategoryKey(own);
+        if (category?.image && (!own || own === legacy || ownKey === adminCategoryKey(legacy))) {
+            return category.image;
+        }
+        return own || category?.image || '/gambar/placeholder.png';
     }
 
     // ===== URUTAN PRODUK & KATEGORI =====
@@ -3104,6 +3120,8 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                 document.getElementById('categoryBadge').innerText = allCategories.length;
                 renderCategoryTable();
                 updateCategoryDropdowns();
+                // Foto produk mengikuti kategori, jadi tabel produk ikut digambar ulang.
+                if (allProducts.length) renderProductTable();
             })
             .catch(err => {
                 console.error('Gagal load kategori:', err);
