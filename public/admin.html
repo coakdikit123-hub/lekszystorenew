@@ -759,6 +759,9 @@ DASHBOARD UTAMA
                     <p class="text-sm text-[#ccc3d8]">Kelola produk, stok, harga, kategori, dan gambar.</p>
                 </div>
                 <div class="flex gap-3 flex-wrap">
+                    <button onclick="exportStockReport()" class="px-4 py-2 rounded-xl border border-[#4a4455]/30 text-[#ccc3d8] hover:bg-[#222a3d] transition text-sm font-medium flex items-center gap-2">
+                        <i class="fas fa-boxes-stacked"></i> Laporan Sisa Stok
+                    </button>
                     <button onclick="exportProducts()" class="px-4 py-2 rounded-xl border border-[#4a4455]/30 text-[#ccc3d8] hover:bg-[#222a3d] transition text-sm font-medium flex items-center gap-2">
                         <i class="fas fa-download"></i> Export
                     </button>
@@ -2543,6 +2546,27 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         });
         downloadFile(csv.join('\n'), 'produk_export.csv', 'text/csv');
         showToast('Export produk berhasil', 'success');
+    }
+
+    function exportStockReport() {
+        if (allProducts.length === 0) return showToast('Tidak ada produk untuk laporan stok', 'warning');
+        // Laporan sisa stok: status, sisa, nilai stok tersimpan (harga jual x stok) & modal.
+        const rows = ['Kategori,Nama Produk,Stok Tersisa,Status,Nilai Stok (Rp),Modal Stok (Rp)'];
+        [...allProducts]
+            .sort((a, b) => (a.category || 'game').localeCompare(b.category || 'game'))
+            .forEach(p => {
+                const stok = Number(p.stock) || 0;
+                const status = stok <= 0 ? 'Habis' : stok <= 10 ? 'Stok Rendah' : 'Tersedia';
+                const nilai = (p.price || 0) * stok;
+                const modal = (p.cost || 0) * stok;
+                rows.push(`"${p.category || 'game'}","${p.name}",${stok},${status},${nilai},${modal}`);
+            });
+        const totalStok = allProducts.reduce((s, p) => s + (Number(p.stock) || 0), 0);
+        const totalNilai = allProducts.reduce((s, p) => s + (p.price || 0) * (Number(p.stock) || 0), 0);
+        rows.push('');
+        rows.push(`TOTAL,Total Stok Tersisa,${totalStok},,,${totalNilai}`);
+        downloadFile(rows.join('\n'), `laporan_sisa_stok_${new Date().toISOString().split('T')[0]}.csv`, 'text/csv');
+        showToast(`Laporan sisa stok diunduh (${totalStok} unit, Rp ${totalNilai.toLocaleString('id-ID')})`, 'success');
     }
 
     // ================================================================
