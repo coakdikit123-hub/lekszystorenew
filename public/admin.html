@@ -2405,7 +2405,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         const id = document.getElementById('editProductId').value;
         const product = {
             name: document.getElementById('pName').value.trim(),
-            category: document.getElementById('pCategory').value || 'lainnya',
+            category: document.getElementById('pCategory').value.trim().toLowerCase().replace(/\s+/g, '') || 'lainnya',
             price: Number(document.getElementById('pPrice').value),
             cost: Number(document.getElementById('pCost').value) || 0,
             stock: Number(document.getElementById('pStock').value) || 0,
@@ -3303,7 +3303,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
     function saveCategory() {
         const oldName = document.getElementById('editCategoryName').value;
         const category = {
-            name: document.getElementById('cName').value.trim().toLowerCase(),
+            name: document.getElementById('cName').value.trim().toLowerCase().replace(/\s+/g, ''),
             icon: document.getElementById('cIcon').value.trim() || 'category',
             image: categoryImageData,
         };

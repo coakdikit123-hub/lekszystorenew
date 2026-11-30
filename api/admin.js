@@ -150,6 +150,7 @@ export default async function handler(req, res) {
                 return res.status(400).json({ error: 'Nama produk wajib diisi' });
             }
             const { id: _ignoredId, _id: _ignoredObjectId, image: _ignoredImage, ...productData } = product;
+            productData.category = String(productData.category || '').trim().toLowerCase().replace(/\s+/g, '') || 'lainnya';
             const newId = await allocateProductId(db);
             const result = await db.collection('products').insertOne({
                 ...productData,
@@ -172,6 +173,9 @@ export default async function handler(req, res) {
                 return res.status(400).json({ error: 'ID produk tidak valid' });
             }
             const { id, _id, image: _ignoredImage, ...productData } = product;
+            if (productData.category !== undefined) {
+                productData.category = String(productData.category || '').trim().toLowerCase().replace(/\s+/g, '') || 'lainnya';
+            }
             const result = await db.collection('products').updateOne(
                 filter,
                 { $set: { ...productData, image: '', updatedAt: new Date().toISOString() } }
@@ -478,17 +482,21 @@ export default async function handler(req, res) {
             if (!category || !category.name) {
                 return res.status(400).json({ error: 'Nama kategori wajib diisi' });
             }
-            // Cek duplikat
-            const existing = await db.collection('categories').findOne({ name: category.name });
+            // Nama kategori dipakai sebagai kunci penghubung ke produk,
+            // jadi simpan tanpa spasi/garis agar cocok dengan slug produk.
+            const cleanName = String(category.name || '').trim().toLowerCase().replace(/\s+/g, '');
+            const existing = await db.collection('categories').findOne({ name: cleanName });
             if (existing) {
                 return res.status(400).json({ error: 'Kategori sudah ada' });
             }
             const result = await db.collection('categories').insertOne({
                 ...category,
+                name: cleanName,
                 image: normalizeCategoryImage(category.image),
+                order: Number.isFinite(Number(category.order)) ? Number(category.order) : 1e9,
                 createdAt: new Date().toISOString()
             });
-            await auditAction(db, req, 'add_category', { target: category.name });
+            await auditAction(db, req, 'add_category', { target: cleanName });
             return res.status(200).json({ success: true, id: result.insertedId });
         }
 
@@ -501,12 +509,25 @@ export default async function handler(req, res) {
             if (updateData.image !== undefined) {
                 updateData.image = normalizeCategoryImage(updateData.image);
             }
+            if (updateData.name !== undefined) {
+                updateData.name = String(updateData.name || '').trim().toLowerCase().replace(/\s+/g, '');
+                if (!updateData.name) {
+                    delete updateData.name;
+                }
+            }
             const result = await db.collection('categories').updateOne(
                 { name: oldName },
                 { $set: { ...updateData, updatedAt: new Date().toISOString() } }
             );
             if (result.matchedCount === 0) {
                 return res.status(404).json({ error: 'Kategori tidak ditemukan' });
+            }
+            // Produk menyimpan nama kategori, jadi ikut pindah saat kategori diganti nama.
+            if (updateData.name && updateData.name !== oldName) {
+                await db.collection('products').updateMany(
+                    { category: oldName },
+                    { $set: { category: updateData.name } }
+                );
             }
             await auditAction(db, req, 'edit_category', { target: oldName, detail: updateData });
             return res.status(200).json({ success: true });

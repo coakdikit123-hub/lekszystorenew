@@ -9,6 +9,7 @@ import checkout from '../api/checkout.js';
 import paymentProof from '../api/payment-proof.js';
 import orderStatus from '../api/order-status.js';
 import publicProducts from '../api/products.js';
+import publicCategoriesHandler from '../api/categories.js';
 import admin from '../api/admin.js';
 import reviews from '../api/reviews.js';
 import { allocateProductId, publicProduct } from '../lib/products.js';
@@ -284,6 +285,32 @@ test('admin dapat mengganti foto dan membaca audit log', async () => {
     assert.equal(logs.statusCode, 200);
     assert.ok(Array.isArray(logs.body));
     assert.ok(logs.body.some(log => log.action === 'save_admin_photo'));
+});
+
+test('kategori baru tanpa gambar tetap terhubung ke produk walau nama berbeda spasi', async () => {
+    const image = `data:image/webp;base64,${Buffer.from('kategori-baru').toString('base64')}`;
+    const added = await request(admin, 'POST', { action: 'addCategory', category: { name: 'Baru Keren', image } }, {}, true);
+    assert.equal(added.statusCode, 200);
+    const stored = await db.collection('categories').findOne({ name: 'barukeren' });
+    assert.ok(stored, 'nama kategori harus tanpa spasi');
+
+    const product = await request(admin, 'POST', { action: 'add', product: { name: 'Produk Baru', category: 'barukeren', price: 1000, stock: 1 } }, {}, true);
+    assert.equal(product.statusCode, 200);
+    const saved = await db.collection('products').findOne({ id: product.body.id });
+    assert.equal(saved.image, '');
+
+    const list = await request(publicProducts, 'GET');
+    const row = list.body.find(p => p.id === product.body.id);
+    assert.equal(row.category, 'barukeren');
+
+    const publicCategories = await request(publicCategoriesHandler, 'GET');
+    const cat = publicCategories.body.find(c => c.name === 'barukeren');
+    assert.equal(cat.image, image);
+
+    // Ganti nama kategori harus ikut memindahkan produk.
+    const renamed = await request(admin, 'POST', { action: 'editCategory', category: { oldName: 'barukeren', name: 'baru super' } }, {}, true);
+    assert.equal(renamed.statusCode, 200);
+    assert.equal((await db.collection('products').findOne({ id: product.body.id })).category, 'barusuper');
 });
 
 test('testimoni hanya untuk pesanan selesai dan tampil setelah disetujui admin', async () => {

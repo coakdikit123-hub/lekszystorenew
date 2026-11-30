@@ -1887,7 +1887,7 @@
     function getFilteredProducts() {
         const activeBtn = document.querySelector('.filter-btn.active');
         const category = activeBtn ? activeBtn.dataset.category : 'all';
-        let filtered = category === 'all' ? [...allProducts] : allProducts.filter(p => p.category === category);
+        let filtered = category === 'all' ? [...allProducts] : allProducts.filter(p => productCategoryKey(p) === normalizeCategoryKey(category));
         const search = document.getElementById('searchInput').value.trim().toLowerCase();
         if (search) filtered = filtered.filter(p => p.name.toLowerCase().includes(search));
         if (hotOnly) filtered = filtered.filter(p => p.hot === true);
@@ -1940,7 +1940,10 @@
             const data = await res.json();
             const categories = Array.isArray(data) ? data : [];
             if (categories.length === 0) throw new Error('Kategori kosong');
-            categoryImageMap = new Map(categories.filter(c => c.image).map(c => [String(c.name || '').trim().toLowerCase(), c.image]));
+            categoryImageMap = new Map(categories.filter(c => c.image).map(c => [
+                String(c.name || '').trim().toLowerCase().replace(/[\s_-]+/g, ''),
+                c.image
+            ]));
             const items = [['all', 'Semua', '', '']];
             categories.forEach(c => {
                 const name = String(c.name || '').trim().toLowerCase();
@@ -1967,13 +1970,27 @@
 
     let categoryImageMap = new Map();
 
-    // Foto kategori dipakai untuk produk yang masih memakai gambar bawaan /gambar/<kategori>.png
+    // Foto kategori dipakai untuk produk yang belum punya gambar sendiri
+    // atau masih memakai gambar bawaan /gambar/<kategori>.*
+    function normalizeCategoryKey(value) {
+        return String(value || '').trim().toLowerCase().replace(/[\s_-]+/g, '');
+    }
+
     function productImage(p) {
         const fallback = '/gambar/placeholder.png';
         const own = p.image || '';
-        const categoryImage = categoryImageMap.get(p.category);
-        if (categoryImage && (!own || own.startsWith(`/gambar/${p.category}.`))) return categoryImage;
+        const key = normalizeCategoryKey(p.category);
+        const categoryImage = categoryImageMap.get(key);
+        const legacyImage = key ? `/gambar/${key}.png` : '';
+        if (categoryImage && (!own || own === legacyImage || normalizeCategoryKey(own) === normalizeCategoryKey(legacyImage))) {
+            return categoryImage;
+        }
         return own || fallback;
+    }
+
+    // Produk menyimpan nama kategori; samakan bentuknya dengan kunci filter.
+    function productCategoryKey(product) {
+        return normalizeCategoryKey(product.category);
     }
 
     window.filterProduct = function(category, btn) {
