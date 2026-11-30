@@ -152,10 +152,12 @@ export default async function handler(req, res) {
             const { id: _ignoredId, _id: _ignoredObjectId, image: _ignoredImage, ...productData } = product;
             productData.category = String(productData.category || '').trim().toLowerCase().replace(/\s+/g, '') || 'lainnya';
             const newId = await allocateProductId(db);
+            const lastOrder = (await db.collection('products').find({}, { projection: { order: 1 } }).sort({ order: -1 }).limit(1).toArray())[0]?.order ?? -1;
             const result = await db.collection('products').insertOne({
                 ...productData,
                 image: '',
                 id: newId,
+                order: lastOrder + 1,
                 createdAt: new Date().toISOString(),
                 updatedAt: new Date().toISOString()
             });
