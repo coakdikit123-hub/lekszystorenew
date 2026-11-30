@@ -2279,8 +2279,6 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                     </td>
                     <td class="py-3 px-4 text-right">
                         <div class="flex items-center justify-end gap-1.5">
-                            <button onclick="moveProduct('${productId}',-1)" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#d2bbff] transition" data-tooltip="Naikkan"><i class="fas fa-arrow-up"></i></button>
-                            <button onclick="moveProduct('${productId}',1)" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#d2bbff] transition" data-tooltip="Turunkan"><i class="fas fa-arrow-down"></i></button>
                             <button onclick="openDigitalAccountsModal(${Number(p.id)})" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#4ade80] transition" data-tooltip="Akun Digital"><i class="fas fa-key"></i></button>
                             <button onclick="duplicateProduct('${productId}')" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#d2bbff] transition" data-tooltip="Duplikat"><i class="fas fa-copy"></i></button>
                             <button onclick="openProductModal(${JSON.stringify(p).replace(/"/g,'&quot;')})" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#d2bbff] transition" data-tooltip="Edit"><i class="fas fa-edit"></i></button>
@@ -2299,6 +2297,20 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                 list.forEach((p, i) => { p.order = i; });
                 allProducts = list;
                 sortConfig.products = { key: 'order', direction: 'asc' };
+            },
+            {
+                viewport: document.querySelector('#viewProducts .overflow-x-auto'),
+                flipPage: (dir) => {
+                    const next = productPage + dir;
+                    if (next < 1) return false;
+                    // Cek dulu jumlah halaman saat ini supaya tidak melewati akhir.
+                    const totalEl = document.getElementById('productTotalItems').innerText;
+                    const pages = Math.ceil((Number(totalEl) || 0) / perPage) || 1;
+                    if (next > pages) return false;
+                    productPage = next;
+                    renderProductTable();
+                    return true;
+                }
             });
     }
 
@@ -2395,11 +2407,31 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
 
     // Drag & drop untuk menggeser urutan baris produk/kategori. Karena tabel
     // berpaginasi, urutan disimpan ulang dari daftar penuh (bukan hanya halaman).
-    function wireDragReorder(tbody, kind, getList, getId, applyOrder) {
+    // urlPakai untuk produk: drag ke tepi bawah tabel otomatis pindah ke
+    // slide/halaman berikutnya (dan sebaliknya ke halaman sebelumnya), lalu drop
+    // menempatkan produk di urutan halaman tujuan.
+    function wireDragReorder(tbody, kind, getList, getId, applyOrder, options = {}) {
         if (tbody.dataset.dragWired) return;
         tbody.dataset.dragWired = '1';
         let dragged = null;
         let draggedId = null;
+        let flipTimer = null;
+        const grabById = (id) => Array.from(tbody.querySelectorAll('tr.draggable-row'))
+            .find(r => r.dataset.dragId === id) || null;
+        const viewport = options.viewport || tbody;
+        const startFlip = (dir) => {
+            if (!options.flipPage || flipTimer) return;
+            flipTimer = setInterval(() => {
+                if (!draggedId) { stopFlip(); return; }
+                if (options.flipPage(dir)) {
+                    // Halaman berubah -> tabel di-render ulang; ambil lagi baris yang
+                    // sedang diseret dan lanjutkan visual dragging.
+                    dragged = grabById(draggedId);
+                    if (dragged) dragged.classList.add('dragging');
+                }
+            }, 450);
+        };
+        const stopFlip = () => { if (flipTimer) { clearInterval(flipTimer); flipTimer = null; } };
         tbody.addEventListener('dragstart', (e) => {
             const tr = e.target.closest('tr.draggable-row');
             if (!tr) return;
@@ -2413,33 +2445,55 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         tbody.addEventListener('dragover', (e) => {
             if (!dragged) return;
             e.preventDefault();
+            // Auto-pindah halaman saat kursor dekat tepi atas/bawah area tabel.
+            if (options.flipPage) {
+                const r = viewport.getBoundingClientRect();
+                if (e.clientY > r.bottom - 40) {
+                    startFlip(1);
+                } else if (e.clientY < r.top + 40) {
+                    startFlip(-1);
+                } else {
+                    stopFlip();
+                }
+            }
             const over = e.target.closest('tr.draggable-row');
             if (!over || over === dragged) return;
             const after = (e.clientY - over.getBoundingClientRect().top) > over.offsetHeight / 2;
             tbody.insertBefore(dragged, after ? over.nextSibling : over);
         });
+        tbody.addEventListener('dragleave', stopFlip);
         const commit = () => {
-            if (!dragged) return;
-            dragged.classList.remove('dragging');
-            dragged = null;
-            if (!draggedId) return;
+            stopFlip();
+            if (!draggedId) { dragged?.classList.remove('dragging'); dragged = null; return; }
+            if (dragged) { dragged.classList.remove('dragging'); dragged = null; }
             const list = getList();
             const byId = new Map(list.map(it => [String(getId(it)), it]));
             const rows = Array.from(tbody.querySelectorAll('tr.draggable-row'))
                 .map(r => byId.get(r.dataset.dragId)).filter(Boolean);
-            if (!rows.length) return;
-            const pageStart = list.indexOf(rows[0]);
             const moved = byId.get(draggedId);
-            const newIdx = pageStart + rows.indexOf(moved);
+            draggedId = null;
+            if (!rows.length || !moved) return;
             const fromIdx = list.indexOf(moved);
-            if (newIdx >= 0 && newIdx < list.length && newIdx !== fromIdx) {
+            // Posisi seret: jika item masih ada di baris halaman ini pakai index
+            // barisnya; jika sudah menyeberang halaman (drop di halaman lain), pakai
+            // ujung halaman target.
+            let newIdx;
+            const localPos = rows.indexOf(moved);
+            if (localPos >= 0) {
+                newIdx = list.indexOf(rows[0]) + localPos;
+            } else {
+                // Item yang diseret tidak tampil di halaman ini -> tempatkan sebelum
+                // baris tempat ia dijatuhkan.
+                const dropRow = rows[0] ? list.indexOf(rows[0]) : 0;
+                newIdx = dropRow;
+            }
+            if (newIdx >= 0 && newIdx <= list.length && newIdx !== fromIdx) {
                 const [item] = list.splice(fromIdx, 1);
                 list.splice(newIdx, 0, item);
                 list.forEach((it, i) => { it.order = i; });
                 applyOrder(list);
                 saveOrder(kind, list.map(getId));
             }
-            draggedId = null;
         };
         tbody.addEventListener('drop', (e) => { e.preventDefault(); commit(); });
         tbody.addEventListener('dragend', commit);
