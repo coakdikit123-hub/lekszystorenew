@@ -784,14 +784,11 @@
             border-radius: 5px;
             border: 1px solid rgba(255, 255, 255, 0.15);
             background: rgba(255, 255, 255, 0.05);
-            color: transparent;
-            font-size: 12px;
-            transition: background 0.2s, border-color 0.2s, color 0.2s;
+            transition: background 0.2s, border-color 0.2s;
         }
         .popup-footer .checkbox-wrap.is-checked .checkbox-box {
             background: #7c3aed;
             border-color: #7c3aed;
-            color: #fff;
         }
         .popup-footer .checkbox-wrap .checkbox-text {
             font-size: 0.85rem;
@@ -1413,7 +1410,7 @@
         </div>
         <div class="popup-footer">
             <label class="checkbox-wrap" title="Sembunyikan pengumuman produk baru">
-                <span class="checkbox-box"><i class="fas fa-xmark"></i></span>
+                <span class="checkbox-box"></span>
                 <span class="checkbox-text">Jangan tampilkan lagi</span>
                 <input type="checkbox" id="popupDontShowAgain" class="sr-only-check">
             </label>
