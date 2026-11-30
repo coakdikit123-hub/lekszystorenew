@@ -1683,7 +1683,7 @@
         const phone = document.getElementById('restockPhone').value.trim();
         button.disabled = true;
         try {
-            const response = await fetch('/api/restock-request', {
+            const response = await fetch('/api/restock?action=request', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ productId: restockProduct.id, email, phone })
             });
@@ -2156,7 +2156,7 @@
             const [announcementRes, productsRes, restockRes] = await Promise.all([
                 fetch('/api/announcements?_=' + Date.now(), { cache: 'no-store' }),
                 fetch('/api/products?_=' + Date.now(), { cache: 'no-store' }),
-                fetch('/api/restock-status', {
+                fetch('/api/restock?action=status', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email: (JSON.parse(localStorage.getItem('customerData')) || {}).email || '', productIds: restockWatchList() })
                 }).catch(() => null)

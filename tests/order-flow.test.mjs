@@ -13,9 +13,11 @@ import publicCategoriesHandler from '../api/categories.js';
 import admin from '../api/admin.js';
 import reviews from '../api/reviews.js';
 import orderHistory from '../api/order-history.js';
-import restockRequest from '../api/restock-request.js';
-import restockStatus from '../api/restock-status.js';
-import restockNotify from '../api/restock-notify.js';
+import restock from '../api/restock.js';
+
+const restockRequest = (req, res) => restock({ ...req, query: { action: 'request' } }, res);
+const restockStatus = (req, res) => restock({ ...req, query: { action: 'status' } }, res);
+const restockNotify = (req, res) => restock({ ...req, query: { action: 'notify' } }, res);
 import { allocateProductId, publicProduct } from '../lib/products.js';
 import { normalizeWhatsapp, releaseOrderReservation } from '../lib/orders.js';
 
