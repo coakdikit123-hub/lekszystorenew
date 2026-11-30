@@ -1426,27 +1426,6 @@ MODAL DETAIL PESANAN
 </div>
 
 <!-- ================================================================
-MODAL INVENTARIS AKUN DIGITAL
-================================================================ -->
-<div id="digitalAccountsModal" class="modal-overlay">
-    <div class="modal-box" style="max-width:760px;">
-        <div class="flex items-center justify-between mb-5">
-            <div><h3 id="digitalAccountsTitle" class="font-['Plus_Jakarta_Sans'] text-xl font-bold text-[#dae2fc]">Akun Digital</h3><p class="text-xs text-[#ccc3d8] mt-1">Dikelola admin, dikirim manual melalui WhatsApp.</p></div>
-            <button onclick="closeDigitalAccountsModal()" class="text-[#ccc3d8] hover:text-[#dae2fc] transition text-2xl">&times;</button>
-        </div>
-        <div class="grid md:grid-cols-2 gap-5">
-            <div class="space-y-3">
-                <label for="digitalAccountEntries" class="text-xs font-semibold text-[#ccc3d8]">TAMBAH AKUN — SATU AKUN PER BARIS</label>
-                <textarea id="digitalAccountEntries" rows="8" placeholder="email@example.com | password | catatan" class="w-full bg-[#060e20] border border-[#4a4455]/30 rounded-xl py-2.5 px-4 text-sm text-[#dae2fc] focus:outline-none focus:border-[#d2bbff]"></textarea>
-                <p class="text-[11px] text-[#ccc3d8]">Maksimal 100 akun sekali simpan. Jangan gunakan data akun pribadi.</p>
-                <button id="addDigitalAccountsButton" onclick="addDigitalAccounts()" class="w-full py-2.5 bg-gradient-to-r from-[#7c3aed] to-[#732ee4] text-white rounded-xl font-semibold text-sm disabled:opacity-50"><i class="fas fa-plus mr-1"></i> Simpan Akun</button>
-            </div>
-            <div><div class="flex justify-between items-center mb-2"><p class="text-xs font-semibold text-[#ccc3d8]">DAFTAR AKUN</p><span id="digitalAccountCount" class="text-xs text-[#d2bbff]"></span></div><div id="digitalAccountsList" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div></div>
-        </div>
-    </div>
-</div>
-
-<!-- ================================================================
 MODAL PENGUMUMAN (FITUR BARU)
 ================================================================ -->
 <div id="announcementModal" class="modal-overlay">
@@ -1536,8 +1515,6 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
     let currentToken = localStorage.getItem('adminToken');
     let allOrders = [];
     let allProducts = [];
-    let digitalAccountProductId = null;
-    let allDigitalAccounts = [];
     let allCategories = [];
     let allAnnouncements = []; // <-- STATE UNTUK PENGUMUMAN
     let allReviews = [];
@@ -2279,7 +2256,6 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                     </td>
                     <td class="py-3 px-4 text-right">
                         <div class="flex items-center justify-end gap-1.5">
-                            <button onclick="openDigitalAccountsModal(${Number(p.id)})" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#4ade80] transition" data-tooltip="Akun Digital"><i class="fas fa-key"></i></button>
                             <button onclick="duplicateProduct('${productId}')" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#d2bbff] transition" data-tooltip="Duplikat"><i class="fas fa-copy"></i></button>
                             <button onclick="openProductModal(${JSON.stringify(p).replace(/"/g,'&quot;')})" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#d2bbff] transition" data-tooltip="Edit"><i class="fas fa-edit"></i></button>
                             <button onclick="deleteProduct('${productId}')" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#ffb4ab] transition" data-tooltip="Hapus"><i class="fas fa-trash"></i></button>
@@ -2969,9 +2945,6 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         const order = allOrders.find(o => o.transactionId === transactionId || o._id === transactionId);
         if (!order) return showToast('Data tidak ditemukan', 'error');
 
-        if (sessionStorage.getItem(`pendingDigitalDelivery:${transactionId}`) && order.digitalDelivery?.status !== 'sent') {
-            order.digitalDelivery = { ...order.digitalDelivery, pendingSent: true };
-        }
         const status = order.status || 'pending';
         const isCompleted = status === 'completed' || status === 'paid';
         const isCancelled = ['cancelled', 'rejected', 'expired'].includes(status);
@@ -2986,22 +2959,6 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
 
         const totalCost = (order.items || []).reduce((s, i) => s + (i.cost || 0) * (i.quantity || 1), 0);
         const profit = orderTotal(order) - totalCost;
-        allDigitalAccounts = [];
-        let deliveryAccounts = [];
-        if (Number.isSafeInteger(Number(order.productId))) {
-            try {
-                const response = await authFetch(`${API_BASE}?action=digitalAccounts&productId=${order.productId}`);
-                const accounts = await response.json();
-                allDigitalAccounts = accounts;
-                const assignedIds = new Set((order.digitalDelivery?.accountIds || []).map(String));
-                const deliveryLocked = order.digitalDelivery?.status === 'sent';
-                const available = deliveryLocked ? [] : accounts.filter(account => account.status === 'available');
-                const assigned = accounts.filter(account => assignedIds.has(String(account._id)));
-                deliveryAccounts = [...assigned, ...available];
-            } catch (error) {
-                showToast('Gagal memuat akun digital: ' + error.message, 'error');
-            }
-        }
 
         const customerName = escapeHtml(order.customer?.name || 'Tidak diketahui');
         const customerPhone = escapeHtml(order.customer?.phone || '');
@@ -3074,17 +3031,6 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                     <textarea id="orderAdminNote" rows="2" class="w-full bg-[#060e20] border border-[#4a4455]/30 rounded-xl p-3 text-sm text-[#dae2fc]" placeholder="Contoh: nominal transfer tidak sesuai">${escapeHtml(order.adminNote || '')}</textarea>
                 </div>
 
-                <div class="border-t border-[#4a4455]/20 pt-3 space-y-3">
-                    <div><p class="text-[10px] uppercase tracking-[0.12em] text-[#ccc3d8]">Pengiriman Akun via WhatsApp Admin</p><p class="text-xs text-[#ccc3d8] mt-1">Pilih ${order.quantity || 1} akun. Akun tidak otomatis dikirim ke pembeli.</p></div>
-                    <select id="deliveryAccountSelect" multiple size="5" class="w-full bg-[#060e20] border border-[#4a4455]/30 rounded-xl p-2 text-xs text-[#dae2fc]">
-                        ${deliveryAccounts.map(account => `<option value="${escapeHtml(account._id)}" ${(order.digitalDelivery?.accountIds || []).map(String).includes(String(account._id)) ? 'selected' : ''}>${escapeHtml(account.credentials)}</option>`).join('')}
-                    </select>
-                    ${deliveryAccounts.length && order.digitalDelivery?.status !== 'sent' ? `<button onclick="saveDeliveryAccounts('${escapeHtml(order.transactionId)}')" class="w-full py-2 rounded-lg border border-[#d2bbff]/30 text-[#d2bbff] text-xs">Simpan Pilihan Akun</button>` : ''}
-                    ${!deliveryAccounts.length ? '<p class="text-xs text-[#ffb784]">Belum ada akun tersedia. Tambahkan melalui tombol kunci di menu Produk, atau lanjutkan cara manual seperti biasa.</p>' : ''}
-                    <button onclick="sendDigitalAccountsWhatsApp('${escapeHtml(order.transactionId)}')" class="w-full py-2.5 rounded-xl bg-[#25d366]/10 border border-[#25d366]/30 text-[#4ade80] text-sm font-semibold"><i class="fab fa-whatsapp mr-1"></i> Salin Akun & Buka WhatsApp Pembeli</button>
-                    ${order.digitalDelivery?.pendingSent ? `<button onclick="confirmDigitalDeliverySent('${escapeHtml(order.transactionId)}')" class="w-full py-2 rounded-lg text-[#4ade80] border border-[#4ade80]/30 text-xs">Saya Sudah Mengirim Pesan</button>` : ''}
-                </div>
-
                 ${order.notes ? `<div class="border-t border-[#4a4455]/20 pt-3"><p class="text-[10px] uppercase tracking-[0.12em] text-[#ccc3d8]">Catatan</p><p class="text-sm bg-[#060e20] p-3 rounded-xl border border-[#4a4455]/20">${escapeHtml(order.notes)}</p></div>` : ''}
 
                 <div class="flex gap-2 mt-3 pt-3 border-t border-[#4a4455]/20">
@@ -3125,144 +3071,6 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             preview.textContent = 'Gagal memuat bukti: ' + error.message;
         } finally {
             button.disabled = false;
-        }
-    }
-
-    async function saveDeliveryAccounts(transactionId, silent = false) {
-        const order = allOrders.find(item => item.transactionId === transactionId);
-        if (order?.digitalDelivery?.status === 'sent') {
-            const ids = new Set((order.digitalDelivery.accountIds || []).map(String));
-            return allDigitalAccounts.filter(account => ids.has(String(account._id)));
-        }
-        const selected = [...document.getElementById('deliveryAccountSelect').selectedOptions].map(option => option.value);
-        const response = await authFetch(API_BASE, {
-            method: 'POST',
-            body: JSON.stringify({ action: 'assignDigitalAccounts', transactionId, accountIds: selected })
-        });
-        const result = await response.json();
-        if (order) order.digitalDelivery = { ...order.digitalDelivery, accountIds: selected };
-        if (!silent) showToast('Pilihan akun disimpan.', 'success');
-        return result.accounts;
-    }
-
-    async function copyText(value) {
-        if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(value);
-        const textarea = document.createElement('textarea');
-        textarea.value = value;
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        textarea.remove();
-    }
-
-    async function sendDigitalAccountsWhatsApp(transactionId) {
-        const order = allOrders.find(item => item.transactionId === transactionId);
-        if (!order || !isCompletedOrder(order)) {
-            return showToast('Setujui pembayaran terlebih dahulu.', 'warning');
-        }
-        let phone = String(order.customer?.phone || '').replace(/\D/g, '');
-        if (phone.startsWith('0')) phone = `62${phone.slice(1)}`;
-        const whatsappWindow = window.open(`https://wa.me/${phone}`, '_blank');
-        try {
-            const accounts = await saveDeliveryAccounts(transactionId, true);
-            const details = accounts.map((account, index) => `*Akun ${index + 1}:*\n${account.credentials}`).join('\n\n');
-            const message = `Halo ${order.customer?.name || ''}, pesanan Anda di *LekszyStore* telah diproses.\n\n*ID Transaksi:* ${transactionId}\n*Produk:* ${order.productName}\n\n${details}\n\nMohon simpan data ini dan ikuti instruksi penggunaan yang diberikan admin. Terima kasih.`;
-            await copyText(message);
-            if (whatsappWindow) whatsappWindow.location.href = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-            showToast('Detail akun disalin dan WhatsApp dibuka. Periksa lalu tekan kirim.', 'success');
-            if (order.digitalDelivery?.status !== 'sent') {
-                order.digitalDelivery = { ...order.digitalDelivery, pendingSent: persistPendingDelivery(transactionId) };
-                showToast('Setelah pesan benar-benar terkirim, klik tombol konfirmasi pengiriman.', 'warning');
-                openOrderDetailModal(transactionId);
-            }
-        } catch (error) {
-            if (whatsappWindow) whatsappWindow.close();
-            showToast('Gagal menyiapkan pengiriman: ' + error.message, 'error');
-        }
-    }
-
-    function persistPendingDelivery(transactionId) {
-        const key = `pendingDigitalDelivery:${transactionId}`;
-        if (sessionStorage.getItem(key)) return true;
-        try {
-            sessionStorage.setItem(key, 'true');
-            return true;
-        } catch (_) {
-            return false;
-        }
-    }
-
-    async function confirmDigitalDeliverySent(transactionId) {
-        if (!confirm('Apakah pesan berisi akun sudah benar-benar Anda kirim melalui WhatsApp?')) return;
-        try {
-            await authFetch(API_BASE, { method: 'POST', body: JSON.stringify({ action: 'markDigitalDeliverySent', transactionId }) });
-            sessionStorage.removeItem(`pendingDigitalDelivery:${transactionId}`);
-            await loadOrders();
-            closeOrderDetailModal();
-            showToast('Pengiriman akun ditandai selesai.', 'success');
-        } catch (error) {
-            showToast('Gagal menandai pengiriman: ' + error.message, 'error');
-        }
-    }
-
-    async function openDigitalAccountsModal(productId) {
-        digitalAccountProductId = productId;
-        const product = allProducts.find(item => item.id === productId);
-        document.getElementById('digitalAccountsTitle').innerText = `Akun Digital — ${product?.name || productId}`;
-        document.getElementById('digitalAccountEntries').value = '';
-        document.getElementById('digitalAccountsModal').classList.add('show');
-        await loadDigitalAccounts();
-    }
-
-    function closeDigitalAccountsModal() {
-        document.getElementById('digitalAccountsModal').classList.remove('show');
-        digitalAccountProductId = null;
-    }
-
-    async function loadDigitalAccounts() {
-        if (!digitalAccountProductId) return;
-        const list = document.getElementById('digitalAccountsList');
-        list.innerHTML = '<p class="text-xs text-[#ccc3d8]">Memuat...</p>';
-        try {
-            const response = await authFetch(`${API_BASE}?action=digitalAccounts&productId=${digitalAccountProductId}`);
-            allDigitalAccounts = await response.json();
-            document.getElementById('digitalAccountCount').innerText = `${allDigitalAccounts.filter(account => account.status === 'available').length} tersedia / ${allDigitalAccounts.length} total`;
-            list.innerHTML = allDigitalAccounts.length ? allDigitalAccounts.map(account => {
-                const labels = { available: 'Tersedia', reserved: 'Direservasi', assigned: 'Untuk pesanan', sent: 'Terkirim' };
-                return `<div class="p-3 rounded-xl bg-[#060e20] border border-[#4a4455]/20"><div class="flex justify-between gap-2"><span class="text-[10px] text-[#d2bbff]">${labels[account.status] || escapeHtml(account.status)}</span>${account.status === 'available' ? `<button onclick="deleteDigitalAccount('${escapeHtml(account._id)}')" class="text-[#ffb4ab] text-xs">Hapus</button>` : ''}</div><p class="text-xs whitespace-pre-wrap break-words mt-2">${escapeHtml(account.credentials)}</p>${account.transactionId ? `<p class="text-[10px] text-[#ccc3d8] mt-2">${escapeHtml(account.transactionId)}</p>` : ''}</div>`;
-            }).join('') : '<p class="text-xs text-[#ccc3d8]">Belum ada akun untuk produk ini.</p>';
-        } catch (error) {
-            list.textContent = 'Gagal memuat: ' + error.message;
-        }
-    }
-
-    async function addDigitalAccounts() {
-        const button = document.getElementById('addDigitalAccountsButton');
-        button.disabled = true;
-        try {
-            const response = await authFetch(API_BASE, {
-                method: 'POST',
-                body: JSON.stringify({ action: 'addDigitalAccounts', productId: digitalAccountProductId, entries: document.getElementById('digitalAccountEntries').value })
-            });
-            const result = await response.json();
-            document.getElementById('digitalAccountEntries').value = '';
-            showToast(`${result.inserted ?? result.insertedCount ?? 0} akun berhasil disimpan.`, 'success');
-            await loadDigitalAccounts();
-        } catch (error) {
-            showToast(error.message, 'error');
-        } finally {
-            button.disabled = false;
-        }
-    }
-
-    async function deleteDigitalAccount(accountId) {
-        if (!confirm('Hapus akun yang masih tersedia ini?')) return;
-        try {
-            await authFetch(API_BASE, { method: 'POST', body: JSON.stringify({ action: 'deleteDigitalAccount', accountId }) });
-            await loadDigitalAccounts();
-            showToast('Akun dihapus.', 'success');
-        } catch (error) {
-            showToast(error.message, 'error');
         }
     }
 

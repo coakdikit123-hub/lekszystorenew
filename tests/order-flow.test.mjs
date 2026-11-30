@@ -111,7 +111,6 @@ test('bukti valid hanya diterima untuk pesanan dan WhatsApp yang cocok', async (
     const status = await request(orderStatus, 'POST', { transactionId, phone: customer.phone, accessToken: orderTokens.get(transactionId) });
     assert.equal(status.body.order.status, 'pending');
     assert.equal(status.body.order.paymentProofUploaded, true);
-    assert.equal(status.body.order.deliveryMethod.includes('manual'), true);
     assert.equal(JSON.stringify(status.body).includes('bukti-uji'), false);
 });
 
@@ -149,36 +148,6 @@ test('ID produk unik saat beberapa penambahan dilakukan bersamaan', async () => 
     assert.ok(ids.every(id => Number.isSafeInteger(id) && id >= 2));
 });
 
-test('akun yang sama tidak dapat dialokasikan ke dua pesanan', async () => {
-    await db.collection('products').insertOne({ id: 100, name: 'Produk Akun Uji', price: 10000, cost: 1000, stock: 2 });
-    const account = { productId: 100, productName: 'Produk Akun Uji', credentials: 'akun-uji|rahasia', status: 'available' };
-    const inserted = await db.collection('digital_accounts').insertOne(account);
-    const first = await request(checkout, 'POST', { productId: 100, transactionId: '#LS-TEST-003', customer });
-    transactionId = first.body.transactionId;
-    orderTokens.set(transactionId, first.body.accessToken);
-    const secondId = '#LS-TEST-004';
-    const second = await request(checkout, 'POST', { productId: 100, transactionId: secondId, customer });
-    assert.equal(second.statusCode, 201);
-
-    const assignments = await Promise.all([
-        request(admin, 'POST', { action: 'assignDigitalAccounts', transactionId, accountIds: [inserted.insertedId.toString()] }, {}, true),
-        request(admin, 'POST', { action: 'assignDigitalAccounts', transactionId: secondId, accountIds: [inserted.insertedId.toString()] }, {}, true)
-    ]);
-    assert.equal(assignments.filter(result => result.statusCode === 200).length, 1);
-    assert.equal(assignments.filter(result => result.statusCode === 409).length, 1);
-    const accountAfter = await db.collection('digital_accounts').findOne({ _id: inserted.insertedId });
-    const assignedOrder = await db.collection('transactions').findOne({ transactionId: accountAfter.transactionId });
-    assert.deepEqual(assignedOrder.digitalDelivery.accountIds.map(String), [String(inserted.insertedId)]);
-
-    const winner = accountAfter.transactionId;
-    await request(admin, 'POST', { action: 'updateOrder', transactionId: winner, status: 'completed' }, {}, true);
-    const marked = await request(admin, 'POST', { action: 'markDigitalDeliverySent', transactionId: winner }, {}, true);
-    assert.equal(marked.statusCode, 200);
-    assert.equal((await db.collection('digital_accounts').findOne({ _id: inserted.insertedId })).status, 'sent');
-    const reassignment = await request(admin, 'POST', { action: 'assignDigitalAccounts', transactionId: winner, accountIds: [inserted.insertedId.toString()] }, {}, true);
-    assert.equal(reassignment.statusCode, 409);
-});
-
 test('bukti tidak dapat diunggah setelah pesanan dibatalkan', async () => {
     await db.collection('products').insertOne({ id: 101, name: 'Produk Pembatalan Uji', price: 10000, cost: 1000, stock: 1 });
     const result = await request(checkout, 'POST', { productId: 101, transactionId: '#LS-TEST-005', customer });
@@ -201,15 +170,6 @@ test('bukti tidak dapat diunggah setelah pesanan dibatalkan', async () => {
 test('normalisasi WhatsApp menerima format lokal dan internasional', () => {
     assert.equal(normalizeWhatsapp('0812-3456-7890'), '6281234567890');
     assert.equal(normalizeWhatsapp('+62 812 3456 7890'), '6281234567890');
-});
-
-test('akun digital dengan productId lama (string) tetap muncul saat dikirim', async () => {
-    await db.collection('products').insertOne({ id: 999, name: 'Produk Lama Uji', price: 5000, cost: 500, stock: 3 });
-    await db.collection('digital_accounts').insertOne({ productId: '999', productName: 'Produk Lama Uji', credentials: 'lama|pass', status: 'available' });
-    const list = await request(admin, 'GET', {}, { action: 'digitalAccounts', productId: '999' }, true);
-    assert.equal(list.statusCode, 200);
-    assert.equal(list.body.length, 1);
-    assert.equal(list.body[0].credentials, 'lama|pass');
 });
 
 test('kategori menyimpan gambar unggahan lokal dan menolak format tidak valid', async () => {

@@ -51,7 +51,6 @@
                 <div class="col-span-2"><dt class="text-xs text-[#ccc3d8]">Tanggal pemesanan</dt><dd id="resultDate" class="font-semibold mt-1"></dd></div>
             </dl>
             <div id="resultProof" class="rounded-xl bg-[#060e20] border border-[#4a4455]/20 p-4 text-sm"></div>
-            <div id="resultDelivery" class="rounded-xl bg-primary/5 border border-primary/15 p-4 text-sm mt-3"></div>
             <div id="resultNote" class="hidden rounded-xl bg-[#ffb784]/10 border border-[#ffb784]/20 p-4 text-sm mt-3"></div>
             <button id="resumePayment" type="button" class="hidden mt-5 w-full py-3 rounded-xl bg-gradient-to-r from-[#7c3aed] to-[#732ee4] text-white text-sm font-bold"><i class="fas fa-qrcode mr-2"></i> Bayar / Unggah Bukti</button>
             <a id="reviewFromResult" href="testimoni.html" class="hidden mt-3 w-full py-3 rounded-xl bg-[#fbbf24]/10 border border-[#fbbf24]/30 text-[#fbbf24] text-sm font-bold items-center justify-center gap-2"><i class="fas fa-star"></i> Beri Testimoni</a>
@@ -234,7 +233,6 @@
                 const colors = ['completed', 'paid'].includes(order.status) ? 'bg-[#4ade80]/10 text-[#4ade80]' : ['cancelled', 'rejected', 'expired'].includes(order.status) ? 'bg-[#ffb4ab]/10 text-[#ffb4ab]' : 'bg-[#ffb784]/10 text-[#ffb784]';
                 status.className = `self-start rounded-full px-3 py-1 text-xs font-bold ${colors}`;
                 text('resultProof', order.paymentProofUploaded ? '✓ Bukti pembayaran sudah diunggah dan tersimpan untuk diperiksa admin.' : 'Bukti pembayaran belum diunggah melalui website. Anda dapat mengirimkannya melalui WhatsApp admin.');
-                text('resultDelivery', `${order.deliveryMethod} ${order.deliveryStatus}`);
                 const note = document.getElementById('resultNote');
                 note.classList.toggle('hidden', !order.adminNote);
                 note.textContent = order.adminNote ? `Catatan admin: ${order.adminNote}` : '';

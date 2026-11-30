@@ -111,8 +111,7 @@ export default async function handler(req, res) {
       reservedQuantity: quantity,
       stockRestored: false,
       salesCounted: false,
-      paymentProofUploadedAt: null,
-      deliveryMethod: 'manual_whatsapp'
+      paymentProofUploadedAt: null
     };
 
     try {
