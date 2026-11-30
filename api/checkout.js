@@ -131,17 +131,25 @@ export default async function handler(req, res) {
     const botToken = process.env.TELEGRAM_BOT_TOKEN;
     const ownerId = Number.parseInt(process.env.ADMIN_ID, 10) || 0;
     if (botToken && ownerId) {
+      const formatIdr = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
+      const expiry = new Date(transaction.expiresAt);
+      const expiryText = Number.isNaN(expiry.getTime()) ? '24 jam' : expiry.toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
       const message = [
-        '🛍️ *Pesanan Baru — Menunggu Pembayaran*',
+        '🛍️ *PESANAN BARU* 🔔',
         '━━━━━━━━━━━━━━━━━━━━━',
-        `📦 *Produk:* ${transaction.productName}`,
-        `🆔 *ID Transaksi:* \`${transactionId}\``,
-        `📊 *Jumlah:* ${quantity}`,
-        `💵 *Total:* Rp ${total.toLocaleString('id-ID')}`,
-        `👤 *Nama:* ${name}`,
-        `📧 *Email:* ${email}`,
-        `📱 *WhatsApp:* ${phone}`,
-        '⏳ Stok sudah direservasi. Setujui hanya setelah pembayaran diperiksa.'
+        `📦 Produk     : *${transaction.productName}*`,
+        `🔢 Jumlah     : ${quantity} x`,
+        `💰 Harga      : ${formatIdr(price)}`,
+        `💵 *Total      : ${formatIdr(total)}*`,
+        `🧾 Profit est : ${formatIdr(Number(transaction.profit) || 0)}`,
+        '━━━━━━━━━━━━━━━━━━━━━',
+        `🆔 ID         : \`${transactionId}\``,
+        `👤 Nama       : ${name}`,
+        `📱 WhatsApp   : ${phone}`,
+        `📧 Email      : ${email}`,
+        `⏱️ Kedaluwarsa: ${expiryText}`,
+        '━━━━━━━━━━━━━━━━━━━━━',
+        '⏳ Stok sudah direservasi. Periksa pembayaran sebelum menyetujui.'
       ].join('\n');
       try {
         await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {

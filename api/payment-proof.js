@@ -68,9 +68,22 @@ export default async function handler(req, res) {
     const ownerId = Number.parseInt(process.env.ADMIN_ID, 10) || 0;
     if (botToken && ownerId) {
       try {
+        const formatIdr = (n) => 'Rp ' + Number(n).toLocaleString('id-ID');
+        const caption = [
+          '🧾 *BUKTI PEMBAYARAN BARU* 💰',
+          '━━━━━━━━━━━━━━━━━━━━━',
+          `🆔 ID       : \`${transactionId}\``,
+          `📦 Produk   : ${order.productName}`,
+          `🔢 Jumlah   : ${order.quantity} x`,
+          `💵 Total    : *${formatIdr(order.total)}\u00A0*`,
+          `👤 Pembeli  : ${order.customer.name}`,
+          `📱 WhatsApp : ${order.customer.phone}`,
+          '━━━━━━━━━━━━━━━━━━━━━',
+          'Periksa & setujui di panel admin ✅'
+        ].join('\n');
         const form = new FormData();
         form.append('chat_id', String(ownerId));
-        form.append('caption', `🧾 Bukti pembayaran diterima\nID: ${transactionId}\nProduk: ${order.productName}\nPembeli: ${order.customer.name}\nPeriksa di panel admin sebelum menyetujui pembayaran.`);
+        form.append('caption', caption);
         form.append('photo', new Blob([image], { type: mimeType }), `bukti-${Date.now()}.${mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg'}`);
         await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, { method: 'POST', body: form });
       } catch (notificationError) {
