@@ -2467,7 +2467,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
     function toggleCategoryHidden(name, hidden) {
         authFetch(API_BASE, { method: 'POST', body: JSON.stringify({ action: 'editCategory', category: { oldName: name, hidden: !hidden } }) })
             .then(res => res.json())
-            .then(data => { if (!data.success) throw new Error(data.error || 'Gagal'); loadCategories(); showToast(hidden ? 'Kategori ditampilkan' : 'Kategori disembunyikan', 'success'); })
+            .then(data => { if (!data.success) throw new Error(data.error || 'Gagal'); loadCategories(); showToast(hidden ? 'Kategori ditampilkan' : 'Kategori disembunyikan', hidden ? 'success' : 'error'); })
             .catch(err => showToast('Gagal: ' + err.message, 'error'));
     }
 
@@ -3943,7 +3943,7 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
             .then(data => {
                 if (data.success) {
                     loadAnnouncements();
-                    showToast(`Pengumuman ${newStatus ? 'diaktifkan' : 'dinonaktifkan'}`, 'success');
+                    showToast(`Pengumuman ${newStatus ? 'diaktifkan' : 'dinonaktifkan'}`, newStatus ? 'success' : 'error');
                 } else {
                     showToast('Gagal ubah status', 'error');
                 }
