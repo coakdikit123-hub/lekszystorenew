@@ -554,14 +554,17 @@
             background: rgba(0, 0, 0, 0.85);
             backdrop-filter: blur(20px);
             z-index: 2001;
-            display: flex;
+            display: none;
             align-items: center;
             justify-content: center;
+            /* visibility:hidden saja belum cukup: saat popup tertutup, input di
+               dalamnya masih bisa menerima ketukan dan mencuri fokus. */
             visibility: hidden;
             opacity: 0;
             transition: visibility 0.3s ease, opacity 0.3s ease;
         }
         .popup-modal.active {
+            display: flex;
             visibility: visible;
             opacity: 1;
         }
@@ -744,28 +747,34 @@
                 justify-content: space-between;
             }
         }
-        .popup-footer .checkbox-wrap {
-            display: flex;
+        .popup-footer .checkbox-wrap .checkbox-label {
+            display: inline-flex;
             align-items: center;
             gap: 10px;
+            min-height: 40px;
             cursor: pointer;
         }
         .popup-footer .checkbox-wrap input[type="checkbox"] {
+            flex: none;
             width: 18px;
             height: 18px;
+            margin: 0;
             border-radius: 4px;
             border: 1px solid rgba(255, 255, 255, 0.1);
             background: #131b2e;
             accent-color: #7c3aed;
             cursor: pointer;
         }
-        .popup-footer .checkbox-wrap label {
+        .popup-footer .checkbox-wrap .checkbox-label span {
             font-size: 0.85rem;
             color: #94a3b8;
-            cursor: pointer;
             transition: color 0.2s;
+            user-select: none;
         }
-        .popup-footer .checkbox-wrap:hover label {
+        .popup-footer .checkbox-wrap .checkbox-label:has(input:checked) span {
+            color: #e5e7eb;
+        }
+        .popup-footer .checkbox-wrap .checkbox-label:hover span {
             color: #e5e7eb;
         }
         .popup-footer .btn-group {
@@ -1379,8 +1388,10 @@
         </div>
         <div class="popup-footer">
             <div class="checkbox-wrap">
-                <input type="checkbox" id="popupDontShowAgain">
-                <label for="popupDontShowAgain">Jangan tampilkan lagi</label>
+                <label class="checkbox-label" for="popupDontShowAgain">
+                    <input type="checkbox" id="popupDontShowAgain">
+                    <span>Jangan tampilkan lagi</span>
+                </label>
             </div>
             <div class="btn-group">
                 <button id="popupCloseBtn" class="btn-close">Tutup</button>
