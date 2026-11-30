@@ -1538,12 +1538,14 @@
                         <div class="text-[9px] text-white/50 truncate">${escapeHtml(p.name)}</div>
                         <div class="text-white font-bold text-sm sm:text-base">Rp ${p.price.toLocaleString()}</div>
                     </div>
-                    <button class="btn-buy-mini w-9 h-9 rounded-full primary-gradient text-white shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center flex-shrink-0 ml-2" data-id="${p.id}" ${isOutOfStock ? 'disabled style="opacity:0.4; cursor:not-allowed;"' : ''}>
-                        <i class="fas fa-shopping-cart text-sm"></i>
-                    </button>
-                    ${isOutOfStock ? `<button type="button" class="btn-restock-mini h-9 px-2.5 rounded-full bg-white/5 border ${isWatching ? 'border-primary/40 text-primary' : 'border-white/15 text-white/80'} text-[10px] font-bold hover:bg-white/10 transition-all flex items-center gap-1 flex-shrink-0" data-id="${p.id}" ${isWatching ? 'data-watching="1"' : ''} aria-label="Kabari saya saat stok ${escapeHtml(p.name)} kembali">
-                        <i class="fas fa-bell text-[11px]"></i> ${isWatching ? 'Dipantau' : 'Kabari'}
-                    </button>` : ''}
+                    <div class="flex items-center gap-2 flex-shrink-0 ml-2">
+                        <button class="btn-buy-mini w-9 h-9 rounded-full primary-gradient text-white shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center flex-shrink-0" data-id="${p.id}" ${isOutOfStock ? 'disabled style="opacity:0.4; cursor:not-allowed;"' : ''}>
+                            <i class="fas fa-shopping-cart text-sm"></i>
+                        </button>
+                        ${isOutOfStock ? `<button type="button" class="btn-restock-mini w-9 h-9 rounded-full bg-white/5 border ${isWatching ? 'border-primary/40 text-primary' : 'border-white/15 text-white/80'} hover:bg-white/10 transition-all flex items-center justify-center flex-shrink-0" data-id="${p.id}" ${isWatching ? 'data-watching="1"' : ''} title="${isWatching ? 'Dipantau — kami kabari lewat Info Terbaru' : 'Kabari saya saat stok kembali'}" aria-label="${isWatching ? 'Sudah dipantau' : 'Kabari saya saat stok kembali'}" aria-pressed="${isWatching ? 'true' : 'false'}">
+                            <i class="fas fa-bell text-sm"></i>
+                        </button>` : ''}
+                    </div>
                 </div>
             `;
             fragment.appendChild(card);
