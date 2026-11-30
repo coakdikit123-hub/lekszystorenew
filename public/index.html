@@ -772,14 +772,14 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
             background: #131b2e;
             accent-color: #7c3aed;
-            pointer-events: none;
+            cursor: pointer;
         }
         .popup-footer .checkbox-wrap .checkbox-text {
             font-size: 0.85rem;
             color: #94a3b8;
             transition: color 0.2s;
         }
-        .popup-footer .checkbox-wrap:has(input:checked) .checkbox-text,
+        .popup-footer .checkbox-wrap.is-checked .checkbox-text,
         .popup-footer .checkbox-wrap:hover .checkbox-text {
             color: #e5e7eb;
         }
@@ -1393,10 +1393,10 @@
             </div>
         </div>
         <div class="popup-footer">
-            <div class="checkbox-wrap">
+            <label class="checkbox-wrap">
                 <input type="checkbox" id="popupDontShowAgain">
                 <span class="checkbox-text">Jangan tampilkan lagi</span>
-            </div>
+            </label>
             <div class="btn-group">
                 <button id="popupCloseBtn" class="btn-close">Tutup</button>
                 <button id="popupViewAllBtn" class="btn-view">Lihat Semua</button>
@@ -1417,7 +1417,17 @@
     let allProducts = [];
     let selectedProduct = null;
     let customerData = JSON.parse(localStorage.getItem('customerData')) || {};
-    let dontShowPopup = localStorage.getItem('dontShowNewProductPopup') === 'true';
+    // "Jangan tampilkan lagi" tidak lagi permanen: simpan stempel waktu dan
+    // otomatis kedaluwarsa setelah 30 hari. Ini mencegah satu klik tak sengaja
+    // mematikan popup untuk selamanya tanpa ada jalan kembali.
+    const POPUP_QUIET_DAYS = 30;
+    function popupQuietUntil() {
+        try { return Number(localStorage.getItem('popupQuietUntil')) || 0; } catch { return 0; }
+    }
+    function popupIsQuiet() {
+        return popupQuietUntil() > Date.now();
+    }
+    let dontShowPopup = popupIsQuiet();
     let currentOrder = null;
     let pendingProofFile = null;
     let pendingTransactionId = null;
@@ -2136,6 +2146,11 @@
 
     // ===== POPUP UPDATE =====
     // Daftar produk yang pembeli minta dikabari saat stok kembali (per browser).
+    // Satu listener centang saja: <label> membalik input secara native.
+    const popupCheckWrap = document.querySelector('#updatePopup .checkbox-wrap');
+    document.getElementById('popupDontShowAgain').addEventListener('change', function () {
+        popupCheckWrap.classList.toggle('is-checked', this.checked);
+    });
     function restockWatchList() {
         try { return JSON.parse(localStorage.getItem('restockWatch')) || []; } catch { return []; }
     }
@@ -2388,24 +2403,17 @@
         modal.classList.add('active');
         const checkbox = document.getElementById('popupDontShowAgain');
         checkbox.checked = false;
-
-        // Toggle manual di seluruh baris. Input dibuat pointer-events:none supaya
-        // tidak ada jalur klik ganda (dulu <label> bisa menembak input dua kali
-        // sehingga centang langsung batal).
-        const checkboxRow = modal.querySelector('.checkbox-wrap');
-        // onclick (bukan addEventListener) supaya popup yang dibuka berulang tidak
-        // menumpuk handler dan membalik centang dua kali.
-        checkboxRow.onclick = (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            checkbox.checked = !checkbox.checked;
-        };
+        // Centang memakai perilaku asli <label><input></label>. Tanda visual pada
+        // teks diatur lewat class (bukan :has()) supaya konsisten di semua browser.
+        const checkboxWrap = checkbox.closest('.checkbox-wrap');
+        const syncCheckUI = () => checkboxWrap.classList.toggle('is-checked', checkbox.checked);
+        syncCheckUI();
 
         const closeModalFn = () => {
             modal.classList.remove('active');
             isPopupShowing = false;
             if (checkbox.checked) {
-                localStorage.setItem('dontShowNewProductPopup', 'true');
+                localStorage.setItem('popupQuietUntil', String(Date.now() + POPUP_QUIET_DAYS * 86400000));
                 dontShowPopup = true;
             }
         };
