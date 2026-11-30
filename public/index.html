@@ -127,6 +127,7 @@
         .primary-gradient {
             background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
         }
+        /* Glow dekoratif 300px keluar layar di HP dan memicu scroll horizontal. */
         .hero-glow {
             position: absolute;
             width: 300px;
@@ -341,7 +342,7 @@
         .social-icon.wa { color: #25D366; }
 
         /* ===== MODAL ORDER FORM ===== */
-        .order-form-modal {
+        .order-form-modal { padding: 16px;
             position: fixed;
             inset: 0;
             background: rgba(0, 0, 0, 0.9);
@@ -969,6 +970,7 @@
         <div class="hidden md:flex items-center gap-6">
             <a class="font-title-md text-xs text-primary font-bold relative after:absolute after:bottom-[-4px] after:left-0 after:w-full after:h-0.5 after:bg-primary after:rounded-full" href="#">Beranda</a>
             <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="order-status.html">Cek Pesanan</a>
+            <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="order-status.html#reviewSection">Testimoni</a>
             <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="warranty.html">Claim Garansi</a>
             <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="saluran.html">Saluran</a>
             <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="tips.html">Tips &amp; Trik</a>
@@ -1010,6 +1012,7 @@
         <nav class="nav-links">
             <a href="#" class="nav-item active"><i class="fas fa-house"></i> Beranda</a>
             <a href="order-status.html" class="nav-item"><i class="fas fa-receipt"></i> Cek Pesanan</a>
+            <a href="order-status.html#reviewSection" class="nav-item"><i class="fas fa-star"></i> Testimoni</a>
             <a href="warranty.html" class="nav-item"><i class="fas fa-headset"></i> Claim Garansi</a>
             <a href="saluran.html" class="nav-item"><i class="fas fa-bullhorn"></i> Saluran</a>
             <a href="tips.html" class="nav-item"><i class="fas fa-lightbulb"></i> Tips &amp; Trik</a>
@@ -1163,18 +1166,20 @@
     </section>
 
     <!-- ===== TESTIMONI ===== -->
+    <!-- ===== AJAKAN TESTIMONI (daftar ulasan pindah ke halaman Testimoni) ===== -->
     <section class="px-4 max-w-container-max mx-auto pb-6">
-        <div class="flex items-center justify-between mb-4 gap-3">
-            <div>
-                <h2 class="font-display-hero text-xl text-white">Testimoni Pembeli</h2>
-                <p class="text-on-surface-variant text-[10px]">Ulasan asli dari pesanan yang sudah selesai</p>
+        <div class="flex items-center justify-between gap-3 glass-card border-white/5 rounded-2xl p-5">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl primary-gradient flex items-center justify-center text-white flex-shrink-0"><i class="fas fa-star"></i></div>
+                <div>
+                    <h2 class="font-display-hero text-base text-white">Testimoni Pembeli</h2>
+                    <p class="text-on-surface-variant text-[10px]">Ulasan asli dari pesanan yang sudah selesai</p>
+                </div>
             </div>
-            <div id="reviewSummary" class="hidden flex-shrink-0 text-right">
-                <div class="font-display-hero text-lg text-white"><span id="reviewAverage">0</span> <i class="fas fa-star text-[#fbbf24] text-sm"></i></div>
-                <div class="text-[10px] text-on-surface-variant"><span id="reviewTotal">0</span> ulasan</div>
-            </div>
+            <a href="order-status.html#reviewSection" class="flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border border-primary/30 text-primary hover:bg-primary/10 transition-colors">
+                Lihat <i class="fas fa-arrow-right ml-1"></i>
+            </a>
         </div>
-        <div id="reviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
 
 </main>
@@ -1270,7 +1275,27 @@
                 Simpan Data
             </button>
         </form>
+        <div id="profileHistory" class="mt-4"></div>
         <button class="btn-close-form" onclick="closeProfileModal()">Kembali</button>
+    </div>
+</div>
+
+<!-- ===== MODAL NOTIFIKASI RESTOCK ===== -->
+<div class="order-form-modal" id="restockModal">
+    <div class="order-form-container">
+        <h2>🔔 Kabari Saya</h2>
+        <p class="subtitle">Stok <b id="restockProductName">produk ini</b> sedang habis. Masukkan email atau WhatsApp, kami kabari saat stok kembali.</p>
+        <form id="restockForm">
+            <label for="restockEmail">Alamat Email</label>
+            <input type="email" id="restockEmail" placeholder="nama@email.com" required>
+            <label for="restockPhone">Nomor WhatsApp (opsional)</label>
+            <input type="tel" id="restockPhone" placeholder="Contoh: 081234567890">
+            <button type="submit" class="btn-submit">
+                <span class="material-symbols-outlined" style="vertical-align: middle;">notifications_active</span>
+                Kabari Saya
+            </button>
+        </form>
+        <button class="btn-close-form" onclick="closeRestockModal()">Kembali</button>
     </div>
 </div>
 
@@ -1364,6 +1389,13 @@
                 <div id="popupProductsGrid" class="products-grid flex flex-col gap-4"></div>
             </div>
             <div id="popupEmpty" class="popup-empty">Tidak ada informasi baru</div>
+            <div id="popupRestock" class="products-section" style="display: none;">
+                <div class="popup-section-title">
+                    <i class="fas fa-bell"></i>
+                    <span>Stok Kembali</span>
+                </div>
+                <div id="popupRestockList" class="flex flex-col gap-3"></div>
+            </div>
         </div>
         <div class="popup-footer">
             <div class="checkbox-wrap">
@@ -1528,6 +1560,9 @@
                     <button class="btn-buy-mini w-9 h-9 rounded-full primary-gradient text-white shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center flex-shrink-0 ml-2" data-id="${p.id}" ${isOutOfStock ? 'disabled style="opacity:0.4; cursor:not-allowed;"' : ''}>
                         <i class="fas fa-shopping-cart text-sm"></i>
                     </button>
+                    ${isOutOfStock ? `<button type="button" class="btn-restock-mini h-9 px-2.5 rounded-full bg-white/5 border border-white/15 text-[10px] font-bold text-white/80 hover:bg-white/10 transition-all flex items-center gap-1 flex-shrink-0" data-id="${p.id}" aria-label="Kabari saya saat stok ${escapeHtml(p.name)} kembali">
+                        <i class="fas fa-bell text-[11px]"></i> Kabari
+                    </button>` : ''}
                 </div>
             `;
             fragment.appendChild(card);
@@ -1538,6 +1573,12 @@
 
     // ===== DELEGASI EVENT UNTUK TOMBOL BELI =====
     document.getElementById('productGrid').addEventListener('click', function(e) {
+        const restockBtn = e.target.closest('.btn-restock-mini');
+        if (restockBtn) {
+            const product = allProducts.find(p => p.id === parseInt(restockBtn.dataset.id));
+            if (product) openRestockModal(product);
+            return;
+        }
         const target = e.target.closest('.btn-buy-mini');
         if (!target) return;
         if (target.disabled) {
@@ -1585,11 +1626,82 @@
         document.getElementById('profileEmail').value = data.email || '';
         document.getElementById('profilePhone').value = data.phone || '';
         document.getElementById('profileModal').classList.add('active');
+        loadProfileHistory(data.email || '');
+    }
+
+    async function loadProfileHistory(email) {
+        const box = document.getElementById('profileHistory');
+        if (!email) {
+            box.innerHTML = '<p class="text-[10px] text-white/50">Isi email tersimpan untuk melihat riwayat pesanan di browser ini.</p>';
+            return;
+        }
+        const tokens = {};
+        for (let i = 0; i < localStorage.length; i += 1) {
+            const key = localStorage.key(i);
+            if (key && key.startsWith('orderAccessToken:')) tokens[key.slice('orderAccessToken:'.length)] = localStorage.getItem(key) || '';
+        }
+        try {
+            const response = await fetch('/api/order-history', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, tokens })
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Gagal memuat riwayat.');
+            box.innerHTML = data.orders && data.orders.length
+                ? data.orders.slice(0, 3).map(order => `<div class="flex justify-between gap-2 text-[11px] py-1 border-b border-white/5">
+                    <span class="truncate">${escapeHtml(order.productName)}</span>
+                    <a href="order-status.html?id=${encodeURIComponent(order.transactionId)}" class="text-primary flex-shrink-0">${order.statusLabel.split(',')[0]}</a>
+                </div>`).join('') + '<a href="order-status.html" class="block text-[10px] text-primary text-right mt-2">Lihat riwayat lengkap</a>'
+                : '<p class="text-[10px] text-white/50">Belum ada riwayat pesanan di browser ini.</p>';
+        } catch (error) {
+            box.innerHTML = `<p class="text-[10px] text-red-400">${error.message}</p>`;
+        }
     }
 
     function closeProfileModal() {
         document.getElementById('profileModal').classList.remove('active');
     }
+
+    // ===== MODAL NOTIFIKASI RESTOCK =====
+    let restockProduct = null;
+    window.openRestockModal = function(product) {
+        restockProduct = product;
+        const data = JSON.parse(localStorage.getItem('customerData')) || {};
+        document.getElementById('restockEmail').value = data.email || '';
+        document.getElementById('restockPhone').value = data.phone || '';
+        document.getElementById('restockProductName').textContent = product.name;
+        document.getElementById('restockModal').classList.add('active');
+    };
+    window.closeRestockModal = function() {
+        document.getElementById('restockModal').classList.remove('active');
+    };
+    document.getElementById('restockForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!restockProduct) return;
+        const button = event.target.querySelector('button[type="submit"]');
+        const email = document.getElementById('restockEmail').value.trim();
+        const phone = document.getElementById('restockPhone').value.trim();
+        button.disabled = true;
+        try {
+            const response = await fetch('/api/restock-request', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ productId: restockProduct.id, email, phone })
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Gagal menyimpan permintaan.');
+            const saved = JSON.parse(localStorage.getItem('customerData')) || {};
+            localStorage.setItem('customerData', JSON.stringify({ ...saved, email }));
+            const watch = restockWatchList().filter(item => Number(item.id) !== Number(restockProduct.id));
+            watch.push({ id: restockProduct.id, at: Date.now() });
+            localStorage.setItem('restockWatch', JSON.stringify(watch));
+            closeRestockModal();
+            showToast(data.message);
+        } catch (error) {
+            showToast(error.message, true);
+        } finally {
+            button.disabled = false;
+        }
+    });
 
     function submitProfileForm(e) {
         e.preventDefault();
@@ -2041,12 +2153,20 @@
     async function checkForUpdates() {
         if (dontShowPopup || isPopupShowing) return;
         try {
-            const [announcementRes, productsRes] = await Promise.all([
+            const [announcementRes, productsRes, restockRes] = await Promise.all([
                 fetch('/api/announcements?_=' + Date.now(), { cache: 'no-store' }),
-                fetch('/api/products?_=' + Date.now(), { cache: 'no-store' })
+                fetch('/api/products?_=' + Date.now(), { cache: 'no-store' }),
+                fetch('/api/restock-status', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: (JSON.parse(localStorage.getItem('customerData')) || {}).email || '', productIds: restockWatchList() })
+                }).catch(() => null)
             ]);
             const announcementPayload = await announcementRes.json();
             const products = await productsRes.json();
+            let restocks = [];
+            if (restockRes && restockRes.ok) {
+                try { restocks = (await restockRes.json()).products || []; } catch {}
+            }
             const announcements = Array.isArray(announcementPayload) ? announcementPayload : (announcementPayload ? [announcementPayload] : []);
             let hasNew = false;
             let announcementData = null;
@@ -2068,13 +2188,26 @@
                 lastSeenTimestamp = now;
                 localStorage.setItem('lastSeenTimestamp', lastSeenTimestamp);
             }
+            if (restocks.length > 0) {
+                hasNew = true;
+                restocks.forEach(p => restockWatchRemove(p.id));
+            }
             if (hasNew) {
-                showModernPopup(announcementData, newProducts);
+                showModernPopup(announcementData, newProducts, restocks);
             }
         } catch(e) { console.error('Popup error:', e); }
     }
 
-    function showModernPopup(announcement, products) {
+    // Daftar produk yang pembeli minta dikabari saat stok kembali (per browser).
+    function restockWatchList() {
+        try { return JSON.parse(localStorage.getItem('restockWatch')) || []; } catch { return []; }
+    }
+    function restockWatchRemove(productId) {
+        const next = restockWatchList().filter(item => Number(item.id) !== Number(productId));
+        localStorage.setItem('restockWatch', JSON.stringify(next));
+    }
+
+    function showModernPopup(announcement, products, restocks = []) {
         if (isPopupShowing) return;
         isPopupShowing = true;
 
@@ -2082,13 +2215,17 @@
         const announcementDiv = document.getElementById('popupAnnouncement');
         const productsDiv = document.getElementById('popupProducts');
         const productsGrid = document.getElementById('popupProductsGrid');
+        const restockDiv = document.getElementById('popupRestock');
+        const restockList = document.getElementById('popupRestockList');
         const emptyDiv = document.getElementById('popupEmpty');
 
         let hasAnnouncement = false;
         let hasProducts = false;
+        let hasRestocks = false;
 
         announcementDiv.style.display = 'none';
         productsDiv.style.display = 'none';
+        restockDiv.style.display = 'none';
         emptyDiv.style.display = 'none';
 
         const announcementList = Array.isArray(announcement) ? announcement : (announcement ? [announcement] : []);
@@ -2230,7 +2367,33 @@
             productsDiv.style.display = 'block';
         }
 
-        if (!hasAnnouncement && !hasProducts) {
+        if (restocks && restocks.length > 0) {
+            hasRestocks = true;
+            restockList.innerHTML = restocks.map(p => `
+                <a href="#produk" class="product-card-popup" data-restock-id="${p.id}" style="text-decoration:none">
+                    <img src="${productImage(p)}" class="product-img" onerror="this.onerror=null;this.src='/gambar/logo2.png'" alt="${escapeHtml(p.name)}">
+                    <div class="product-info">
+                        <div>
+                            <h3>${escapeHtml(p.name)}</h3>
+                            <p class="desc">Stok sudah kembali (${p.stock} tersedia). Kamu minta dikabari untuk produk ini.</p>
+                        </div>
+                        <div class="price-row">
+                            <div>
+                                <p class="price-label">Harga</p>
+                                <p class="price-value">Rp ${p.price.toLocaleString()}</p>
+                            </div>
+                            <div class="time">
+                                <i class="fas fa-bolt"></i>
+                                Baru tersedia
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            `).join('');
+            restockDiv.style.display = 'block';
+        }
+
+        if (!hasAnnouncement && !hasProducts && !hasRestocks) {
             emptyDiv.style.display = 'block';
         }
 

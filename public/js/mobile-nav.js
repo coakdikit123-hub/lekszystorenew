@@ -6,7 +6,7 @@
     var LINKS = [
         { href: 'index.html', label: 'Beranda', icon: 'fa-house' },
         { href: 'order-status.html', label: 'Cek Pesanan', icon: 'fa-receipt' },
-        { href: 'order-status.html#reviewSection', label: 'Beri Testimoni', icon: 'fa-star' },
+        { href: 'order-status.html#reviewSection', label: 'Testimoni', icon: 'fa-star' },
         { href: 'warranty.html', label: 'Claim Garansi', icon: 'fa-headset' },
         { href: 'saluran.html', label: 'Saluran', icon: 'fa-bullhorn' },
         { href: 'tips.html', label: 'Tips & Trik', icon: 'fa-lightbulb' }
