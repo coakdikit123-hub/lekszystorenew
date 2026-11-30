@@ -35,6 +35,7 @@ before(async () => {
         _id: '507f1f77bcf86cd799439011', id: 1, name: 'Produk Uji', price: 50000,
         cost: 20000, stock: 2, category: 'uji', image: '/test.png', secret: 'tidak publik'
     });
+    await db.collection('categories').insertOne({ name: 'uji', order: 0 });
 });
 
 after(async () => {
@@ -317,6 +318,23 @@ test('kategori baru tanpa gambar tetap terhubung ke produk walau nama berbeda sp
     const renamed = await request(admin, 'POST', { action: 'editCategory', category: { oldName: 'barukeren', name: 'baru super' } }, {}, true);
     assert.equal(renamed.statusCode, 200);
     assert.equal((await db.collection('products').findOne({ id: product.body.id })).category, 'barusuper');
+});
+
+test('kategori di-hide ikut menyembunyikan produknya di toko', async () => {
+    // Produk 1 & kategori 'uji' ada sejak setup. Sembunyikan 'uji'.
+    const hide = await request(admin, 'POST', { action: 'editCategory', category: { oldName: 'uji', hidden: true } }, {}, true);
+    assert.equal(hide.statusCode, 200);
+
+    const list = await request(publicProducts, 'GET');
+    assert.ok(!list.body.some(p => p.id === 1), 'produk kategori hidden tidak boleh tampil');
+
+    const publicCategories = await request(publicCategoriesHandler, 'GET');
+    assert.ok(!publicCategories.body.some(c => c.name === 'uji'), 'kategori hidden tidak boleh tampil');
+
+    // Tampilkan kembali.
+    const show = await request(admin, 'POST', { action: 'editCategory', category: { oldName: 'uji', hidden: false } }, {}, true);
+    assert.equal(show.statusCode, 200);
+    assert.ok((await request(publicProducts, 'GET')).body.some(p => p.id === 1));
 });
 
 test('testimoni hanya untuk pesanan selesai dan tampil setelah disetujui admin', async () => {

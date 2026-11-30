@@ -2457,6 +2457,13 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
         saveOrder('categories', list.map(c => c.name));
     }
 
+    function toggleCategoryHidden(name, hidden) {
+        authFetch(API_BASE, { method: 'POST', body: JSON.stringify({ action: 'editCategory', category: { oldName: name, hidden: !hidden } }) })
+            .then(res => res.json())
+            .then(data => { if (!data.success) throw new Error(data.error || 'Gagal'); loadCategories(); showToast(hidden ? 'Kategori ditampilkan' : 'Kategori disembunyikan', 'success'); })
+            .catch(err => showToast('Gagal: ' + err.message, 'error'));
+    }
+
     function openProductModal(product = null) {
         const modal = document.getElementById('productModal');
         modal.classList.add('show');
@@ -3245,12 +3252,13 @@ JAVASCRIPT – FULL LOGIKA + PENGUMUMAN
                             </span>
                         </span>
                     </td>
-                    <td class="py-3 px-4"><span class="font-medium">${c.name}</span></td>
+                    <td class="py-3 px-4"><span class="font-medium ${c.hidden ? 'opacity-40 line-through' : ''}">${c.name}</span></td>
                     <td class="py-3 px-4 hidden sm:table-cell text-xs text-[#ccc3d8]">${imageUrl ? iconizeEmoji('✅') + ' Ada gambar' : iconizeEmoji('❌') + ' Tidak ada gambar'}</td>
                     <td class="py-3 px-4 text-right">
                         <div class="flex items-center justify-end gap-1.5">
                             <button onclick="moveCategory('${c.name}',-1)" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#d2bbff] transition" data-tooltip="Naikkan"><i class="fas fa-arrow-up"></i></button>
                             <button onclick="moveCategory('${c.name}',1)" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#d2bbff] transition" data-tooltip="Turunkan"><i class="fas fa-arrow-down"></i></button>
+                            <button onclick="toggleCategoryHidden('${c.name}', ${!!c.hidden})" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#fbbf24] transition" data-tooltip="${c.hidden ? 'Tampilkan kembali' : 'Sembunyikan'}"><i class="fas ${c.hidden ? 'fa-eye' : 'fa-eye-slash'}"></i></button>
                             <button onclick="openCategoryModal('${c.name}')" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#d2bbff] transition" data-tooltip="Edit"><i class="fas fa-edit"></i></button>
                             <button onclick="deleteCategory('${c.name}')" class="p-1.5 rounded-lg hover:bg-[#222a3d] text-[#ccc3d8] hover:text-[#ffb4ab] transition" data-tooltip="Hapus"><i class="fas fa-trash"></i></button>
                         </div>
