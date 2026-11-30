@@ -1279,25 +1279,6 @@
     </div>
 </div>
 
-<!-- ===== MODAL NOTIFIKASI RESTOCK ===== -->
-<div class="order-form-modal" id="restockModal">
-    <div class="order-form-container">
-        <h2>🔔 Kabari Saya</h2>
-        <p class="subtitle">Stok <b id="restockProductName">produk ini</b> sedang habis. Masukkan email atau WhatsApp, kami kabari saat stok kembali.</p>
-        <form id="restockForm">
-            <label for="restockEmail">Alamat Email</label>
-            <input type="email" id="restockEmail" placeholder="nama@email.com" required>
-            <label for="restockPhone">Nomor WhatsApp (opsional)</label>
-            <input type="tel" id="restockPhone" placeholder="Contoh: 081234567890">
-            <button type="submit" class="btn-submit">
-                <span class="material-symbols-outlined" style="vertical-align: middle;">notifications_active</span>
-                Kabari Saya
-            </button>
-        </form>
-        <button class="btn-close-form" onclick="closeRestockModal()">Kembali</button>
-    </div>
-</div>
-
 <!-- ===== MODAL PEMBAYARAN (CYBERVAULT) ===== -->
 <div class="modal-overlay" id="payModal">
     <div class="modal-content-wrapper relative">
@@ -1514,6 +1495,7 @@
             const stockClass = getStockClass(p.stock);
             const stockWidth = getStockWidth(p.stock);
             const isOutOfStock = p.stock <= 0;
+            const isWatching = isOutOfStock && restockWatchList().some(item => Number(item.id) === Number(p.id));
 
             const card = document.createElement('div');
             card.className = `glass-card glass-card-hover rounded-xl overflow-hidden flex flex-col group transition-all duration-300 hover:-translate-y-1 ${p.hot ? 'hot-effect' : ''}`;
@@ -1559,8 +1541,8 @@
                     <button class="btn-buy-mini w-9 h-9 rounded-full primary-gradient text-white shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center flex-shrink-0 ml-2" data-id="${p.id}" ${isOutOfStock ? 'disabled style="opacity:0.4; cursor:not-allowed;"' : ''}>
                         <i class="fas fa-shopping-cart text-sm"></i>
                     </button>
-                    ${isOutOfStock ? `<button type="button" class="btn-restock-mini h-9 px-2.5 rounded-full bg-white/5 border border-white/15 text-[10px] font-bold text-white/80 hover:bg-white/10 transition-all flex items-center gap-1 flex-shrink-0" data-id="${p.id}" aria-label="Kabari saya saat stok ${escapeHtml(p.name)} kembali">
-                        <i class="fas fa-bell text-[11px]"></i> Kabari
+                    ${isOutOfStock ? `<button type="button" class="btn-restock-mini h-9 px-2.5 rounded-full bg-white/5 border ${isWatching ? 'border-primary/40 text-primary' : 'border-white/15 text-white/80'} text-[10px] font-bold hover:bg-white/10 transition-all flex items-center gap-1 flex-shrink-0" data-id="${p.id}" ${isWatching ? 'data-watching="1"' : ''} aria-label="Kabari saya saat stok ${escapeHtml(p.name)} kembali">
+                        <i class="fas fa-bell text-[11px]"></i> ${isWatching ? 'Dipantau' : 'Kabari'}
                     </button>` : ''}
                 </div>
             `;
@@ -1574,8 +1556,12 @@
     document.getElementById('productGrid').addEventListener('click', function(e) {
         const restockBtn = e.target.closest('.btn-restock-mini');
         if (restockBtn) {
+            if (restockBtn.dataset.watching) return showToast('Produk ini sudah dipantau. Kami kabari lewat popup Info Terbaru saat stok kembali.');
             const product = allProducts.find(p => p.id === parseInt(restockBtn.dataset.id));
-            if (product) openRestockModal(product);
+            if (product) {
+                watchRestock(product);
+                renderProducts(getFilteredProducts());
+            }
             return;
         }
         const target = e.target.closest('.btn-buy-mini');
@@ -1661,46 +1647,15 @@
         document.getElementById('profileModal').classList.remove('active');
     }
 
-    // ===== MODAL NOTIFIKASI RESTOCK =====
-    let restockProduct = null;
-    window.openRestockModal = function(product) {
-        restockProduct = product;
-        const data = JSON.parse(localStorage.getItem('customerData')) || {};
-        document.getElementById('restockEmail').value = data.email || '';
-        document.getElementById('restockPhone').value = data.phone || '';
-        document.getElementById('restockProductName').textContent = product.name;
-        document.getElementById('restockModal').classList.add('active');
+    // ===== KABARI RESTOCK =====
+    // Tanpa email/WhatsApp: pembeli cukup menandai produk, lalu ikut ronde cek
+    // yang sama dengan produk baru (checkForUpdates) saat stok sudah kembali.
+    window.watchRestock = function(product) {
+        const watch = restockWatchList().filter(item => Number(item.id) !== Number(product.id));
+        watch.push({ id: product.id, name: product.name, at: Date.now() });
+        localStorage.setItem('restockWatch', JSON.stringify(watch));
+        showToast(`Oke, ${product.name} akan muncul di Info Terbaru saat stok kembali.`);
     };
-    window.closeRestockModal = function() {
-        document.getElementById('restockModal').classList.remove('active');
-    };
-    document.getElementById('restockForm').addEventListener('submit', async event => {
-        event.preventDefault();
-        if (!restockProduct) return;
-        const button = event.target.querySelector('button[type="submit"]');
-        const email = document.getElementById('restockEmail').value.trim();
-        const phone = document.getElementById('restockPhone').value.trim();
-        button.disabled = true;
-        try {
-            const response = await fetch('/api/restock?action=request', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ productId: restockProduct.id, email, phone })
-            });
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.error || 'Gagal menyimpan permintaan.');
-            const saved = JSON.parse(localStorage.getItem('customerData')) || {};
-            localStorage.setItem('customerData', JSON.stringify({ ...saved, email }));
-            const watch = restockWatchList().filter(item => Number(item.id) !== Number(restockProduct.id));
-            watch.push({ id: restockProduct.id, at: Date.now() });
-            localStorage.setItem('restockWatch', JSON.stringify(watch));
-            closeRestockModal();
-            showToast(data.message);
-        } catch (error) {
-            showToast(error.message, true);
-        } finally {
-            button.disabled = false;
-        }
-    });
 
     function submitProfileForm(e) {
         e.preventDefault();
@@ -2149,16 +2104,27 @@
     });
 
     // ===== POPUP UPDATE =====
+    // Daftar produk yang pembeli minta dikabari saat stok kembali (per browser).
+    function restockWatchList() {
+        try { return JSON.parse(localStorage.getItem('restockWatch')) || []; } catch { return []; }
+    }
+    function restockWatchRemove(productId) {
+        const next = restockWatchList().filter(item => Number(item.id) !== Number(productId));
+        localStorage.setItem('restockWatch', JSON.stringify(next));
+    }
+
     async function checkForUpdates() {
         if (dontShowPopup || isPopupShowing) return;
         try {
+            const watchedIds = restockWatchList().map(item => Number(item.id)).filter(Boolean);
+            // Tanpa email: hanya menanyakan produk yang ditandai di browser ini.
             const [announcementRes, productsRes, restockRes] = await Promise.all([
                 fetch('/api/announcements?_=' + Date.now(), { cache: 'no-store' }),
                 fetch('/api/products?_=' + Date.now(), { cache: 'no-store' }),
-                fetch('/api/restock?action=status', {
+                watchedIds.length ? fetch('/api/restock?action=status', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email: (JSON.parse(localStorage.getItem('customerData')) || {}).email || '', productIds: restockWatchList() })
-                }).catch(() => null)
+                    body: JSON.stringify({ productIds: watchedIds })
+                }).catch(() => null) : null
             ]);
             const announcementPayload = await announcementRes.json();
             const products = await productsRes.json();
@@ -2195,15 +2161,6 @@
                 showModernPopup(announcementData, newProducts, restocks);
             }
         } catch(e) { console.error('Popup error:', e); }
-    }
-
-    // Daftar produk yang pembeli minta dikabari saat stok kembali (per browser).
-    function restockWatchList() {
-        try { return JSON.parse(localStorage.getItem('restockWatch')) || []; } catch { return []; }
-    }
-    function restockWatchRemove(productId) {
-        const next = restockWatchList().filter(item => Number(item.id) !== Number(productId));
-        localStorage.setItem('restockWatch', JSON.stringify(next));
     }
 
     function showModernPopup(announcement, products, restocks = []) {
@@ -2366,6 +2323,7 @@
             productsDiv.style.display = 'block';
         }
 
+        // Bagian "Stok Kembali" memakai kartu yang sama dengan produk baru.
         if (restocks && restocks.length > 0) {
             hasRestocks = true;
             restockList.innerHTML = restocks.map(p => `

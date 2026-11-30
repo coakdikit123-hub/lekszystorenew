@@ -14,10 +14,6 @@ import admin from '../api/admin.js';
 import reviews from '../api/reviews.js';
 import orderHistory from '../api/order-history.js';
 import restock from '../api/restock.js';
-
-const restockRequest = (req, res) => restock({ ...req, query: { action: 'request' } }, res);
-const restockStatus = (req, res) => restock({ ...req, query: { action: 'status' } }, res);
-const restockNotify = (req, res) => restock({ ...req, query: { action: 'notify' } }, res);
 import { allocateProductId, publicProduct } from '../lib/products.js';
 import { normalizeWhatsapp, releaseOrderReservation } from '../lib/orders.js';
 
@@ -417,38 +413,30 @@ test('riwayat pesanan hanya tampil untuk pemilik token akses', async () => {
     assert.equal(resumed.body.orders[0].hasReview, false);
 });
 
-test('notifikasi restock mendaftar sekali, menolak stok tersedia, dan tampil di popup', async () => {
-    const product = await db.collection('products').findOne({ id: 1 });
-    await db.collection('products').updateOne({ id: 1 }, { $set: { stock: product.stock + 40 } });
-
-    const available = await request(restockRequest, 'POST', { productId: 1, email: customer.email });
-    assert.equal(available.statusCode, 409);
-
+test('pengumuman restock tampil di popup tanpa email atau nomor WhatsApp', async () => {
     await db.collection('products').updateOne({ id: 1 }, { $set: { stock: 0 } });
-    const first = await request(restockRequest, 'POST', { productId: 1, email: customer.email });
-    assert.equal(first.statusCode, 201);
-    const second = await request(restockRequest, 'POST', { productId: 1, email: customer.email });
-    assert.equal(second.statusCode, 200);
-    assert.equal(second.body.alreadyWaiting, true);
-    assert.equal(await db.collection('restock_requests').countDocuments({ productId: 1 }), 1);
+    await db.collection('products').updateOne({ id: 2 }, { $set: { stock: 0 } });
 
-    const hidden = await request(restockStatus, 'POST', { email: customer.email, productIds: [1] });
-    assert.deepEqual(hidden.body.products, []);
+    const empty = await request(restock, 'POST', { productIds: [] });
+    assert.equal(empty.statusCode, 200);
+    assert.deepEqual(empty.body.products, []);
+
+    const notYet = await request(restock, 'POST', { productIds: [1, 2] });
+    assert.deepEqual(notYet.body.products, []);
 
     await db.collection('products').updateOne({ id: 1 }, { $set: { stock: 3 } });
-    const shown = await request(restockStatus, 'POST', { email: customer.email, productIds: [1] });
+    const shown = await request(restock, 'POST', { productIds: [1, 2] });
+    assert.equal(shown.statusCode, 200);
     assert.equal(shown.body.products.length, 1);
+    assert.equal(shown.body.products[0].id, 1);
     assert.equal(shown.body.products[0].stock, 3);
+    // Tidak ada data pribadi sama sekali di respons.
+    assert.equal(JSON.stringify(shown.body).includes('@'), false);
 
-    const otherEmail = await request(restockStatus, 'POST', { email: 'lain@example.com', productIds: [1] });
-    assert.deepEqual(otherEmail.body.products, []);
+    const junk = await request(restock, 'POST', { productIds: ['abc', -1, 1.5, '2'] });
+    assert.deepEqual(junk.body.products, []);
 
-    await db.collection('products').updateOne({ id: 1 }, { $set: { stock: 0 } });
-    assert.equal((await request(restockNotify, 'POST')).statusCode, 401);
-    process.env.RESTOCK_SECRET = 'uji-rahasia';
-    const drained = await request(restockNotify, 'POST', {}, {}, false, { 'x-restock-secret': 'uji-rahasia' });
-    assert.equal(drained.statusCode, 200);
-    assert.equal((await db.collection('restock_requests').findOne({ productId: 1 })).status, 'cancelled');
-    delete process.env.RESTOCK_SECRET;
+    assert.equal((await request(restock, 'GET')).statusCode, 405);
     await db.collection('products').updateOne({ id: 1 }, { $set: { stock: 1 } });
+    await db.collection('products').updateOne({ id: 2 }, { $set: { stock: 1 } });
 });
