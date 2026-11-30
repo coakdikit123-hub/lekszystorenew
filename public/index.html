@@ -600,33 +600,11 @@
         }
 
         .popup-header {
-            position: relative;
             padding: 20px 24px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
             display: flex;
             align-items: center;
             gap: 12px;
-        }
-        .popup-header .popup-close-x {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            width: 34px;
-            height: 34px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            background: rgba(255, 255, 255, 0.05);
-            color: #94a3b8;
-            cursor: pointer;
-            transition: background 0.2s, color 0.2s, transform 0.2s;
-        }
-        .popup-header .popup-close-x:hover {
-            background: rgba(255, 255, 255, 0.12);
-            color: #e5e7eb;
-            transform: rotate(90deg);
         }
         .popup-header .icon-wrap {
             padding: 8px;
@@ -777,6 +755,7 @@
             }
         }
         .popup-footer .checkbox-wrap {
+            position: relative;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -785,16 +764,34 @@
             user-select: none;
             -webkit-user-select: none;
         }
-        .popup-footer .checkbox-wrap input[type="checkbox"] {
+        .popup-footer .checkbox-wrap .sr-only-check {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            border: 0;
+        }
+        .popup-footer .checkbox-wrap .checkbox-box {
             flex: none;
-            width: 20px;
-            height: 20px;
-            margin: 0;
-            border-radius: 4px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: #131b2e;
-            accent-color: #7c3aed;
-            cursor: pointer;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            color: transparent;
+            font-size: 12px;
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+        }
+        .popup-footer .checkbox-wrap.is-checked .checkbox-box {
+            background: #7c3aed;
+            border-color: #7c3aed;
+            color: #fff;
         }
         .popup-footer .checkbox-wrap .checkbox-text {
             font-size: 0.85rem;
@@ -1386,9 +1383,6 @@
 <div id="updatePopup" class="popup-modal">
     <div class="popup-container">
         <div class="popup-header">
-            <button class="popup-close-x" id="popupCloseX" aria-label="Tutup popup">
-                <i class="fas fa-xmark"></i>
-            </button>
             <div class="icon-wrap">
                 <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
@@ -1418,9 +1412,10 @@
             </div>
         </div>
         <div class="popup-footer">
-            <label class="checkbox-wrap">
-                <input type="checkbox" id="popupDontShowAgain">
+            <label class="checkbox-wrap" title="Sembunyikan pengumuman produk baru">
+                <span class="checkbox-box"><i class="fas fa-xmark"></i></span>
                 <span class="checkbox-text">Jangan tampilkan lagi</span>
+                <input type="checkbox" id="popupDontShowAgain" class="sr-only-check">
             </label>
             <div class="btn-group">
                 <button id="popupCloseBtn" class="btn-close">Tutup</button>
@@ -2455,7 +2450,6 @@
         };
 
         document.getElementById('popupCloseBtn').onclick = closeModalFn;
-        document.getElementById('popupCloseX').onclick = closeModalFn;
         document.getElementById('popupViewAllBtn').onclick = () => {
             closeModalFn();
             window.scrollTo({ top: 0, behavior: 'smooth' });
