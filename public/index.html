@@ -108,6 +108,130 @@
     </script>
     <style>
         /* ===== GLOBAL ===== */
+        .hero-index {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            color: #958da1;
+            font-variant-numeric: tabular-nums;
+        }
+        .section-head {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            margin-bottom: 16px;
+        }
+        .section-head .hero-index { margin-right: 2px; }
+
+        /* Kartu produk: foto dominan, teks rapat di bawah, satu penanda stok */
+        .product-card {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: #131b2e;
+            transition: border-color 0.16s ease, background-color 0.16s ease;
+        }
+        .product-card:hover { border-color: rgba(255, 255, 255, 0.18); }
+        .product-card-media {
+            position: relative;
+            aspect-ratio: 4 / 3;
+            overflow: hidden;
+            background: #060e20;
+        }
+        .product-card-body {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 12px;
+            flex: 1;
+        }
+        .product-card-stock {
+            margin-top: 2px;
+            font-size: 11px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-variant-numeric: tabular-nums;
+        }
+        .product-card-stock.is-out { color: #ef4444; }
+        .stock-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #f59e0b;
+            flex-shrink: 0;
+        }
+        .product-card-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: auto;
+            padding-top: 8px;
+        }
+        .product-card-foot .btn-buy-mini {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+        }
+        .product-card-foot .btn-buy-mini:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Panduan: daftar bernomor, satu kolom, tanpa kartu bertumpuk */
+        .step-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px 16px;
+        }
+        .step-num {
+            flex-shrink: 0;
+            width: 22px;
+            font-size: 11px;
+            font-weight: 500;
+            line-height: 1.9;
+            color: #958da1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Testimoni: kutipan, bukan kartu dekoratif */
+        .review-card {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: #131b2e;
+        }
+        .review-card .review-meta {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .review-card .review-stars {
+            font-size: 10px;
+            color: #fbbf24;
+            letter-spacing: 0.06em;
+        }
+        .review-card .review-quote {
+            font-size: 0.875rem;
+            line-height: 1.6;
+            color: #c3c8d6;
+        }
+        .review-card .review-foot {
+            font-size: 11px;
+            color: #958da1;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
         .material-symbols-outlined {
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
             display: inline-block;
@@ -833,7 +957,7 @@
 <body class="font-body-base text-body-base selection:bg-primary/30 selection:text-primary">
 
 <!-- ===== NAVBAR ===== -->
-<nav class="fixed top-0 w-full z-[60] bg-surface-glass/80 backdrop-blur-2xl border-b border-white/5 transition-all duration-300 h-16">
+<nav class="fixed top-0 w-full z-[60] bg-[#0b1326] border-b border-white/10 h-16">
     <div class="flex justify-between items-center h-16 px-4 max-w-container-max mx-auto">
         <div class="flex items-center gap-2">
             <img alt="LekszyStore Logo" class="h-8 w-8 rounded-lg" src="/gambar/logo2.png" loading="eager">
@@ -850,8 +974,8 @@
             <button onclick="openProfileModal()" class="w-9 h-9 rounded-lg glass-card flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" aria-label="Data pemesanan" title="Data pemesanan">
                 <span class="material-symbols-outlined text-xl">person</span>
             </button>
-            <a class="primary-gradient text-white px-4 py-1.5 rounded-lg font-title-md text-[11px] font-semibold flex items-center gap-1.5 hover:brightness-110 active:scale-95 transition-colors" href="https://wa.me/6285810630431">
-                <span class="material-symbols-outlined text-sm">chat</span>
+            <a class="primary-gradient text-white px-4 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 hover:brightness-110 transition-colors" href="https://wa.me/6285810630431">
+                <span class="material-symbols-outlined text-sm" aria-hidden="true">chat</span>
                 <span class="hidden sm:inline">Hubungi</span>
             </a>
             <button onclick="toggleSidebar()" class="md:hidden w-9 h-9 rounded-lg glass-card flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors" aria-label="Buka menu">
@@ -904,81 +1028,76 @@
     <!-- ===== AREA PENGUMUMAN (POPUP) ===== -->
 
     <!-- ===== HERO ===== -->
-    <section class="relative px-4 max-w-container-max mx-auto pt-4">
-        <div class="relative w-full aspect-[4/3] sm:aspect-[16/9] rounded-xl overflow-hidden border border-white/10">
-            <img alt="Banner LekszyStore" class="w-full h-full object-cover" src="/gambar/banner.png" loading="eager">
-            <div class="absolute inset-0 bg-gradient-to-t from-[#020617] via-[#020617]/40 to-transparent"></div>
-            <div class="absolute inset-x-0 bottom-0 p-4 sm:p-8">
-                <div class="max-w-md">
-                    <h1 class="font-display-hero text-xl sm:text-3xl text-white mb-2">Akun premium, harga wajar</h1>
-                    <p class="font-body-base text-on-surface-variant text-xs sm:text-sm max-w-lg leading-relaxed">
-                        Akses aplikasi favorit dengan garansi dan bantuan admin lewat WhatsApp.
+    <section class="px-4 max-w-container-max mx-auto pt-4">
+        <div class="grid gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-stretch">
+            <div class="order-2 lg:order-1 flex flex-col justify-center gap-4 rounded-xl border border-white/10 bg-[#131b2e] p-5 sm:p-8">
+                <p class="flex items-center gap-2 text-[11px] text-on-surface-variant">
+                    <span class="hero-index">01</span>
+                    <span class="h-px flex-1 bg-white/10"></span>
+                    <span>Katalog aktif</span>
+                </p>
+                <div>
+                    <h1 class="font-display-hero text-2xl sm:text-4xl text-white">Akun premium, harga wajar</h1>
+                    <p class="font-body-base text-on-surface-variant text-sm sm:text-base max-w-md leading-relaxed mt-2">
+                        Stok dan harga tampil apa adanya. Bayar lewat QRIS, bukti dicek admin lewat WhatsApp.
                     </p>
-                    <a href="#produk" class="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-lg primary-gradient text-white text-xs font-semibold hover:brightness-110 transition-colors">
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="#produk" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg primary-gradient text-white text-xs font-medium hover:brightness-110 transition-colors">
                         Lihat produk
-                        <span class="material-symbols-outlined text-base">arrow_downward</span>
+                        <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_downward</span>
+                    </a>
+                    <a href="https://wa.me/6285810630431" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-white/10 text-on-surface-variant text-xs font-medium hover:text-white hover:border-white/20 transition-colors">
+                        Tanya admin
                     </a>
                 </div>
             </div>
+            <div class="order-1 lg:order-2 relative overflow-hidden rounded-xl border border-white/10 bg-[#060e20] aspect-[16/10] lg:aspect-auto lg:min-h-[340px]">
+                <img alt="Banner LekszyStore" class="absolute inset-0 w-full h-full object-cover" src="/gambar/banner.png" width="1920" height="1080" fetchpriority="high">
+            </div>
         </div>
 
-        <!-- STATS -->
-        <div class="grid grid-cols-3 gap-2 sm:gap-3 mt-3 px-2 sm:px-4">
-            <div class="glass-card p-3 sm:p-4 rounded-lg flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-primary/10 flex items-center justify-center text-primary flex-shrink-0">
-                    <span class="material-symbols-outlined text-base sm:text-lg">shopping_bag</span>
-                </div>
-                <div class="sm:text-left">
-                    <div class="font-display-hero text-base sm:text-xl font-semibold text-white tabular-nums" id="countOrder">0</div>
-                    <div class="font-body-sm text-[11px] sm:text-xs text-on-surface-variant">Produk</div>
-                </div>
+        <!-- FAKTA SINGKAT -->
+        <dl class="grid grid-cols-1 sm:grid-cols-3 mt-3 rounded-xl border border-white/10 divide-y divide-white/10 sm:divide-y-0 sm:divide-x bg-[#0f172a]">
+            <div class="flex items-baseline gap-3 px-4 py-3">
+                <dt class="hero-index">02</dt>
+                <dd class="text-sm text-white tabular-nums"><span id="countOrder">0</span> <span class="text-on-surface-variant">produk di katalog</span></dd>
             </div>
-            <div class="glass-card p-3 sm:p-4 rounded-lg flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-accent-cyan/10 flex items-center justify-center text-accent-cyan flex-shrink-0">
-                    <span class="material-symbols-outlined text-base sm:text-lg">schedule</span>
-                </div>
-                <div class="sm:text-left">
-                    <div class="font-display-hero text-base sm:text-xl font-semibold text-white">24/7</div>
-                    <div class="font-body-sm text-[11px] sm:text-xs text-on-surface-variant">Bantuan</div>
-                </div>
+            <div class="flex items-baseline gap-3 px-4 py-3">
+                <dt class="hero-index">03</dt>
+                <dd class="text-sm text-white"><span id="countCategory">0</span> <span class="text-on-surface-variant">kategori</span></dd>
             </div>
-            <div class="glass-card p-3 sm:p-4 rounded-lg flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-success-green/10 flex items-center justify-center text-success-green flex-shrink-0">
-                    <span class="material-symbols-outlined text-base sm:text-lg">qr_code_2</span>
-                </div>
-                <div class="sm:text-left">
-                    <div class="font-display-hero text-base sm:text-xl font-semibold text-white">QRIS</div>
-                    <div class="font-body-sm text-[11px] sm:text-xs text-on-surface-variant">Pembayaran</div>
-                </div>
+            <div class="flex items-baseline gap-3 px-4 py-3">
+                <dt class="hero-index">04</dt>
+                <dd class="text-sm text-white">QRIS <span class="text-on-surface-variant">dan transfer bank</span></dd>
             </div>
-        </div>
+        </dl>
     </section>
 
     <!-- ===== SEARCH ===== -->
     <div class="px-4 max-w-container-max mx-auto">
         <div class="relative">
-            <i class="fas fa-search search-icon absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"></i>
-            <input type="search" class="search-input w-full pl-10 pr-4 py-3 bg-surface-container border border-white/10 rounded-lg text-sm text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary" id="searchInput" placeholder="Cari aplikasi" onkeyup="searchProduct()">
+            <i class="fas fa-search search-icon absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true"></i>
+            <input type="search" class="search-input w-full pl-10 pr-4 py-3 bg-surface-container border border-white/10 rounded-lg text-sm text-white placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/40" id="searchInput" placeholder="Cari aplikasi" onkeyup="searchProduct()" aria-label="Cari aplikasi">
         </div>
     </div>
 
     <!-- ===== FILTER ===== -->
     <div class="px-4 max-w-container-max mx-auto">
-        <div class="filter-container flex gap-2 overflow-x-auto scrollbar-hide pb-2"></div>
+        <div class="filter-container flex gap-2 overflow-x-auto scrollbar-hide pb-2 lg:flex-wrap" role="group" aria-label="Filter kategori"></div>
     </div>
 
     <!-- ===== PRODUCT GRID ===== -->
     <section id="produk" class="px-4 max-w-container-max mx-auto">
-        <div class="flex items-end justify-between mb-4 gap-3">
-            <div>
-                <h2 class="font-display-hero text-xl text-white">Katalog produk</h2>
-                <p class="text-on-surface-variant text-xs mt-0.5">Pilih paket, stok tampil apa adanya</p>
-            </div>
+        <div class="section-head">
+            <p class="hero-index">05</p>
+            <h2 class="font-display-hero text-xl text-white">Katalog produk</h2>
+            <span class="h-px flex-1 bg-white/10"></span>
             <div class="flex items-center gap-2 flex-shrink-0">
-                <button id="sortHot" onclick="toggleHotOnly()" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border border-white/10 hover:bg-white/5 text-on-surface-variant transition-colors">
-                    <i class="fas fa-fire"></i> Hot
+                <button id="sortHot" onclick="toggleHotOnly()" class="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium border border-white/10 hover:bg-white/5 text-on-surface-variant transition-colors" aria-pressed="false" aria-label="Tampilkan produk hot saja">
+                    <i class="fas fa-fire" aria-hidden="true"></i> Hot
                 </button>
-                <select id="sortSelect" onchange="sortProducts()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container border border-white/10 text-white focus:outline-none focus:border-primary">
+                <select id="sortSelect" onchange="sortProducts()" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container border border-white/10 text-white focus:outline-none focus:border-primary" aria-label="Urutkan produk">
                     <option value="default">Urutkan: Default</option>
                     <option value="price-asc">Harga terendah</option>
                     <option value="price-desc">Harga tertinggi</option>
@@ -991,62 +1110,72 @@
 
     <!-- ===== PANDUAN ORDER ===== -->
     <section class="px-4 max-w-container-max mx-auto pb-6">
-        <div class="max-w-3xl mx-auto">
-            <div class="glass-card p-5 md:p-8 rounded-xl" id="panduan">
-                <div class="flex items-center gap-3 mb-6">
-                    <div class="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                        <span class="material-symbols-outlined text-lg">auto_stories</span>
-                    </div>
-                    <h2 class="font-display-hero text-lg md:text-xl text-white">Panduan order</h2>
-                </div>
-                <div class="space-y-5 max-w-2xl">
-                    <div class="flex gap-3 items-start">
-                        <div class="flex-shrink-0 w-7 h-7 rounded-md bg-white/5 border border-white/10 flex items-center justify-center text-on-surface-variant font-medium text-xs tabular-nums">1</div>
-                        <div><h4 class="font-title-md text-sm text-white">Pilih produk</h4><p class="text-on-surface-variant text-sm leading-relaxed">Pilih akun premium dari kategori yang tersedia.</p></div>
-                    </div>
-                    <div class="flex gap-3 items-start">
-                        <div class="flex-shrink-0 w-7 h-7 rounded-md bg-white/5 border border-white/10 flex items-center justify-center text-on-surface-variant font-medium text-xs tabular-nums">2</div>
-                        <div><h4 class="font-title-md text-sm text-white">Klik keranjang</h4><p class="text-on-surface-variant text-sm leading-relaxed">Tambahkan produk ke pesanan, lalu lanjut ke pembayaran.</p></div>
-                    </div>
-                    <div class="flex gap-3 items-start">
-                        <div class="flex-shrink-0 w-7 h-7 rounded-md bg-white/5 border border-white/10 flex items-center justify-center text-on-surface-variant font-medium text-xs tabular-nums">3</div>
-                        <div><h4 class="font-title-md text-sm text-white">Isi data pemesanan</h4><p class="text-on-surface-variant text-sm leading-relaxed">Nama, email, dan nomor WhatsApp untuk konfirmasi.</p></div>
-                    </div>
-                    <div class="flex gap-3 items-start">
-                        <div class="flex-shrink-0 w-7 h-7 rounded-md bg-white/5 border border-white/10 flex items-center justify-center text-on-surface-variant font-medium text-xs tabular-nums">4</div>
-                        <div><h4 class="font-title-md text-sm text-white">Scan QRIS</h4><p class="text-on-surface-variant text-sm leading-relaxed">Bayar lewat QRIS dari e-wallet apa pun.</p></div>
-                    </div>
-                    <div class="flex gap-3 items-start">
-                        <div class="flex-shrink-0 w-7 h-7 rounded-md bg-white/5 border border-white/10 flex items-center justify-center text-on-surface-variant font-medium text-xs tabular-nums">5</div>
-                        <div><h4 class="font-title-md text-sm text-white">Unggah bukti</h4><p class="text-on-surface-variant text-sm leading-relaxed">Unggah bukti di halaman ini, atau kirim lewat tombol konfirmasi WhatsApp.</p></div>
-                    </div>
-                </div>
-                <div class="mt-6 p-3 md:p-4 bg-primary/5 border border-primary/10 rounded-lg max-w-2xl">
-                    <p class="font-title-md text-sm text-primary">Pesanan diproses admin setelah bukti diterima</p>
-                </div>
-            </div>
+        <div class="section-head">
+            <p class="hero-index">06</p>
+            <h2 class="font-display-hero text-xl text-white" id="panduan">Panduan order</h2>
+            <span class="h-px flex-1 bg-white/10"></span>
+            <span class="text-xs text-on-surface-variant">5 langkah</span>
         </div>
+        <ol class="max-w-3xl rounded-xl border border-white/10 bg-[#131b2e] divide-y divide-white/10">
+            <li class="step-row">
+                <span class="step-num">1</span>
+                <div>
+                    <h4 class="text-sm text-white">Pilih produk</h4>
+                    <p class="text-on-surface-variant text-sm leading-relaxed">Pilih akun premium dari kategori yang tersedia.</p>
+                </div>
+            </li>
+            <li class="step-row">
+                <span class="step-num">2</span>
+                <div>
+                    <h4 class="text-sm text-white">Klik keranjang</h4>
+                    <p class="text-on-surface-variant text-sm leading-relaxed">Tambahkan produk ke pesanan, lalu lanjut ke pembayaran.</p>
+                </div>
+            </li>
+            <li class="step-row">
+                <span class="step-num">3</span>
+                <div>
+                    <h4 class="text-sm text-white">Isi data pemesanan</h4>
+                    <p class="text-on-surface-variant text-sm leading-relaxed">Nama, email, dan nomor WhatsApp untuk konfirmasi.</p>
+                </div>
+            </li>
+            <li class="step-row">
+                <span class="step-num">4</span>
+                <div>
+                    <h4 class="text-sm text-white">Scan QRIS</h4>
+                    <p class="text-on-surface-variant text-sm leading-relaxed">Bayar lewat QRIS dari e-wallet apa pun.</p>
+                </div>
+            </li>
+            <li class="step-row">
+                <span class="step-num">5</span>
+                <div>
+                    <h4 class="text-sm text-white">Unggah bukti</h4>
+                    <p class="text-on-surface-variant text-sm leading-relaxed">Unggah bukti di halaman ini, atau kirim lewat tombol konfirmasi WhatsApp.</p>
+                </div>
+            </li>
+        </ol>
+        <p class="max-w-3xl mt-2 text-xs text-on-surface-variant">Pesanan diproses admin setelah bukti diterima.</p>
     </section>
 
     <!-- ===== TESTIMONI ===== -->
     <section class="px-4 max-w-container-max mx-auto pb-6">
-        <div class="flex items-center justify-between mb-4 gap-3">
-            <div>
-                <h2 class="font-display-hero text-xl text-white">Testimoni pembeli</h2>
-                <p class="text-on-surface-variant text-xs mt-0.5">Ulasan dari pesanan yang sudah selesai</p>
-            </div>
-            <div id="reviewSummary" class="hidden flex-shrink-0 text-right">
-                <div class="font-display-hero text-lg text-white tabular-nums"><span id="reviewAverage">0</span> <i class="fas fa-star text-[#fbbf24] text-sm"></i></div>
-                <div class="text-xs text-on-surface-variant"><span id="reviewTotal">0</span> ulasan</div>
+        <div class="section-head">
+            <p class="hero-index">07</p>
+            <h2 class="font-display-hero text-xl text-white">Testimoni pembeli</h2>
+            <span class="h-px flex-1 bg-white/10"></span>
+            <div id="reviewSummary" class="hidden flex-shrink-0 flex items-center gap-2 text-xs text-on-surface-variant tabular-nums">
+                <span><span id="reviewAverage">0</span>/5</span>
+                <span class="w-px h-3 bg-white/15"></span>
+                <span><span id="reviewTotal">0</span> ulasan</span>
             </div>
         </div>
+        <p class="text-on-surface-variant text-xs mb-3 -mt-2">Ulasan dari pesanan yang sudah selesai.</p>
         <div id="reviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
 
 </main>
 
 <!-- ===== FOOTER ===== -->
-<footer class="bg-[#020617] border-t border-white/5 pt-10 pb-6">
+<footer class="border-t border-white/10 bg-[#020617] pt-12 pb-6">
     <div class="max-w-container-max mx-auto px-4 grid grid-cols-1 md:grid-cols-12 gap-8 mb-8">
         <div class="md:col-span-5 space-y-4">
             <div class="flex items-center gap-2">
@@ -1084,10 +1213,7 @@
     </div>
     <div class="max-w-container-max mx-auto px-4 pt-4 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-3">
         <p class="text-on-surface-variant text-xs">© 2024 LekszyStore</p>
-        <span class="flex items-center gap-2 text-[11px] text-on-surface-variant">
-            <span class="w-2 h-2 rounded-full bg-success-green"></span>
-            Layanan aktif
-        </span>
+        <a href="https://wa.me/6285810630431" class="text-[11px] text-on-surface-variant hover:text-white transition-colors">Butuh bantuan? WhatsApp admin</a>
     </div>
 </footer>
 
@@ -1319,29 +1445,28 @@
         const fragment = document.createDocumentFragment();
         products.forEach((p) => {
             const isOutOfStock = p.stock <= 0;
+            const isLow = !isOutOfStock && p.stock < 10;
 
-            const card = document.createElement('div');
-            card.className = 'glass-card glass-card-hover rounded-xl overflow-hidden flex flex-col transition-colors';
+            const card = document.createElement('article');
+            card.className = 'product-card';
 
             card.innerHTML = `
-                <div class="relative aspect-square overflow-hidden bg-surface-container-low">
-                    <img src="${productImage(p)}" class="w-full h-full object-cover" alt="${escapeHtml(p.name)}" loading="lazy" onerror="this.src='/gambar/logo2.png'">
-                    ${p.hot ? '<span class="absolute top-2 left-2 bg-[#020617]/80 text-[#fca5a5] text-[10px] font-medium px-2 py-0.5 rounded">Hot</span>' : ''}
-                    ${isOutOfStock ? '<span class="absolute inset-0 bg-[#020617]/70 flex items-center justify-center text-xs font-medium text-white">Stok habis</span>' : ''}
+                <div class="product-card-media">
+                    <img src="${productImage(p)}" class="w-full h-full object-cover" alt="${escapeHtml(p.name)}" loading="lazy" width="600" height="600" onerror="this.onerror=null;this.src='/gambar/logo2.png'">
+                    ${p.hot ? '<span class="absolute top-2 left-2 bg-[#020617]/80 text-white text-[10px] font-medium px-2 py-0.5 rounded">Hot</span>' : ''}
+                    ${isOutOfStock ? '<span class="absolute inset-0 bg-[#020617]/75 flex items-center justify-center text-xs font-medium text-white">Stok habis</span>' : ''}
                 </div>
 
-                <div class="p-3 flex flex-col gap-2 flex-1">
-                    <div class="min-w-0">
-                        <div class="text-[11px] text-on-surface-variant truncate">${escapeHtml(p.category || 'Produk')}</div>
-                        <h3 class="text-white text-sm font-medium leading-snug line-clamp-2">${escapeHtml(p.name)}</h3>
-                    </div>
-                    <div class="text-[11px] ${isOutOfStock ? 'text-[#ef4444]' : 'text-on-surface-variant'}">
-                        ${isOutOfStock ? 'Stok habis' : `${p.stock} stok`}
-                    </div>
-                    <div class="mt-auto flex items-center justify-between gap-2">
-                        <div class="text-white font-semibold text-sm tabular-nums">Rp ${p.price.toLocaleString('id-ID')}</div>
-                        <button class="btn-buy-mini w-9 h-9 rounded-lg primary-gradient text-white hover:brightness-110 transition-colors flex items-center justify-center flex-shrink-0" data-id="${p.id}" ${isOutOfStock ? 'disabled style="opacity:0.4; cursor:not-allowed;"' : ''} aria-label="Tambah ${escapeHtml(p.name)} ke pesanan">
-                            <i class="fas fa-shopping-cart text-xs"></i>
+                <div class="product-card-body">
+                    <p class="text-[11px] text-[#958da1] truncate">${escapeHtml(p.category || 'Produk')}</p>
+                    <h3 class="text-white text-sm font-medium leading-snug line-clamp-2">${escapeHtml(p.name)}</h3>
+                    <p class="product-card-stock ${isOutOfStock ? 'is-out' : ''}">
+                        ${isOutOfStock ? 'Stok habis' : (isLow ? '<span class="stock-dot"></span>' : '') + `${p.stock} stok`}
+                    </p>
+                    <div class="product-card-foot">
+                        <span class="text-white font-semibold text-sm tabular-nums">Rp ${p.price.toLocaleString('id-ID')}</span>
+                        <button class="btn-buy-mini primary-gradient text-white hover:brightness-110 transition-colors flex items-center justify-center flex-shrink-0" data-id="${p.id}" ${isOutOfStock ? 'disabled' : ''} aria-label="Tambah ${escapeHtml(p.name)} ke pesanan">
+                            <i class="fas fa-shopping-cart text-xs" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -1765,6 +1890,8 @@
                 const name = String(c.name || '').trim().toLowerCase();
                 if (name) items.push([name, name.charAt(0).toUpperCase() + name.slice(1), c.icon || 'category', c.image || '']);
             });
+            const categoryCount = document.getElementById('countCategory');
+            if (categoryCount) categoryCount.innerText = categories.length;
             const map = new Map();
             items.forEach(([k, l, i, im]) => { if (!map.has(k)) map.set(k, [k, l, i, im]); });
             container.innerHTML = '';
@@ -2130,7 +2257,7 @@
             const data = await res.json();
             const grid = document.getElementById('reviewGrid');
             if (!data.reviews || data.reviews.length === 0) {
-                grid.innerHTML = '<div class="col-span-full glass-card p-6 rounded-xl text-center text-xs text-muted-foreground">Belum ada testimoni. Jadilah yang pertama memberikan ulasan setelah pesanan selesai!</div>';
+                grid.innerHTML = '<div class="col-span-full rounded-xl border border-white/10 bg-[#131b2e] p-6 text-center text-xs text-on-surface-variant">Belum ada testimoni. Ulasan muncul di sini setelah pesanan selesai.</div>';
                 return;
             }
             if (data.average > 0) {
@@ -2139,21 +2266,19 @@
                 document.getElementById('reviewSummary').classList.remove('hidden');
             }
             grid.innerHTML = data.reviews.map(r => `
-                <div class="glass-card p-4 rounded-xl flex flex-col gap-3">
-                    <div class="min-w-0">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="font-medium text-sm text-white truncate">${escapeHtml(r.customerName)}</span>
-                            <div class="flex gap-0.5 text-xs text-[#fbbf24]">
-                                ${Array.from({length: 5}).map((_, i) => `<i class="${i < r.rating ? 'fas' : 'far'} fa-star"></i>`).join('')}
-                            </div>
-                        </div>
-                        <p class="text-[11px] text-on-surface-variant mt-0.5">${escapeHtml(r.productName)}</p>
-                        <p class="text-sm text-on-surface-variant/90 leading-relaxed line-clamp-3 mt-2">${escapeHtml(r.message)}</p>
+                <article class="review-card">
+                    <div class="review-meta">
+                        <span class="text-white text-sm font-medium truncate">${escapeHtml(r.customerName)}</span>
+                        <span class="review-stars flex-shrink-0" aria-label="${r.rating} dari 5">
+                            ${Array.from({length: 5}).map((_, i) => `<i class="${i < r.rating ? 'fas' : 'far'} fa-star"></i>`).join('')}
+                        </span>
                     </div>
-                    <div class="text-[11px] text-muted-foreground pt-2 border-t border-white/5">
+                    <p class="text-[11px] text-[#958da1]">${escapeHtml(r.productName)}</p>
+                    <p class="review-quote line-clamp-4">${escapeHtml(r.message)}</p>
+                    <p class="review-foot">
                         ${new Date(r.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
-                    </div>
-                </div>
+                    </p>
+                </article>
             `).join('');
         } catch(e) { console.error('Reviews load error:', e); }
     }
