@@ -970,7 +970,7 @@
         <div class="hidden md:flex items-center gap-6">
             <a class="font-title-md text-xs text-primary font-bold relative after:absolute after:bottom-[-4px] after:left-0 after:w-full after:h-0.5 after:bg-primary after:rounded-full" href="#">Beranda</a>
             <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="order-status.html">Cek Pesanan</a>
-            <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="order-status.html#reviewSection">Testimoni</a>
+            <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="testimoni.html">Testimoni</a>
             <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="warranty.html">Claim Garansi</a>
             <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="saluran.html">Saluran</a>
             <a class="font-title-md text-xs text-on-surface-variant hover:text-primary transition-colors" href="tips.html">Tips &amp; Trik</a>
@@ -1012,7 +1012,7 @@
         <nav class="nav-links">
             <a href="#" class="nav-item active"><i class="fas fa-house"></i> Beranda</a>
             <a href="order-status.html" class="nav-item"><i class="fas fa-receipt"></i> Cek Pesanan</a>
-            <a href="order-status.html#reviewSection" class="nav-item"><i class="fas fa-star"></i> Testimoni</a>
+            <a href="testimoni.html" class="nav-item"><i class="fas fa-star"></i> Testimoni</a>
             <a href="warranty.html" class="nav-item"><i class="fas fa-headset"></i> Claim Garansi</a>
             <a href="saluran.html" class="nav-item"><i class="fas fa-bullhorn"></i> Saluran</a>
             <a href="tips.html" class="nav-item"><i class="fas fa-lightbulb"></i> Tips &amp; Trik</a>
@@ -1165,7 +1165,6 @@
         </div>
     </section>
 
-    <!-- ===== TESTIMONI ===== -->
     <!-- ===== AJAKAN TESTIMONI (daftar ulasan pindah ke halaman Testimoni) ===== -->
     <section class="px-4 max-w-container-max mx-auto pb-6">
         <div class="flex items-center justify-between gap-3 glass-card border-white/5 rounded-2xl p-5">
@@ -1176,7 +1175,7 @@
                     <p class="text-on-surface-variant text-[10px]">Ulasan asli dari pesanan yang sudah selesai</p>
                 </div>
             </div>
-            <a href="order-status.html#reviewSection" class="flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border border-primary/30 text-primary hover:bg-primary/10 transition-colors">
+            <a href="testimoni.html" class="flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border border-primary/30 text-primary hover:bg-primary/10 transition-colors">
                 Lihat <i class="fas fa-arrow-right ml-1"></i>
             </a>
         </div>
@@ -1206,7 +1205,7 @@
             <ul class="space-y-2">
                 <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="#"><span class="w-1 h-1 rounded-full bg-primary/20"></span> Beranda</a></li>
                 <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="order-status.html"><span class="w-1 h-1 rounded-full bg-primary/20"></span> Cek Pesanan</a></li>
-                <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="order-status.html#reviewSection"><span class="w-1 h-1 rounded-full bg-primary/20"></span> Beri Testimoni</a></li>
+                <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="testimoni.html"><span class="w-1 h-1 rounded-full bg-primary/20"></span> Beri Testimoni</a></li>
                 <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="warranty.html"><span class="w-1 h-1 rounded-full bg-primary/20"></span> Claim Garansi</a></li>
                 <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="saluran.html"><span class="w-1 h-1 rounded-full bg-primary/20"></span> Saluran</a></li>
                 <li><a class="text-on-surface-variant hover:text-primary transition-colors text-xs font-medium flex items-center gap-2" href="tips.html"><span class="w-1 h-1 rounded-full bg-secondary/20"></span> Tips &amp; Trik</a></li>
@@ -2440,7 +2439,7 @@
     document.addEventListener('DOMContentLoaded', async () => {
         // Kategori dimuat lebih dulu supaya produk langsung memakai foto terbaru dari database.
         await loadCategories();
-        await Promise.all([loadProducts(), loadReviews(), fetchAnnouncements()]);
+        await Promise.all([loadProducts(), fetchAnnouncements()]);
         setTimeout(() => checkForUpdates(), 1500);
         if (customerData.name) {
             document.getElementById('customerName').value = customerData.name;
@@ -2469,40 +2468,6 @@
         }
     }
 
-    async function loadReviews() {
-        try {
-            const res = await fetch('/api/reviews?_=' + Date.now(), { cache: 'no-store' });
-            if (!res.ok) return;
-            const data = await res.json();
-            const grid = document.getElementById('reviewGrid');
-            if (!data.reviews || data.reviews.length === 0) {
-                grid.innerHTML = '<div class="col-span-full glass-card p-6 rounded-xl text-center text-xs text-muted-foreground">Belum ada testimoni. Jadilah yang pertama memberikan ulasan setelah pesanan selesai!</div>';
-                return;
-            }
-            if (data.average > 0) {
-                document.getElementById('reviewAverage').innerText = data.average;
-                document.getElementById('reviewTotal').innerText = data.total;
-                document.getElementById('reviewSummary').classList.remove('hidden');
-            }
-            grid.innerHTML = data.reviews.map(r => `
-                <div class="glass-card p-4 rounded-xl flex flex-col justify-between border-white/10 gap-3">
-                    <div>
-                        <div class="flex items-center justify-between gap-2 mb-1">
-                            <span class="font-bold text-sm text-white">${escapeHtml(r.customerName)}</span>
-                            <div class="flex gap-0.5 text-xs text-[#fbbf24]">
-                                ${Array.from({length: 5}).map((_, i) => `<i class="${i < r.rating ? 'fas' : 'far'} fa-star"></i>`).join('')}
-                            </div>
-                        </div>
-                        <p class="text-[10px] text-primary/80 font-semibold mb-2">${escapeHtml(r.productName)}</p>
-                        <p class="text-xs text-on-surface-variant line-clamp-3">${escapeHtml(r.message)}</p>
-                    </div>
-                    <div class="text-[9px] text-muted-foreground border-t border-white/5 pt-2">
-                        ${new Date(r.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
-                    </div>
-                </div>
-            `).join('');
-        } catch(e) { console.error('Reviews load error:', e); }
-    }
 </script>
 </body>
 </html>

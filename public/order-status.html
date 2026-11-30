@@ -54,6 +54,7 @@
             <div id="resultDelivery" class="rounded-xl bg-primary/5 border border-primary/15 p-4 text-sm mt-3"></div>
             <div id="resultNote" class="hidden rounded-xl bg-[#ffb784]/10 border border-[#ffb784]/20 p-4 text-sm mt-3"></div>
             <button id="resumePayment" type="button" class="hidden mt-5 w-full py-3 rounded-xl bg-gradient-to-r from-[#7c3aed] to-[#732ee4] text-white text-sm font-bold"><i class="fas fa-qrcode mr-2"></i> Bayar / Unggah Bukti</button>
+            <a id="reviewFromResult" href="testimoni.html" class="hidden mt-3 w-full py-3 rounded-xl bg-[#fbbf24]/10 border border-[#fbbf24]/30 text-[#fbbf24] text-sm font-bold items-center justify-center gap-2"><i class="fas fa-star"></i> Beri Testimoni</a>
             <a id="contactAdmin" href="https://wa.me/6285810630431" target="_blank" rel="noopener" class="mt-5 flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-[#25d366]/10 border border-[#25d366]/30 text-[#4ade80] text-sm font-bold"><i class="fab fa-whatsapp text-lg"></i> Hubungi Admin via WhatsApp</a>
         </section>
 
@@ -82,46 +83,14 @@
             <div id="historyList" class="hidden mt-4 space-y-3"></div>
         </section>
 
-        <section id="reviewSection" class="mt-6 bg-[#0b1326] border border-[#4a4455]/20 rounded-2xl p-5 sm:p-6">
-            <div class="flex items-start gap-3 mb-4">
-                <div class="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center flex-shrink-0"><i class="fas fa-comments"></i></div>
-                <div>
-                    <h2 id="reviewsTitle" class="font-bold text-lg">Ulasan Pembeli</h2>
-                    <p class="text-xs text-[#ccc3d8] mt-1">Ulasan asli dari pesanan yang sudah selesai dan disetujui admin.</p>
-                </div>
+        <a href="testimoni.html" class="mt-6 flex items-center gap-3 bg-[#0b1326] border border-[#4a4455]/20 rounded-2xl p-5 sm:p-6 hover:border-primary/40 transition-colors">
+            <div class="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center flex-shrink-0"><i class="fas fa-comments"></i></div>
+            <div class="flex-1">
+                <p class="font-bold">Testimoni Pembeli</p>
+                <p class="text-xs text-[#ccc3d8] mt-1">Lihat ulasan pembeli lain dan kirim testimoni Anda.</p>
             </div>
-            <div id="reviewsSummary" class="hidden mb-4 text-sm">
-                <span id="reviewsAverage" class="font-extrabold text-2xl text-primary"></span><span class="text-[#ccc3d8]"> / 5</span>
-                <span class="text-xs text-[#ccc3d8] ml-2">· <span id="reviewsTotal">0</span> ulasan</span>
-            </div>
-            <div id="reviewsList" class="grid sm:grid-cols-2 gap-3"></div>
-            <h3 id="reviewFormTitle" class="font-bold text-sm mt-8 mb-3">Beri Testimoni</h3>
-            <form id="reviewForm" class="space-y-3">
-                <div class="grid sm:grid-cols-2 gap-3">
-                    <div>
-                        <label for="reviewTransactionId" class="block text-xs font-semibold text-[#ccc3d8] mb-2">ID TRANSAKSI</label>
-                        <input id="reviewTransactionId" type="text" required placeholder="Contoh: #LS-123456789-123" autocomplete="off" class="w-full rounded-xl bg-[#060e20] border border-[#4a4455]/30 px-4 py-3 text-sm focus:border-primary focus:ring-0">
-                    </div>
-                    <div>
-                        <label for="reviewPhone" class="block text-xs font-semibold text-[#ccc3d8] mb-2">NOMOR WHATSAPP</label>
-                        <input id="reviewPhone" type="tel" required placeholder="Contoh: 081234567890" autocomplete="tel" class="w-full rounded-xl bg-[#060e20] border border-[#4a4455]/30 px-4 py-3 text-sm focus:border-primary focus:ring-0">
-                    </div>
-                </div>
-                <div>
-                    <p class="text-xs font-semibold text-[#ccc3d8] mb-2">RATING</p>
-                    <div id="ratingStars" class="flex gap-1 text-2xl text-[#4a4455]">
-                        <button type="button" class="star" data-value="1" aria-label="1 bintang"><i class="fas fa-star"></i></button>
-                        <button type="button" class="star" data-value="2" aria-label="2 bintang"><i class="fas fa-star"></i></button>
-                        <button type="button" class="star" data-value="3" aria-label="3 bintang"><i class="fas fa-star"></i></button>
-                        <button type="button" class="star" data-value="4" aria-label="4 bintang"><i class="fas fa-star"></i></button>
-                        <button type="button" class="star" data-value="5" aria-label="5 bintang"><i class="fas fa-star"></i></button>
-                    </div>
-                </div>
-                <textarea id="reviewMessage" rows="3" maxlength="500" required placeholder="Tulis pengalaman Anda memakai produk ini..." class="w-full rounded-xl bg-[#060e20] border border-[#4a4455]/30 px-4 py-3 text-sm focus:border-primary focus:ring-0"></textarea>
-                <button type="submit" class="w-full rounded-xl bg-primary/15 border border-primary/30 text-primary py-2.5 text-sm font-bold"><i class="fas fa-paper-plane mr-2"></i> Kirim Testimoni</button>
-                <p id="reviewStatus" class="text-xs"></p>
-            </form>
-        </section>
+            <i class="fas fa-arrow-right text-primary"></i>
+        </a>
 
         <p class="text-center text-xs text-[#ccc3d8] mt-6">Demi keamanan, detail akun dan gambar bukti pembayaran tidak ditampilkan di halaman ini.</p>
     </main>
@@ -189,20 +158,12 @@
                     </div>
                     <div class="flex flex-wrap gap-2 mt-3">
                         ${canResume ? `<a class="rounded-lg px-3 py-1.5 text-[11px] font-bold bg-primary/15 border border-primary/30 text-primary" href="index.html?productId=${encodeURIComponent(order.productId)}&orderId=${encodeURIComponent(order.transactionId)}#lanjutkan-pembayaran"><i class="fas fa-qrcode mr-1"></i> Lanjutkan pembayaran</a>` : ''}
-                        ${canReview ? `<button type="button" data-review-id="${escapeHtml(order.transactionId)}" class="history-review rounded-lg px-3 py-1.5 text-[11px] font-bold bg-[#fbbf24]/10 border border-[#fbbf24]/30 text-[#fbbf24]"><i class="fas fa-star mr-1"></i> Beri testimoni</button>` : ''}
+                        ${canReview ? `<a href="${reviewLink(order.transactionId)}" class="rounded-lg px-3 py-1.5 text-[11px] font-bold bg-[#fbbf24]/10 border border-[#fbbf24]/30 text-[#fbbf24]"><i class="fas fa-star mr-1"></i> Beri testimoni</a>` : ''}
                         <a class="rounded-lg px-3 py-1.5 text-[11px] font-bold bg-[#25d366]/10 border border-[#25d366]/30 text-[#4ade80]" target="_blank" rel="noopener" href="https://wa.me/6285810630431?text=${encodeURIComponent(`Halo Admin LekszyStore, saya ingin menanyakan pesanan ${order.transactionId}.`)}"><i class="fab fa-whatsapp mr-1"></i> Tanya admin</a>
                     </div>
                 </article>`;
             }).join('');
             historyList.classList.remove('hidden');
-            historyList.querySelectorAll('.history-review').forEach(button => {
-                button.addEventListener('click', () => {
-                    reviewTransactionId.value = button.dataset.reviewId;
-                    reviewPhone.value = localStorage.getItem('customerData') ? (JSON.parse(localStorage.getItem('customerData')).phone || '') : '';
-                    document.getElementById('reviewMessage').focus();
-                    document.getElementById('reviewSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
-                });
-            });
         }
 
         historyForm.addEventListener('submit', async event => {
@@ -240,107 +201,10 @@
         })();
 
         // ===== TESTIMONI =====
-        const reviewForm = document.getElementById('reviewForm');
-        const reviewStatus = document.getElementById('reviewStatus');
-        const reviewTransactionId = document.getElementById('reviewTransactionId');
-        const reviewPhone = document.getElementById('reviewPhone');
-        const reviewButton = reviewForm.querySelector('button[type="submit"]');
-        const stars = Array.from(document.querySelectorAll('#ratingStars .star'));
-        let reviewRating = 0;
-
-        reviewTransactionId.value = initialId || '';
-
-        function paintStars() {
-            stars.forEach(star => star.classList.toggle('on', Number(star.dataset.value) <= reviewRating));
+        // Form ulasan tinggal di testimoni.html; di sini hanya tautan.
+        function reviewLink(transactionId) {
+            return `testimoni.html?id=${encodeURIComponent(transactionId)}`;
         }
-        stars.forEach(star => star.addEventListener('click', () => {
-            reviewRating = Number(star.dataset.value);
-            paintStars();
-        }));
-
-        function setReviewStatus(message, ok) {
-            reviewStatus.textContent = message || '';
-            reviewStatus.className = `text-xs ${ok ? 'text-[#4ade80]' : 'text-[#ffb4ab]'}`;
-        }
-
-        // ===== DAFTAR ULASAN (dipindah dari beranda) =====
-        async function loadPublicReviews() {
-            const list = document.getElementById('reviewsList');
-            try {
-                const response = await fetch('/api/reviews?_=' + Date.now(), { cache: 'no-store' });
-                if (!response.ok) throw new Error();
-                const data = await response.json();
-                if (!data.reviews || !data.reviews.length) {
-                    list.innerHTML = '<p class="text-xs text-[#ccc3d8] sm:col-span-2">Belum ada ulasan. Ulasan tampil di sini setelah disetujui admin.</p>';
-                    return;
-                }
-                document.getElementById('reviewsAverage').textContent = data.average;
-                document.getElementById('reviewsTotal').textContent = data.total;
-                document.getElementById('reviewsSummary').classList.remove('hidden');
-                list.innerHTML = data.reviews.map(r => `
-                    <article class="rounded-xl bg-[#060e20] border border-[#4a4455]/20 p-4 flex flex-col gap-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-sm font-semibold">${escapeHtml(r.customerName)}</span>
-                            <span class="text-[10px] text-[#fbbf24]" aria-label="${Number(r.rating)} dari 5">${Array.from({ length: 5 }).map((_, i) => `<i class="${i < r.rating ? 'fas' : 'far'} fa-star"></i>`).join('')}</span>
-                        </div>
-                        <p class="text-[10px] font-semibold text-primary/80">${escapeHtml(r.productName)}</p>
-                        <p class="text-xs text-[#ccc3d8]">${escapeHtml(r.message)}</p>
-                        <p class="text-[10px] text-[#ccc3d8] border-t border-white/5 pt-2 mt-auto">${new Date(r.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
-                    </article>
-                `).join('');
-            } catch {
-                list.innerHTML = '<p class="text-xs text-[#ffb4ab] sm:col-span-2">Gagal memuat ulasan. Coba muat ulang halaman.</p>';
-            }
-        }
-        loadPublicReviews();
-
-        // Isi otomatis setelah pesanan dicek, supaya pembeli tidak mengetik ulang.
-        function prefillReview(order, transactionId, phone) {
-            reviewTransactionId.value = transactionId;
-            reviewPhone.value = phone;
-            if (order.hasReview) {
-                setReviewStatus('Testimoni untuk pesanan ini sudah dikirim. Terima kasih!', true);
-                reviewButton.disabled = true;
-            } else if (['completed', 'paid'].includes(order.status)) {
-                setReviewStatus('Pesanan selesai. Silakan isi testimoni Anda di form ini.', true);
-                reviewButton.disabled = false;
-            } else {
-                setReviewStatus('Form testimoni aktif setelah pesanan selesai diproses admin.', false);
-                reviewButton.disabled = false;
-            }
-        }
-
-        reviewForm.addEventListener('submit', async event => {
-            event.preventDefault();
-            const transactionId = reviewTransactionId.value.trim();
-            const phone = reviewPhone.value.trim();
-            const message = document.getElementById('reviewMessage').value;
-            if (!reviewRating) return setReviewStatus('Pilih rating dulu.', false);
-            if (!transactionId || !phone) return setReviewStatus('Isi ID transaksi dan nomor WhatsApp.', false);
-            const accessToken = localStorage.getItem(`orderAccessToken:${transactionId}`) || '';
-            reviewButton.disabled = true;
-            setReviewStatus('Mengirim testimoni...', true);
-            try {
-                const response = await fetch('/api/reviews', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ transactionId, phone, accessToken, rating: reviewRating, message })
-                });
-                const data = await response.json();
-                if (!response.ok) throw new Error(data.error || 'Gagal mengirim testimoni.');
-                document.getElementById('reviewMessage').value = '';
-                reviewRating = 0;
-                paintStars();
-                reviewButton.disabled = true;
-                setReviewStatus(data.message, true);
-            } catch (error) {
-                setReviewStatus(error.message, false);
-                reviewButton.disabled = false;
-            }
-        });
-
-        [reviewTransactionId, reviewPhone].forEach(input => {
-            input.addEventListener('input', () => { reviewButton.disabled = false; });
-        });
 
         form.addEventListener('submit', async event => {
             event.preventDefault();
@@ -381,7 +245,12 @@
                     location.href = `index.html?productId=${encodeURIComponent(order.productId)}&orderId=${encodeURIComponent(order.transactionId)}#lanjutkan-pembayaran`;
                 };
                 resultElement.classList.remove('hidden');
-                prefillReview(order, transactionId, phone);
+                // Pesanan selesai dan belum diulas: tampilkan tautan ke halaman testimoni.
+                const reviewLinkEl = document.getElementById('reviewFromResult');
+                const canReview = ['completed', 'paid'].includes(order.status) && !order.hasReview;
+                reviewLinkEl.classList.toggle('hidden', !canReview);
+                reviewLinkEl.classList.toggle('flex', canReview);
+                reviewLinkEl.href = `testimoni.html?id=${encodeURIComponent(order.transactionId)}`;
                 resultElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
             } catch (error) {
                 errorElement.textContent = error.message;
